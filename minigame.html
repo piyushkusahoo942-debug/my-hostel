@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CHRONO VAULT: OVERLOAD</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+        html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; font-family: 'Plus Jakarta Sans', sans-serif; background: #0f172a; color: #fff; }
+        .font-arcade { font-family: 'Fredoka', cursive, sans-serif; letter-spacing: 0.03em; }
+        .font-mono-num { font-family: 'JetBrains Mono', monospace; }
+        .arcade-stroke { text-shadow: 0 2px 0 rgba(15,23,42,0.95), 0 4px 10px rgba(0,0,0,0.45); }
+        .arcade-title-stroke { text-shadow: 0 3px 0 #1e1b4b, 0 6px 0 rgba(15,23,42,0.8), 0 10px 25px rgba(0,0,0,0.5); }
+        .btn-glossy {
+            position: relative; border-radius: 16px; font-family: 'Fredoka', sans-serif; font-weight: 700; text-transform: uppercase; cursor: pointer;
+            transition: transform 0.12s cubic-bezier(0.34,1.56,0.64,1), filter 0.15s ease;
+            box-shadow: inset 0 3px 2px rgba(255,255,255,0.45), inset 0 -4px 0 rgba(0,0,0,0.28), 0 5px 0 rgba(15,23,42,0.65), 0 8px 18px rgba(0,0,0,0.35);
+        }
+        .btn-glossy:hover:not(:disabled) { filter: brightness(1.07); transform: translateY(-2px); }
+        .btn-glossy:active:not(:disabled) { transform: translateY(3px); box-shadow: inset 0 2px 2px rgba(255,255,255,0.3), inset 0 -1px 0 rgba(0,0,0,0.25), 0 2px 0 rgba(15,23,42,0.65); }
+        .btn-glossy:disabled { opacity: 0.48; cursor: not-allowed; filter: grayscale(0.45); }
+        .btn-gold { background: linear-gradient(180deg, #ffe066 0%, #f59e0b 100%); color: #271500; border: 2px solid #fff3b0; }
+        .btn-emerald { background: linear-gradient(180deg, #34d399 0%, #059669 100%); color: #fff; border: 2px solid #a7f3d0; }
+        .btn-ruby { background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%); color: #fff; border: 2px solid #fecdd3; }
+        .btn-sapphire { background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%); color: #fff; border: 2px solid #bae6fd; }
+        .btn-royal { background: linear-gradient(180deg, #c084fc 0%, #7e22ce 100%); color: #fff; border: 2px solid #e9d5ff; }
+        .btn-slate { background: linear-gradient(180deg, #475569 0%, #1e293b 100%); color: #e2e8f0; border: 2px solid #64748b; }
+        .arcade-card {
+            background: linear-gradient(180deg, rgba(30,41,59,0.95) 0%, rgba(15,23,42,0.98) 100%);
+            border: 2px solid rgba(255,255,255,0.22); border-radius: 24px;
+            box-shadow: inset 0 2px 1px rgba(255,255,255,0.22), 0 18px 45px rgba(0,0,0,0.65); backdrop-filter: blur(14px);
+        }
+        @keyframes dangerPulse { 0%,100% { box-shadow: inset 0 0 40px rgba(239,68,68,0.15); } 50% { box-shadow: inset 0 0 105px rgba(239,68,68,0.72); } }
+        .danger-vignette-active { animation: dangerPulse 0.45s infinite ease-in-out; }
+        @keyframes timeBonusFlash { 0% { box-shadow: 0 0 0 0 rgba(6,214,160,0.85); transform: scale(1.06); } 100% { box-shadow: 0 0 0 18px rgba(6,214,160,0); transform: scale(1); } }
+        .time-bonus-pulse { animation: timeBonusFlash 0.55s ease-out; }
+        @keyframes shakeHeavy {
+            0%,100% { transform: translate(0,0) rotate(0deg); }
+            20% { transform: translate(-6px,4px) rotate(-0.6deg); }
+            40% { transform: translate(6px,-4px) rotate(0.6deg); }
+            60% { transform: translate(-4px,-3px) rotate(-0.4deg); }
+            80% { transform: translate(4px,3px) rotate(0.4deg); }
+        }
+        .shake-active { animation: shakeHeavy 0.3s cubic-bezier(0.36,0.07,0.19,0.97); }
+        @keyframes popupFloat {
+            0% { opacity: 0; transform: translate(-50%,-15%) scale(0.65); }
+            18% { opacity: 1; transform: translate(-50%,-50%) scale(1.12); }
+            75% { opacity: 1; transform: translate(-50%,-70%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%,-95%) scale(0.92); }
+        }
+        .popup-badge { animation: popupFloat 0.9s cubic-bezier(0.16,1,0.3,1) forwards; }
+        @keyframes walletPop { 0% { transform: scale(1); } 45% { transform: scale(1.26); } 100% { transform: scale(1); } }
+        .wallet-bounce { animation: walletPop 0.35s cubic-bezier(0.34,1.56,0.64,1); }
+        @keyframes chestWobble {
+            0%,100% { transform: rotate(0deg) scale(1); }
+            20% { transform: rotate(-7deg) scale(1.06); }
+            40% { transform: rotate(7deg) scale(1.08); }
+            60% { transform: rotate(-4deg) scale(1.04); }
+            80% { transform: rotate(4deg) scale(1.02); }
+        }
+        .chest-animate { animation: chestWobble 0.75s cubic-bezier(0.36,0.07,0.19,0.97) infinite; }
+        .fly-token { position: fixed; z-index: 60; pointer-events: none; transition: transform 0.68s cubic-bezier(0.22,1,0.36,1), opacity 0.68s ease-in; }
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: rgba(15,23,42,0.5); border-radius: 999px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: rgba(255,209,102,0.45); border-radius: 999px; }
+        canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; }
+    </style>
+</head>
+<body class="relative flex flex-col justify-between overflow-hidden">
+    <canvas id="game-canvas" class="fixed inset-0 z-0"></canvas>
+    <div id="danger-vignette" class="pointer-events-none fixed inset-0 z-10 transition-opacity duration-200"></div>
+    <div id="popup-layer" class="pointer-events-none fixed inset-0 z-20 overflow-hidden"></div>
+
+    <!-- TOP HUD -->
+    <header class="relative z-30 w-full max-w-6xl mx-auto px-3 sm:px-5 pt-2.5 sm:pt-3.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 bg-slate-900/85 border-2 border-white/20 rounded-2xl px-3 py-1.5 backdrop-blur-md shadow-lg">
+            <button id="btn-home-lobby" type="button" title="Return to Lobby" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-amber-300 to-orange-500 border-2 border-amber-100 flex flex-col items-center justify-center hover:brightness-110 active:scale-95">
+                <span id="hud-badge-top" class="text-[8px] font-extrabold text-amber-950 uppercase leading-none">LVL</span>
+                <span id="hud-level" class="font-arcade text-base sm:text-lg font-bold text-slate-950 leading-none">1</span>
+            </button>
+            <div>
+                <div id="hud-world-name" class="text-xs sm:text-sm font-extrabold text-white tracking-wide arcade-stroke">SUNLIT TEMPLE</div>
+                <span id="hud-tier-badge" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-300 border border-emerald-400/40">SOLO RUN</span>
+            </div>
+        </div>
+
+        <div id="timer-container" class="flex items-center gap-3 bg-slate-900/85 border-2 border-white/20 rounded-2xl px-3.5 py-1.5 backdrop-blur-md shadow-lg">
+            <div class="flex items-center gap-1.5">
+                <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path stroke-linecap="round" d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+                <span id="hud-timer" class="font-mono-num text-xl sm:text-2xl font-extrabold text-amber-300 arcade-stroke">18.0s</span>
+            </div>
+            <div class="hidden sm:flex flex-col w-24 md:w-28">
+                <div class="flex justify-between text-[9px] font-extrabold uppercase text-slate-300 mb-0.5"><span>CORE HEAT</span><span id="hud-heat-pct">0%</span></div>
+                <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-white/15 p-0.5">
+                    <div id="hud-heat-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-100" style="width:0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2">
+            <div id="wallet-coins-box" title="Gold Coins" class="flex items-center gap-1 bg-slate-900/85 border-2 border-amber-400/40 rounded-2xl px-2.5 py-1.5 backdrop-blur-md shadow-lg">
+                <span class="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-gradient-to-b from-yellow-200 to-amber-500 border border-amber-100 flex items-center justify-center text-[10px] font-black text-amber-950">$</span>
+                <span id="hud-coins" class="font-mono-num text-xs sm:text-sm font-extrabold text-amber-300">0</span>
+            </div>
+            <div id="wallet-gems-box" title="Star Gems" class="flex items-center gap-1 bg-slate-900/85 border-2 border-fuchsia-400/40 rounded-2xl px-2.5 py-1.5 backdrop-blur-md shadow-lg">
+                <svg class="w-4 h-4 sm:w-5 sm:h-5 text-fuchsia-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L4 9l8 13 8-13-8-7zm0 3.1L16.8 9 12 17.5 7.2 9 12 5.1z"/></svg>
+                <span id="hud-gems" class="font-mono-num text-xs sm:text-sm font-extrabold text-fuchsia-300">0</span>
+            </div>
+            <div id="wallet-crowns-box" title="Team Crowns" class="flex items-center gap-1 bg-slate-900/85 border-2 border-cyan-400/45 rounded-2xl px-2.5 py-1.5 backdrop-blur-md shadow-lg">
+                <svg class="w-4 h-4 sm:w-5 sm:h-5 text-cyan-300" fill="currentColor" viewBox="0 0 24 24"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/></svg>
+                <span id="hud-crowns" class="font-mono-num text-xs sm:text-sm font-extrabold text-cyan-300">0</span>
+            </div>
+            <button id="btn-open-challenges" type="button" class="relative btn-glossy btn-emerald px-2.5 py-2 text-xs flex items-center gap-1" title="Vault Challenges">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2z"/></svg>
+                <span class="hidden xl:inline">QUESTS</span>
+                <span id="quests-badge" class="hidden absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-rose-500 border border-white text-[9px] font-black text-white flex items-center justify-center">!</span>
+            </button>
+            <button id="btn-open-shop" type="button" class="btn-glossy btn-gold px-2.5 sm:px-3 py-2 text-xs flex items-center gap-1" title="Armory & Squad Perks">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                <span class="hidden md:inline">SHOP</span>
+            </button>
+            <button id="btn-audio" type="button" aria-label="Toggle Sound" class="btn-glossy btn-sapphire p-2">
+                <svg id="icon-sound-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/></svg>
+                <svg id="icon-sound-off" class="w-4 h-4 hidden text-rose-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- MODE SUB-HUD -->
+    <section id="single-cipher-hud" class="relative z-30 w-full max-w-2xl mx-auto px-3 mt-1.5 flex flex-col items-center pointer-events-none">
+        <div id="team-turn-banner" class="hidden mb-1.5 px-4 py-1 rounded-full bg-slate-950/85 border-2 border-cyan-400/60 shadow-lg flex items-center gap-3">
+            <span id="team-turn-emblem" class="text-sm">👑</span>
+            <span id="team-turn-name" class="font-arcade text-xs sm:text-sm font-bold text-white uppercase">ALPHA SQUAD</span>
+            <span class="text-slate-500">•</span>
+            <span id="team-turn-role" class="text-[11px] font-extrabold text-amber-300 uppercase">P1 + P2</span>
+            <span class="text-slate-500">•</span>
+            <span id="team-turn-score" class="font-mono-num text-xs font-extrabold text-emerald-300">0 PTS</span>
+        </div>
+        <div class="bg-slate-900/85 border-2 border-white/20 rounded-2xl px-3.5 py-2 backdrop-blur-md shadow-xl flex items-center gap-3 sm:gap-4">
+            <div class="flex flex-col">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">DECODE ORDER</span>
+                <span id="hud-stage-counter" class="text-xs font-bold text-slate-300">LOCK 1 / 3</span>
+            </div>
+            <div id="cipher-sequence-list" class="flex items-center gap-2"></div>
+            <div class="h-8 w-[2px] bg-white/15"></div>
+            <div class="flex flex-col items-center">
+                <span class="text-[9px] font-extrabold uppercase text-cyan-300">SHIELD</span>
+                <div class="flex items-center gap-1 mt-0.5">
+                    <svg class="w-4 h-4 text-cyan-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/></svg>
+                    <span id="hud-shield-count" class="font-mono-num text-xs sm:text-sm font-extrabold text-white">0</span>
+                </div>
+            </div>
+            <div class="h-8 w-[2px] bg-white/15"></div>
+            <div class="flex flex-col items-center">
+                <span class="text-[9px] font-extrabold uppercase text-amber-300">COMBO</span>
+                <span id="hud-combo-badge" class="font-mono-num text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5">1.0x</span>
+            </div>
+        </div>
+    </section>
+
+    <section id="dual-clash-hud" class="hidden relative z-30 w-full max-w-5xl mx-auto px-3 mt-1.5 grid-cols-2 gap-3 pointer-events-none">
+        <div class="bg-slate-900/85 border-2 border-cyan-400/60 rounded-2xl px-3 py-2 backdrop-blur-md flex items-center justify-between gap-2 shadow-lg">
+            <div>
+                <div class="flex items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded bg-cyan-500 text-slate-950 font-black text-[10px]">P1</span>
+                    <span id="dual-p1-name" class="font-arcade text-sm font-bold text-white">PLAYER 1</span>
+                </div>
+                <div class="flex items-center gap-2 mt-1">
+                    <span id="dual-p1-score" class="font-mono-num text-sm font-extrabold text-cyan-300">0 PTS</span>
+                    <span id="dual-p1-time" class="font-mono-num text-xs font-extrabold text-amber-300">18.0s</span>
+                </div>
+            </div>
+            <div id="dual-p1-cipher" class="flex items-center gap-1.5"></div>
+        </div>
+        <div class="bg-slate-900/85 border-2 border-rose-400/60 rounded-2xl px-3 py-2 backdrop-blur-md flex items-center justify-between gap-2 shadow-lg">
+            <div>
+                <div class="flex items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded bg-rose-500 text-white font-black text-[10px]">P2</span>
+                    <span id="dual-p2-name" class="font-arcade text-sm font-bold text-white">PLAYER 2</span>
+                </div>
+                <div class="flex items-center gap-2 mt-1">
+                    <span id="dual-p2-score" class="font-mono-num text-sm font-extrabold text-rose-300">0 PTS</span>
+                    <span id="dual-p2-time" class="font-mono-num text-xs font-extrabold text-amber-300">18.0s</span>
+                </div>
+            </div>
+            <div id="dual-p2-cipher" class="flex items-center gap-1.5"></div>
+        </div>
+    </section>
+
+    <div id="team-standings-strip" class="hidden relative z-30 w-full max-w-3xl mx-auto px-3 mt-1.5 flex items-center justify-center gap-2 flex-wrap pointer-events-none"></div>
+    <div class="flex-1 pointer-events-none"></div>
+
+    <!-- BOTTOM CONTROLS -->
+    <footer class="relative z-30 w-full max-w-4xl mx-auto px-3 sm:px-6 pb-3 sm:pb-5 flex flex-col items-center gap-2">
+        <div id="footer-solo-controls" class="w-full max-w-xs flex flex-col items-center">
+            <button id="btn-strike" type="button" class="btn-glossy btn-emerald w-full py-3.5 sm:py-4 text-lg sm:text-xl tracking-wider flex items-center justify-center gap-2">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+                <span>LOCK CIPHER</span>
+            </button>
+        </div>
+        <div id="footer-dual-controls" class="hidden w-full grid-cols-2 gap-3 sm:gap-6">
+            <button id="btn-p1-strike" type="button" class="btn-glossy btn-sapphire py-3.5 sm:py-4 text-sm sm:text-lg tracking-wider flex flex-col items-center justify-center leading-tight">
+                <span id="btn-p1-label">P1 LOCK [A / SPACE]</span>
+                <span id="btn-p1-sub" class="text-[10px] font-sans font-bold opacity-85">TAP LEFT SIDE</span>
+            </button>
+            <button id="btn-p2-strike" type="button" class="btn-glossy btn-ruby py-3.5 sm:py-4 text-sm sm:text-lg tracking-wider flex flex-col items-center justify-center leading-tight">
+                <span id="btn-p2-label">P2 LOCK [L / ENTER]</span>
+                <span id="btn-p2-sub" class="text-[10px] font-sans font-bold opacity-85">TAP RIGHT SIDE</span>
+            </button>
+        </div>
+        <div class="w-full max-w-xl flex items-center justify-between text-[11px] font-bold text-white/90 px-1 arcade-stroke">
+            <span id="footer-hint-text">TAP OR PRESS SPACE ON TARGET COLOR • +TIME BONUS PER HIT</span>
+            <span id="hud-surge-warning" class="text-amber-300 font-extrabold uppercase hidden">⚡ MAGNETIC SURGE!</span>
+        </div>
+    </footer>
+
+    <!-- LOBBY OVERLAY -->
+    <div id="lobby-overlay" class="fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-sm">
+        <div class="arcade-card w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
+            <div class="p-5 sm:p-6 pb-3 text-center border-b border-white/10">
+                <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/50 text-amber-300 text-[11px] font-extrabold uppercase tracking-wider mb-2">
+                    ★ SOLO • 1V1 DUAL • 2 &amp; 4 TEAM LEAGUE ★
+                </div>
+                <h1 class="font-arcade text-3xl sm:text-5xl font-bold text-white arcade-title-stroke leading-none">
+                    CHRONO <span class="text-amber-400">VAULT</span> <span class="text-rose-400 text-2xl sm:text-3xl">OVERLOAD</span>
+                </h1>
+            </div>
+
+            <div class="p-4 sm:p-6 overflow-y-auto custom-scroll space-y-4">
+                <div class="grid grid-cols-3 gap-2.5">
+                    <button id="mode-tab-solo" type="button" class="btn-glossy btn-gold py-3 px-2 text-xs sm:text-sm flex flex-col items-center gap-0.5">
+                        <span>SOLO RUN</span><span class="text-[10px] font-sans font-bold opacity-80">1 PLAYER</span>
+                    </button>
+                    <button id="mode-tab-dual" type="button" class="btn-glossy btn-slate py-3 px-2 text-xs sm:text-sm flex flex-col items-center gap-0.5">
+                        <span>1V1 DUAL</span><span class="text-[10px] font-sans font-bold opacity-80">2 PLAYERS</span>
+                    </button>
+                    <button id="mode-tab-team" type="button" class="btn-glossy btn-slate py-3 px-2 text-xs sm:text-sm flex flex-col items-center gap-0.5">
+                        <span>TEAM LEAGUE</span><span class="text-[10px] font-sans font-bold opacity-80">2 OR 4 TEAMS</span>
+                    </button>
+                </div>
+
+                <div id="config-panel-solo" class="space-y-4">
+                    <div class="grid grid-cols-3 gap-2 text-left">
+                        <div class="bg-slate-800/80 border border-white/15 rounded-2xl p-3">
+                            <div class="text-amber-300 font-arcade text-sm font-bold mb-0.5">1. CIPHER</div>
+                            <p class="text-[11px] text-slate-200 leading-snug">Unlock Inner, Mid &amp; Outer rings in exact order.</p>
+                        </div>
+                        <div class="bg-slate-800/80 border border-white/15 rounded-2xl p-3">
+                            <div class="text-emerald-300 font-arcade text-sm font-bold mb-0.5">2. +TIME BONUS</div>
+                            <p class="text-[11px] text-slate-200 leading-snug">Every fulfilled target adds extra seconds to the clock.</p>
+                        </div>
+                        <div class="bg-slate-800/80 border border-white/15 rounded-2xl p-3">
+                            <div class="text-fuchsia-300 font-arcade text-sm font-bold mb-0.5">3. UPGRADE</div>
+                            <p class="text-[11px] text-slate-200 leading-snug">Open Vault Chests for Coins, Gems &amp; upgrades.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-around bg-slate-950/65 border border-white/10 rounded-2xl py-3 px-4">
+                        <div class="text-center">
+                            <div class="text-[10px] font-bold uppercase text-slate-400">NEXT STAGE</div>
+                            <div id="lobby-level" class="font-arcade text-2xl text-amber-300">LEVEL 1</div>
+                        </div>
+                        <div class="h-8 w-[2px] bg-white/10"></div>
+                        <div class="text-center">
+                            <div class="text-[10px] font-bold uppercase text-slate-400">HIGHEST RECORD</div>
+                            <div id="lobby-best-level" class="font-arcade text-2xl text-emerald-400">LEVEL 1</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="config-panel-dual" class="hidden space-y-4">
+                    <div class="bg-slate-800/80 border border-white/15 rounded-2xl p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-arcade text-sm sm:text-base text-cyan-300">DUEL FORMAT</span>
+                            <div class="flex gap-2">
+                                <button id="dual-style-split" type="button" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-cyan-500 text-slate-950 cursor-pointer">SPLIT-SCREEN LIVE</button>
+                                <button id="dual-style-relay" type="button" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-700 text-slate-200 cursor-pointer">HOT-SEAT RELAY</button>
+                            </div>
+                        </div>
+                        <p id="dual-style-desc" class="text-xs text-slate-300">Both players race simultaneously on side-by-side vaults! P1 uses Left Tap / A / Space • P2 uses Right Tap / L / Enter.</p>
+                        <div class="grid grid-cols-2 gap-3 pt-1">
+                            <div>
+                                <label class="block text-[10px] font-extrabold uppercase text-cyan-300 mb-1">PLAYER 1 NAME</label>
+                                <input id="input-dual-p1" type="text" maxlength="14" value="BLAZE" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-cyan-400/50 text-white font-bold text-xs focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-extrabold uppercase text-rose-300 mb-1">PLAYER 2 NAME</label>
+                                <input id="input-dual-p2" type="text" maxlength="14" value="VIPER" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-rose-400/50 text-white font-bold text-xs focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center text-xs font-bold text-cyan-300">🏆 Winner earns +3 Team Crowns &amp; +80 Gold Coins!</div>
+                </div>
+
+                <div id="config-panel-team" class="hidden space-y-3">
+                    <div class="bg-slate-800/80 border border-white/15 rounded-2xl p-3.5 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <span class="font-arcade text-sm text-amber-300 block">TOURNAMENT SIZE</span>
+                                <span class="text-[11px] text-slate-300">2 Players per Squad • Co-op Sync</span>
+                            </div>
+                            <div class="flex gap-2">
+                                <button id="team-count-2" type="button" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-400 text-slate-950 cursor-pointer">2 TEAMS (4P)</button>
+                                <button id="team-count-4" type="button" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-700 text-slate-200 cursor-pointer">4 TEAMS (8P)</button>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
+                            <span class="text-xs font-extrabold text-cyan-300 uppercase">2-PLAYER CO-OP MODE:</span>
+                            <div class="flex gap-2">
+                                <button id="coop-mode-split" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-emerald-500 text-slate-950 cursor-pointer">SPLIT ROLES (P1 + P2)</button>
+                                <button id="coop-mode-tag" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-700 text-slate-200 cursor-pointer">TAG-TEAM RELAY</button>
+                            </div>
+                        </div>
+                        <p id="coop-mode-desc" class="text-[11px] text-slate-300">Split Roles: Partner 1 unlocks Inner &amp; Mid rings (Left button), Partner 2 unlocks Outer ring (Right button) for a Squad Sync Bonus!</p>
+                    </div>
+                    <div id="team-rosters-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                </div>
+            </div>
+
+            <div class="p-4 sm:p-5 pt-3 bg-slate-900/95 border-t border-white/10 flex flex-col sm:flex-row gap-2.5">
+                <button id="btn-play" type="button" class="btn-glossy btn-gold flex-1 py-3.5 text-base sm:text-lg tracking-wider">START SOLO RUN</button>
+                <button id="btn-lobby-shop" type="button" class="btn-glossy btn-royal px-5 py-3.5 text-sm sm:text-base tracking-wider">ARMORY &amp; PERKS</button>
+                <button id="btn-open-guide" type="button" class="btn-glossy btn-sapphire px-4 py-3.5 text-xs sm:text-sm tracking-wider">GUIDE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TURN HANDOFF MODAL -->
+    <div id="handoff-overlay" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/82 backdrop-blur-md">
+        <div class="arcade-card w-full max-w-md p-6 sm:p-8 text-center border-cyan-400/50">
+            <div id="handoff-badge" class="inline-block px-3.5 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 text-xs font-extrabold uppercase tracking-wider mb-3">TEAM LEAGUE</div>
+            <div id="handoff-emblem" class="text-5xl mb-2">👑</div>
+            <h2 id="handoff-title" class="font-arcade text-3xl sm:text-4xl font-bold text-white arcade-title-stroke mb-2">ALPHA SQUAD</h2>
+            <p id="handoff-players" class="text-sm font-extrabold text-amber-300 uppercase tracking-wide mb-2">P1 &amp; P2 — GET READY!</p>
+            <p id="handoff-instructions" class="text-xs text-slate-300 leading-relaxed mb-6">Fulfill every target cipher to add bonus seconds!</p>
+            <button id="btn-handoff-ready" type="button" class="btn-glossy btn-emerald w-full py-4 text-lg tracking-wider">START TURN</button>
+        </div>
+    </div>
+
+    <!-- PODIUM MODAL -->
+    <div id="podium-overlay" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/82 backdrop-blur-md">
+        <div class="arcade-card w-full max-w-xl p-5 sm:p-7 text-center border-amber-300/50">
+            <div class="inline-block px-3.5 py-1 rounded-full bg-amber-400/20 border border-amber-300/50 text-amber-300 text-xs font-extrabold uppercase tracking-wider mb-2">MATCH COMPLETE • CHAMPIONSHIP STANDINGS</div>
+            <h2 id="podium-headline" class="font-arcade text-3xl sm:text-4xl font-bold text-white arcade-title-stroke mb-4">CHAMPION WINS!</h2>
+            <div id="podium-standings-list" class="space-y-2.5 mb-5 text-left"></div>
+            <div class="bg-gradient-to-r from-cyan-500/20 via-purple-500/20 to-amber-500/20 border-2 border-cyan-300/40 rounded-2xl p-3.5 mb-5 flex items-center justify-around">
+                <div><div class="text-[10px] font-extrabold text-cyan-300 uppercase">TEAM TREASURY REWARD</div><div id="podium-crowns-earned" class="font-mono-num text-xl font-extrabold text-cyan-200">+5 CROWNS 👑</div></div>
+                <div class="h-8 w-[2px] bg-white/15"></div>
+                <div><div class="text-[10px] font-extrabold text-amber-300 uppercase">BONUS VAULT COINS</div><div id="podium-coins-earned" class="font-mono-num text-xl font-extrabold text-amber-300">+$140</div></div>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button id="btn-podium-shop" type="button" class="btn-glossy btn-royal py-3.5 px-5 text-sm tracking-wider">SQUAD PERKS SHOP</button>
+                <button id="btn-podium-rematch" type="button" class="btn-glossy btn-emerald flex-1 py-3.5 text-base tracking-wider">REMATCH</button>
+                <button id="btn-podium-lobby" type="button" class="btn-glossy btn-slate py-3.5 px-4 text-sm tracking-wider">LOBBY</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GUIDE MODAL -->
+    <div id="guide-overlay" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
+        <div class="arcade-card w-full max-w-md p-6 sm:p-8 text-center border-cyan-400/40">
+            <div class="flex items-center justify-between mb-4">
+                <span id="guide-step-pill" class="px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-xs font-extrabold uppercase tracking-wider">STEP 1 OF 3</span>
+                <button id="btn-skip-guide" type="button" class="text-xs font-extrabold uppercase text-slate-400 hover:text-white cursor-pointer">CLOSE ✕</button>
+            </div>
+            <div id="guide-visual-box" class="w-full h-36 rounded-2xl bg-slate-950/80 border-2 border-white/15 mb-5 flex items-center justify-center p-4"></div>
+            <h3 id="guide-title" class="font-arcade text-2xl sm:text-3xl font-bold text-white arcade-stroke mb-2">MATCH THE CIPHER ORDER</h3>
+            <p id="guide-desc" class="text-xs sm:text-sm font-semibold text-slate-300 leading-relaxed mb-6"></p>
+            <div class="flex items-center justify-center gap-2 mb-5">
+                <span id="guide-dot-0" class="w-3 h-3 rounded-full bg-amber-400"></span>
+                <span id="guide-dot-1" class="w-2.5 h-2.5 rounded-full bg-slate-600"></span>
+                <span id="guide-dot-2" class="w-2.5 h-2.5 rounded-full bg-slate-600"></span>
+            </div>
+            <button id="btn-guide-next" type="button" class="btn-glossy btn-emerald w-full py-3.5 text-base tracking-wider">NEXT STEP →</button>
+        </div>
+    </div>
+
+    <!-- SOLO VICTORY MODAL -->
+    <div id="victory-overlay" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md">
+        <div class="arcade-card w-full max-w-md p-6 sm:p-8 text-center border-amber-300/40">
+            <div class="inline-block px-3.5 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/50 text-emerald-300 text-xs font-extrabold uppercase tracking-wider mb-2">VAULT CRACKED!</div>
+            <h2 id="victory-title" class="font-arcade text-3xl sm:text-4xl font-bold text-white arcade-title-stroke mb-1">LEVEL 1 CLEARED</h2>
+            <p id="victory-subtitle" class="text-xs font-bold text-amber-200 mb-4"></p>
+            <div id="chest-stage" class="bg-gradient-to-b from-amber-500/20 to-slate-900/90 border-2 border-amber-400/50 rounded-2xl p-4 mb-6">
+                <div id="chest-unbox-prompt" class="flex flex-col items-center py-2">
+                    <button id="btn-unbox-chest" type="button" class="chest-animate w-24 h-20 rounded-2xl bg-gradient-to-b from-amber-300 via-amber-500 to-orange-700 border-4 border-yellow-100 shadow-[0_0_30px_rgba(255,209,102,0.65)] flex flex-col items-center justify-center mb-2">
+                        <div class="w-full h-2 bg-amber-950/40 mb-1"></div>
+                        <div class="w-6 h-6 rounded-full bg-cyan-300 border-2 border-white"></div>
+                    </button>
+                    <span class="font-arcade text-sm text-amber-300 tracking-wider uppercase animate-pulse">TAP CHEST TO UNLOCK LOOT!</span>
+                </div>
+                <div id="chest-loot-revealed" class="hidden">
+                    <div class="text-xs font-extrabold uppercase tracking-widest text-amber-300 mb-3">VAULT CHEST REWARDS</div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-slate-950/75 border border-amber-400/30 rounded-xl p-3 flex flex-col items-center">
+                            <span class="w-8 h-8 rounded-full bg-gradient-to-b from-yellow-200 to-amber-500 border-2 border-amber-100 flex items-center justify-center font-black text-amber-950 mb-1">$</span>
+                            <span id="reward-coins" class="font-mono-num text-xl font-extrabold text-amber-300">+120</span>
+                            <span class="text-[10px] font-bold text-slate-400 uppercase">GOLD COINS</span>
+                        </div>
+                        <div class="bg-slate-950/75 border border-fuchsia-400/30 rounded-xl p-3 flex flex-col items-center">
+                            <svg class="w-8 h-8 text-fuchsia-400 mb-1" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L4 9l8 13 8-13-8-7zm0 3.1L16.8 9 12 17.5 7.2 9 12 5.1z"/></svg>
+                            <span id="reward-gems" class="font-mono-num text-xl font-extrabold text-fuchsia-300">+2</span>
+                            <span class="text-[10px] font-bold text-slate-400 uppercase">STAR GEMS</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button id="btn-victory-shop" type="button" class="btn-glossy btn-royal py-3.5 px-5 text-sm tracking-wider">UPGRADE SHOP</button>
+                <button id="btn-next-level" type="button" class="btn-glossy btn-emerald flex-1 py-3.5 text-base tracking-wider">NEXT LEVEL</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GAME OVER MODAL -->
+    <div id="gameover-overlay" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/78 backdrop-blur-md">
+        <div class="arcade-card w-full max-w-md p-6 sm:p-8 text-center border-rose-500/50">
+            <div class="inline-block px-3.5 py-1 rounded-full bg-rose-500/25 border border-rose-400/50 text-rose-300 text-xs font-extrabold uppercase tracking-wider mb-2">CRITICAL OVERLOAD</div>
+            <h2 class="font-arcade text-3xl sm:text-4xl font-bold text-rose-400 arcade-title-stroke mb-2">CORE MELTDOWN</h2>
+            <p id="gameover-reason" class="text-xs sm:text-sm font-semibold text-slate-300 mb-5"></p>
+            <div class="bg-slate-950/70 border border-white/15 rounded-2xl p-3.5 mb-6 flex items-center justify-around">
+                <div><div class="text-[10px] font-bold text-slate-400 uppercase">FAILED AT</div><div id="gameover-level" class="font-arcade text-xl text-white">LEVEL 1</div></div>
+                <div class="h-8 w-[2px] bg-white/10"></div>
+                <div><div class="text-[10px] font-bold text-slate-400 uppercase">SALVAGE COINS</div><div id="gameover-salvage" class="font-mono-num text-xl font-extrabold text-amber-300">+25</div></div>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button id="btn-gameover-shop" type="button" class="btn-glossy btn-royal py-3.5 px-5 text-sm tracking-wider">UPGRADE SHOP</button>
+                <button id="btn-retry-level" type="button" class="btn-glossy btn-gold flex-1 py-3.5 text-base tracking-wider">RETRY LEVEL</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ARMORY SHOP MODAL -->
+    <div id="shop-overlay" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-slate-950/82 backdrop-blur-md">
+        <div class="arcade-card w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden border-amber-300/40">
+            <div class="px-5 py-4 bg-slate-900/95 border-b border-white/15 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-300 to-orange-500 flex items-center justify-center text-slate-950 font-black">★</div>
+                    <div>
+                        <h2 class="font-arcade text-xl sm:text-2xl font-bold text-white leading-none">VAULT ARMORY</h2>
+                        <span class="text-[11px] font-bold text-amber-300">SOLO HARDWARE, SKINS &amp; SQUAD PERKS</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-1 bg-slate-950/90 border border-amber-400/40 rounded-xl px-2.5 py-1"><span class="w-4 h-4 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black flex items-center justify-center">$</span><span id="shop-coins" class="font-mono-num text-xs font-extrabold text-amber-300">0</span></div>
+                    <div class="flex items-center gap-1 bg-slate-950/90 border border-fuchsia-400/40 rounded-xl px-2.5 py-1"><span class="text-fuchsia-400 text-xs">◆</span><span id="shop-gems" class="font-mono-num text-xs font-extrabold text-fuchsia-300">0</span></div>
+                    <div class="flex items-center gap-1 bg-slate-950/90 border border-cyan-400/40 rounded-xl px-2.5 py-1"><span class="text-cyan-300 text-xs">👑</span><span id="shop-crowns" class="font-mono-num text-xs font-extrabold text-cyan-300">0</span></div>
+                    <button id="btn-close-shop" type="button" class="btn-glossy btn-ruby px-3 py-1.5 text-xs">✕</button>
+                </div>
+            </div>
+            <div class="p-4 sm:p-5 overflow-y-auto custom-scroll space-y-6">
+                <div>
+                    <h3 class="font-arcade text-base sm:text-lg text-cyan-300 uppercase tracking-wider mb-3">👑 TEAM LEAGUE &amp; DUAL PERKS <span class="text-[11px] font-sans font-bold text-slate-400">(SPEND TEAM CROWNS)</span></h3>
+                    <div id="shop-team-perks-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+                </div>
+                <div>
+                    <h3 class="font-arcade text-base sm:text-lg text-amber-300 uppercase tracking-wider mb-3">⚙ SOLO REACTOR UPGRADES <span class="text-[11px] font-sans font-bold text-slate-400">(SPEND GOLD COINS)</span></h3>
+                    <div id="shop-upgrades-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+                </div>
+                <div>
+                    <h3 class="font-arcade text-base sm:text-lg text-emerald-300 uppercase tracking-wider mb-3">◈ BREAKER POINTER SKINS <span class="text-[11px] font-sans font-bold text-slate-400">(SPEND GOLD COINS)</span></h3>
+                    <div id="shop-pointers-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+                </div>
+                <div>
+                    <h3 class="font-arcade text-base sm:text-lg text-fuchsia-300 uppercase tracking-wider mb-3">✦ VAULT THEMES <span class="text-[11px] font-sans font-bold text-slate-400">(SPEND STAR GEMS)</span></h3>
+                    <div id="shop-skins-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CHALLENGES MODAL -->
+    <div id="challenges-overlay" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-slate-950/82 backdrop-blur-md">
+        <div class="arcade-card w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden border-emerald-400/40">
+            <div class="px-5 py-4 bg-slate-900/95 border-b border-white/15 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-300 to-teal-600 flex items-center justify-center text-slate-950 font-black">★</div>
+                    <div>
+                        <h2 class="font-arcade text-xl sm:text-2xl font-bold text-white leading-none">VAULT CHALLENGES</h2>
+                        <span class="text-[11px] font-bold text-emerald-300">COMPLETE MILESTONES TO CLAIM REWARDS</span>
+                    </div>
+                </div>
+                <button id="btn-close-challenges" type="button" class="btn-glossy btn-ruby px-3 py-1.5 text-xs">✕</button>
+            </div>
+            <div id="challenges-list" class="p-4 sm:p-5 overflow-y-auto custom-scroll space-y-3"></div>
+        </div>
+    </div>
+
+    <script>
+        const CIPHER_COLORS = {
+            GOLD: { id: 'GOLD', fill: '#ffd166', glow: 'rgba(255,209,102,0.75)' },
+            RUBY: { id: 'RUBY', fill: '#ef476f', glow: 'rgba(239,71,111,0.75)' },
+            EMERALD: { id: 'EMERALD', fill: '#06d6a0', glow: 'rgba(6,214,160,0.75)' },
+            SAPPHIRE: { id: 'SAPPHIRE', fill: '#38bdf8', glow: 'rgba(56,189,248,0.75)' }
+        };
+        const COLOR_KEYS = Object.keys(CIPHER_COLORS);
+
+        const DEFAULT_SQUADS = [
+            { name: 'RED VIPERS', p1: 'ALEX', p2: 'SAM', color: '#fb7185', badge: '🔥' },
+            { name: 'BLUE TITANS', p1: 'MAX', p2: 'LEO', color: '#38bdf8', badge: '⚡' },
+            { name: 'GOLD PHOENIX', p1: 'KAI', p2: 'ZOE', color: '#ffd166', badge: '👑' },
+            { name: 'JADE WOLVES', p1: 'RYAN', p2: 'MIA', color: '#34d399', badge: '🛡️' }
+        ];
+
+        const VAULT_SKINS = [
+            { id: 'solar_temple', name: 'Solar Temple', desc: 'Sunlit twilight sky with golden trim.', gemCost: 0, skyTop: '#1d3557', skyMid: '#457b9d', skyBot: '#f4a261', ringTrim: '#ffd166', particle: '#ffd166' },
+            { id: 'dragon_ruby', name: 'Dragon Ruby', desc: 'Volcanic sunset with magma gold trim.', gemCost: 5, skyTop: '#2b0918', skyMid: '#7f1d1d', skyBot: '#f97316', ringTrim: '#fb7185', particle: '#fb923c' },
+            { id: 'cyber_emerald', name: 'Cyber Emerald', desc: 'Jade aurora skies with lime energy.', gemCost: 10, skyTop: '#062c2b', skyMid: '#0f766e', skyBot: '#34d399', ringTrim: '#6ee7b7', particle: '#34d399' },
+            { id: 'royal_amethyst', name: 'Royal Amethyst', desc: 'Imperial twilight violet with rose accents.', gemCost: 16, skyTop: '#1e1035', skyMid: '#5b21b6', skyBot: '#f472b6', ringTrim: '#e879f9', particle: '#f0abfc' }
+        ];
+
+        const POINTER_SKINS = [
+            { id: 'core_orb', name: 'Plasma Orb', desc: 'High-visibility energy sphere.', coinCost: 0, shape: 'ORB', accent: '#ffffff' },
+            { id: 'apex_diamond', name: 'Apex Diamond', desc: 'Prism needle for surgical timing.', coinCost: 220, shape: 'DIAMOND', accent: '#38bdf8' },
+            { id: 'solar_star', name: 'Nova Star', desc: 'Celestial 4-point star breaker.', coinCost: 450, shape: 'STAR', accent: '#ffd166' }
+        ];
+
+        const WORLD_TIERS = [
+            { minLvl: 1, name: 'SUNLIT TEMPLE', tier: 'SOLO • TIER I' },
+            { minLvl: 3, name: 'EMERALD JUNGLE', tier: 'SOLO • TIER II' },
+            { minLvl: 5, name: 'SAPPHIRE CITADEL', tier: 'SOLO • TIER III' },
+            { minLvl: 8, name: 'VOLCANIC FORGE', tier: 'SOLO • TIER IV' }
+        ];
+
+        const VAULT_CHALLENGES = [
+            { id: 'perfect_10', title: 'Surgical Precision', desc: 'Land 10 PERFECT center-zone cipher locks.', statKey: 'perfectLocks', target: 10, rewardType: 'coins', rewardAmount: 250 },
+            { id: 'team_wins_3', title: 'Squadron Champions', desc: 'Complete 3 Dual or Team League matches.', statKey: 'teamMatchesWon', target: 3, rewardType: 'crowns', rewardAmount: 5 },
+            { id: 'streak_8', title: 'Unstoppable Flow', desc: 'Reach an 8x consecutive lock streak.', statKey: 'bestStreak', target: 8, rewardType: 'coins', rewardAmount: 350 },
+            { id: 'level_4', title: 'Citadel Breaker', desc: 'Reach Level 4 in Solo Run.', statKey: 'bestLevel', target: 4, rewardType: 'gems', rewardAmount: 5 },
+            { id: 'total_locks_50', title: 'Veteran Safe-Cracker', desc: 'Unlock 50 total cipher rings.', statKey: 'totalLocks', target: 50, rewardType: 'crowns', rewardAmount: 6 }
+        ];
+
+        class ArcadeSoundEngine {
+            constructor() { this.ctx = null; this.muted = false; this.beatTimer = 0; this.beatStep = 0; }
+            init() {
+                try {
+                    if (!this.ctx) {
+                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                        if (AudioCtx) this.ctx = new AudioCtx();
+                    }
+                    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+                } catch {}
+            }
+            toggleMute() { this.muted = !this.muted; return this.muted; }
+            tone(freq, endFreq, dur, type = 'sine', vol = 0.16, delay = 0) {
+                if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+                try {
+                    const now = this.ctx.currentTime + delay;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    if (endFreq !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + dur);
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + dur + 0.02);
+                } catch {}
+            }
+            updateMusic(dt, isPlaying, timeRemaining) {
+                if (this.muted || !isPlaying || !this.ctx || this.ctx.state !== 'running') return;
+                const isPanic = timeRemaining <= 5.0;
+                this.beatTimer += dt;
+                if (this.beatTimer >= (isPanic ? 0.24 : 0.42)) {
+                    this.beatTimer = 0;
+                    const notes = [110, 110, 130.81, 146.83, 110, 110, 164.81, 146.83];
+                    const f = notes[this.beatStep] * (isPanic ? 1.25 : 1.0);
+                    this.tone(f, f * 0.65, 0.15, isPanic ? 'sawtooth' : 'triangle', isPanic ? 0.08 : 0.05);
+                    this.beatStep = (this.beatStep + 1) % 8;
+                }
+            }
+            playLockSuccess(comboIdx, isCrit) {
+                const scale = [523.25, 659.25, 783.99, 1046.5, 1318.51];
+                const f = scale[Math.min(comboIdx, scale.length - 1)];
+                this.tone(f, isCrit ? f * 1.5 : null, 0.28, 'triangle', 0.24);
+            }
+            playTimeBoostChime() { this.tone(880, null, 0.16, 'sine', 0.14, 0); this.tone(1174.66, null, 0.18, 'sine', 0.14, 0.045); }
+            playHazardError() { this.tone(165, 62, 0.34, 'sawtooth', 0.26); }
+            playShieldBlock() { this.tone(440, null, 0.2, 'sine', 0.18, 0); this.tone(587.33, null, 0.22, 'sine', 0.18, 0.05); }
+            playLevelVictory() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, null, 0.42, 'triangle', 0.22, i * 0.08)); }
+            playCoinPurchase() { this.tone(987.77, null, 0.18, 'sine', 0.18, 0); this.tone(1318.51, null, 0.2, 'sine', 0.18, 0.06); }
+        }
+
+        class ChronoVaultGame {
+            constructor() {
+                this.canvas = document.getElementById('game-canvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.sound = new ArcadeSoundEngine();
+                this.saveData = this.loadProfile();
+
+                this.selectedMode = 'SOLO';
+                this.dualStyle = 'SPLIT';
+                this.teamCount = 2;
+                this.coopMode = 'SPLIT';
+                this.squadConfigs = JSON.parse(JSON.stringify(DEFAULT_SQUADS));
+
+                this.state = 'LOBBY';
+                this.previousStateBeforeOverlay = 'LOBBY';
+                this.primaryVault = this.createVault('PLAYER 1', '#38bdf8');
+                this.dualVaults = [this.createVault('BLAZE', '#38bdf8'), this.createVault('VIPER', '#fb7185')];
+                this.matchParticipants = [];
+                this.activeParticipantIndex = 0;
+
+                this.currentLevel = this.saveData.currentLevel;
+                this.pendingVictoryReward = null;
+                this.guideStepIndex = 0;
+
+                this.particles = [];
+                this.ambientMotes = [];
+                this.clouds = [];
+                this.hitStopTimer = 0;
+                this.lastTimestamp = 0;
+                this.rafId = null;
+                this.width = 0; this.height = 0; this.cx = 0; this.cy = 0; this.baseVaultRadius = 150;
+
+                this.initAtmosphere();
+                this.generateStageForVault(this.primaryVault, this.currentLevel || 1);
+                this.renderTeamRosterInputs();
+                this.bindEvents();
+                this.handleResize();
+                this.syncAllUI();
+                this.draw();
+                this.startLoop();
+            }
+
+            startLoop() {
+                if (this.rafId) cancelAnimationFrame(this.rafId);
+                this.lastTimestamp = performance.now();
+                const tick = (ts) => {
+                    const rawDt = (ts - this.lastTimestamp) / 1000;
+                    this.lastTimestamp = ts;
+                    const dt = Math.min(Math.max(rawDt, 0), 0.05);
+                    this.update(dt);
+                    this.draw();
+                    this.rafId = requestAnimationFrame(tick);
+                };
+                this.rafId = requestAnimationFrame(tick);
+            }
+
+            createVault(label, accentColor) {
+                return {
+                    label, accentColor, score: 0, stagesCleared: 0, stagesTarget: 3, mistakes: 0, streak: 0,
+                    maxTime: 18.0, timeRemaining: 18.0, shields: 0, alive: true, rings: [], activeRingIdx: 0,
+                    cipherSequence: [], cipherStep: 0, ringFlash: 0, ringFlashColor: '#ffffff',
+                    surgeActive: false, surgeTimer: 0, surgeCooldown: 4.5, p1Locks: 0, p2Locks: 0
+                };
+            }
+
+            loadProfile() {
+                const d = {
+                    coins: 120, gems: 3, crowns: 2, currentLevel: 1, bestLevel: 1, onboardingSeen: false,
+                    upgrades: { timeStabilizer: 0, sweetSpot: 0, shieldStock: 1 },
+                    teamPerks: { squadTimeSurge: 0, partnerShield: 0 },
+                    unlockedSkins: ['solar_temple'], equippedSkin: 'solar_temple',
+                    unlockedPointers: ['core_orb'], equippedPointer: 'core_orb',
+                    stats: { perfectLocks: 0, totalLocks: 0, bestStreak: 0, teamMatchesWon: 0 },
+                    claimedChallenges: []
+                };
+                try {
+                    const p = JSON.parse(localStorage.getItem('chrono_vault_overload_v2') || 'null');
+                    if (!p) return d;
+                    return { ...d, ...p, upgrades: { ...d.upgrades, ...(p.upgrades || {}) }, teamPerks: { ...d.teamPerks, ...(p.teamPerks || {}) }, stats: { ...d.stats, ...(p.stats || {}) } };
+                } catch { return d; }
+            }
+
+            saveProfile() {
+                try { localStorage.setItem('chrono_vault_overload_v2', JSON.stringify(this.saveData)); } catch {}
+            }
+
+            getEquippedSkin() { return VAULT_SKINS.find(s => s.id === this.saveData.equippedSkin) || VAULT_SKINS[0]; }
+            getEquippedPointer() { return POINTER_SKINS.find(p => p.id === this.saveData.equippedPointer) || POINTER_SKINS[0]; }
+
+            initAtmosphere() {
+                this.ambientMotes = Array.from({ length: 40 }, () => ({
+                    x: Math.random(), y: Math.random(), r: 1.5 + Math.random() * 3,
+                    vx: (Math.random() - 0.5) * 0.015, vy: -0.01 - Math.random() * 0.02, alpha: 0.25 + Math.random() * 0.55
+                }));
+                this.clouds = Array.from({ length: 5 }, (_, i) => ({
+                    x: Math.random() * 1.2 - 0.1, y: 0.12 + i * 0.16, scale: 0.7 + Math.random() * 0.7, speed: 0.008 + Math.random() * 0.01
+                }));
+            }
+
+            handleResize() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                this.width = Math.max(320, window.innerWidth || document.documentElement.clientWidth || 800);
+                this.height = Math.max(320, window.innerHeight || document.documentElement.clientHeight || 600);
+                this.canvas.width = Math.round(this.width * dpr);
+                this.canvas.height = Math.round(this.height * dpr);
+                this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                this.cx = this.width / 2;
+                this.cy = this.height * 0.52;
+                this.baseVaultRadius = Math.max(105, Math.min(Math.min(this.width, this.height) * 0.30, 205));
+            }
+
+            setToggleStyles(activeBtn, inactiveBtn, activeClasses = 'bg-cyan-500 text-slate-950') {
+                activeBtn.className = `px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer ${activeClasses}`;
+                inactiveBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-700 text-slate-200 cursor-pointer';
+            }
+
+            bindEvents() {
+                window.addEventListener('resize', () => { this.handleResize(); this.draw(); });
+                document.addEventListener('visibilitychange', () => {
+                    if (!document.hidden) {
+                        this.lastTimestamp = performance.now();
+                        this.handleResize();
+                    }
+                });
+
+                document.getElementById('mode-tab-solo').addEventListener('click', () => this.selectLobbyMode('SOLO'));
+                document.getElementById('mode-tab-dual').addEventListener('click', () => this.selectLobbyMode('DUAL'));
+                document.getElementById('mode-tab-team').addEventListener('click', () => this.selectLobbyMode('TEAM'));
+
+                document.getElementById('dual-style-split').addEventListener('click', () => this.setDualStyle('SPLIT'));
+                document.getElementById('dual-style-relay').addEventListener('click', () => this.setDualStyle('RELAY'));
+                document.getElementById('team-count-2').addEventListener('click', () => this.setTeamCount(2));
+                document.getElementById('team-count-4').addEventListener('click', () => this.setTeamCount(4));
+                document.getElementById('coop-mode-split').addEventListener('click', () => this.setCoopMode('SPLIT'));
+                document.getElementById('coop-mode-tag').addEventListener('click', () => this.setCoopMode('TAG'));
+
+                document.getElementById('btn-play').addEventListener('click', () => this.launchSelectedMode());
+                document.getElementById('btn-home-lobby').addEventListener('click', () => this.returnToLobby());
+
+                document.getElementById('btn-strike').addEventListener('pointerdown', (e) => { e.stopPropagation(); if (this.state === 'PLAYING') this.handleSingleVaultStrike(0); });
+                document.getElementById('btn-p1-strike').addEventListener('pointerdown', (e) => { e.stopPropagation(); if (this.state === 'PLAYING') this.handleDualOrCoopStrike(1); });
+                document.getElementById('btn-p2-strike').addEventListener('pointerdown', (e) => { e.stopPropagation(); if (this.state === 'PLAYING') this.handleDualOrCoopStrike(2); });
+
+                this.canvas.addEventListener('pointerdown', (e) => {
+                    if (this.state !== 'PLAYING') return;
+                    e.preventDefault();
+                    if ((this.selectedMode === 'DUAL' && this.dualStyle === 'SPLIT') || (this.selectedMode === 'TEAM' && this.coopMode === 'SPLIT')) {
+                        this.handleDualOrCoopStrike(e.clientX < this.width / 2 ? 1 : 2);
+                    } else {
+                        this.handleSingleVaultStrike(0);
+                    }
+                });
+
+                window.addEventListener('keydown', (e) => {
+                    if (e.repeat) return;
+                    if (this.state === 'PLAYING') {
+                        if ((this.selectedMode === 'DUAL' && this.dualStyle === 'SPLIT') || (this.selectedMode === 'TEAM' && this.coopMode === 'SPLIT')) {
+                            if (['Space', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) { e.preventDefault(); this.handleDualOrCoopStrike(1); }
+                            else if (['Enter', 'KeyJ', 'KeyK', 'KeyL'].includes(e.code)) { e.preventDefault(); this.handleDualOrCoopStrike(2); }
+                        } else if (e.code === 'Space' || e.code === 'Enter') {
+                            e.preventDefault(); this.handleSingleVaultStrike(0);
+                        }
+                    } else if (e.code === 'Space') {
+                        if (this.state === 'HANDOFF') { e.preventDefault(); this.startActiveParticipantTurn(); }
+                        else if (this.state === 'VICTORY') { e.preventDefault(); this.startSoloLevel(this.currentLevel); }
+                    }
+                });
+
+                document.getElementById('btn-handoff-ready').addEventListener('click', () => this.startActiveParticipantTurn());
+                document.getElementById('btn-next-level').addEventListener('click', () => this.startSoloLevel(this.currentLevel));
+                document.getElementById('btn-retry-level').addEventListener('click', () => this.startSoloLevel(this.currentLevel));
+                document.getElementById('btn-unbox-chest').addEventListener('click', () => this.unboxVictoryChest());
+
+                document.getElementById('btn-podium-rematch').addEventListener('click', () => {
+                    this.hideModal('podium-overlay');
+                    this.launchSelectedMode();
+                });
+                document.getElementById('btn-podium-lobby').addEventListener('click', () => this.returnToLobby());
+
+                ['btn-open-shop', 'btn-lobby-shop', 'btn-victory-shop', 'btn-gameover-shop', 'btn-podium-shop'].forEach(id =>
+                    document.getElementById(id).addEventListener('click', () => this.openModal('shop-overlay', 'SHOP', () => this.renderShopItems()))
+                );
+                document.getElementById('btn-close-shop').addEventListener('click', () => this.closeModal('shop-overlay'));
+
+                document.getElementById('btn-open-challenges').addEventListener('click', () => this.openModal('challenges-overlay', 'SHOP', () => this.renderChallenges()));
+                document.getElementById('btn-close-challenges').addEventListener('click', () => this.closeModal('challenges-overlay'));
+
+                document.getElementById('btn-open-guide').addEventListener('click', () => { this.guideStepIndex = 0; this.renderGuideStep(); this.showModal('guide-overlay'); });
+                document.getElementById('btn-skip-guide').addEventListener('click', () => this.closeGuide());
+                document.getElementById('btn-guide-next').addEventListener('click', () => this.guideStepIndex < 2 ? (this.guideStepIndex++, this.renderGuideStep()) : this.closeGuide());
+
+                document.getElementById('btn-audio').addEventListener('click', () => {
+                    this.sound.init();
+                    const m = this.sound.toggleMute();
+                    document.getElementById('icon-sound-on').classList.toggle('hidden', m);
+                    document.getElementById('icon-sound-off').classList.toggle('hidden', !m);
+                });
+            }
+
+            showModal(id) { const el = document.getElementById(id); el.classList.remove('hidden'); el.classList.add('flex'); }
+            hideModal(id) { const el = document.getElementById(id); el.classList.add('hidden'); el.classList.remove('flex'); }
+            openModal(id, stateName, renderFn) { this.previousStateBeforeOverlay = this.state; this.state = stateName; renderFn(); this.showModal(id); }
+            closeModal(id) { this.hideModal(id); this.state = this.previousStateBeforeOverlay; this.lastTimestamp = performance.now(); this.syncAllUI(); }
+
+            selectLobbyMode(mode) {
+                this.selectedMode = mode;
+                ['solo', 'dual', 'team'].forEach(m => {
+                    const active = m.toUpperCase() === mode;
+                    document.getElementById(`mode-tab-${m}`).className = `btn-glossy ${active ? 'btn-gold' : 'btn-slate'} py-3 px-2 text-xs sm:text-sm flex flex-col items-center gap-0.5`;
+                    document.getElementById(`config-panel-${m}`).classList.toggle('hidden', !active);
+                });
+                document.getElementById('btn-play').textContent = mode === 'SOLO' ? 'START SOLO RUN' : (mode === 'DUAL' ? 'START 1V1 DUAL CLASH' : `START ${this.teamCount}-TEAM LEAGUE`);
+            }
+
+            setDualStyle(style) {
+                this.dualStyle = style;
+                const split = style === 'SPLIT';
+                this.setToggleStyles(document.getElementById(split ? 'dual-style-split' : 'dual-style-relay'), document.getElementById(split ? 'dual-style-relay' : 'dual-style-split'));
+                document.getElementById('dual-style-desc').textContent = split
+                    ? 'Both players race simultaneously on side-by-side vaults! P1 uses Left Tap / A / Space • P2 uses Right Tap / L / Enter.'
+                    : 'Players take turns on the full-size central Vault! Fulfill targets to extend time and set the highest score.';
+            }
+
+            setTeamCount(count) {
+                this.teamCount = count;
+                this.setToggleStyles(document.getElementById(count === 2 ? 'team-count-2' : 'team-count-4'), document.getElementById(count === 2 ? 'team-count-4' : 'team-count-2'), 'bg-amber-400 text-slate-950');
+                document.getElementById('btn-play').textContent = `START ${count}-TEAM LEAGUE`;
+                this.renderTeamRosterInputs();
+            }
+
+            setCoopMode(mode) {
+                this.coopMode = mode;
+                const split = mode === 'SPLIT';
+                this.setToggleStyles(document.getElementById(split ? 'coop-mode-split' : 'coop-mode-tag'), document.getElementById(split ? 'coop-mode-tag' : 'coop-mode-split'), 'bg-emerald-500 text-slate-950');
+                document.getElementById('coop-mode-desc').textContent = split
+                    ? 'Split Roles: Partner 1 unlocks Inner & Mid rings (Left button), Partner 2 unlocks Outer ring (Right button) for a Squad Sync Bonus!'
+                    : 'Tag-Team Relay: Partner 1 clears the first half of the stages, then tags Partner 2 in for the high-speed finale!';
+            }
+
+            renderTeamRosterInputs() {
+                const grid = document.getElementById('team-rosters-grid');
+                grid.innerHTML = '';
+                for (let i = 0; i < this.teamCount; i++) {
+                    const sq = this.squadConfigs[i];
+                    const card = document.createElement('div');
+                    card.className = 'bg-slate-900/90 border-2 rounded-2xl p-3 space-y-2';
+                    card.style.borderColor = sq.color;
+                    card.innerHTML = `
+                        <div class="flex items-center gap-2"><span class="text-base">${sq.badge}</span><input data-sq="${i}" data-field="name" type="text" maxlength="16" value="${sq.name}" class="flex-1 bg-slate-950 border border-white/15 rounded-lg px-2 py-1 text-xs font-arcade font-bold text-white uppercase focus:outline-none"></div>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <div><span class="text-[9px] font-extrabold text-slate-400 uppercase block">PARTNER 1</span><input data-sq="${i}" data-field="p1" type="text" maxlength="12" value="${sq.p1}" class="w-full bg-slate-950 border border-white/10 rounded-lg px-2 py-1 text-[11px] font-bold text-cyan-200 uppercase focus:outline-none"></div>
+                            <div><span class="text-[9px] font-extrabold text-slate-400 uppercase block">PARTNER 2</span><input data-sq="${i}" data-field="p2" type="text" maxlength="12" value="${sq.p2}" class="w-full bg-slate-950 border border-white/10 rounded-lg px-2 py-1 text-[11px] font-bold text-amber-200 uppercase focus:outline-none"></div>
+                        </div>`;
+                    card.querySelectorAll('input').forEach(inp => inp.addEventListener('input', (e) => {
+                        this.squadConfigs[+e.target.dataset.sq][e.target.dataset.field] = e.target.value.toUpperCase() || DEFAULT_SQUADS[+e.target.dataset.sq][e.target.dataset.field];
+                    }));
+                    grid.appendChild(card);
+                }
+            }
+
+            returnToLobby() {
+                this.state = 'LOBBY';
+                document.getElementById('danger-vignette').classList.remove('danger-vignette-active');
+                ['victory-overlay', 'gameover-overlay', 'handoff-overlay', 'podium-overlay'].forEach(id => this.hideModal(id));
+                document.getElementById('lobby-overlay').classList.remove('hidden');
+                this.configureHUDForMode('SOLO');
+                this.syncAllUI();
+            }
+
+            launchSelectedMode() {
+                this.sound.init();
+                document.getElementById('lobby-overlay').classList.add('hidden');
+                this.lastTimestamp = performance.now();
+                if (this.selectedMode === 'SOLO') return this.startSoloLevel(this.currentLevel);
+                if (this.selectedMode === 'DUAL') {
+                    const p1 = (document.getElementById('input-dual-p1').value || 'BLAZE').toUpperCase();
+                    const p2 = (document.getElementById('input-dual-p2').value || 'VIPER').toUpperCase();
+                    if (this.dualStyle === 'SPLIT') return this.startDualSplitClash(p1, p2);
+                    this.matchParticipants = [
+                        { name: p1, p1, p2: '', badge: '🔵', color: '#38bdf8', score: 0, p1Locks: 0, p2Locks: 0, stagesCleared: 0 },
+                        { name: p2, p1: p2, p2: '', badge: '🔴', color: '#fb7185', score: 0, p1Locks: 0, p2Locks: 0, stagesCleared: 0 }
+                    ];
+                } else {
+                    this.matchParticipants = Array.from({ length: this.teamCount }, (_, i) => {
+                        const sq = this.squadConfigs[i];
+                        return { name: sq.name, p1: sq.p1, p2: sq.p2, badge: sq.badge, color: sq.color, score: 0, p1Locks: 0, p2Locks: 0, stagesCleared: 0 };
+                    });
+                }
+                this.activeParticipantIndex = 0;
+                this.promptTurnHandoff();
+            }
+
+            startSoloLevel(levelNum) {
+                this.selectedMode = 'SOLO';
+                this.currentLevel = levelNum;
+                this.saveData.currentLevel = levelNum;
+                this.saveProfile();
+                ['victory-overlay', 'gameover-overlay', 'handoff-overlay', 'podium-overlay'].forEach(id => this.hideModal(id));
+                document.getElementById('lobby-overlay').classList.add('hidden');
+                document.getElementById('hud-surge-warning').classList.add('hidden');
+                this.configureHUDForMode('SOLO');
+
+                const v = this.primaryVault;
+                Object.assign(v, {
+                    label: 'SOLO', score: 0, stagesCleared: 0,
+                    stagesTarget: Math.min(7, 2 + Math.ceil(levelNum * 0.75)),
+                    mistakes: 0, streak: 0, alive: true, ringFlash: 0,
+                    surgeActive: false, surgeTimer: 0, surgeCooldown: Math.max(2.6, 5.2 - levelNum * 0.22)
+                });
+                v.maxTime = Math.max(14.0, 19.0 - (levelNum - 1) * 0.35) + this.saveData.upgrades.timeStabilizer * 3.0;
+                v.timeRemaining = v.maxTime;
+                v.shields = this.saveData.upgrades.shieldStock;
+
+                this.lastTimestamp = performance.now();
+                this.state = 'PLAYING';
+                this.generateStageForVault(v, levelNum);
+                this.syncAllUI();
+                this.draw();
+            }
+
+            startDualSplitClash(p1Name, p2Name) {
+                this.configureHUDForMode('DUAL_SPLIT');
+                document.getElementById('dual-p1-name').textContent = p1Name;
+                document.getElementById('dual-p2-name').textContent = p2Name;
+                document.getElementById('btn-p1-label').textContent = `${p1Name} [A / SPACE]`;
+                document.getElementById('btn-p2-label').textContent = `${p2Name} [L / ENTER]`;
+                this.dualVaults = [this.createVault(p1Name, '#38bdf8'), this.createVault(p2Name, '#fb7185')];
+                this.dualVaults.forEach(v => { v.maxTime = 20.0; v.timeRemaining = 20.0; v.shields = this.saveData.teamPerks.partnerShield; v.stagesTarget = 99; this.generateStageForVault(v, 2); });
+                this.lastTimestamp = performance.now();
+                this.state = 'PLAYING';
+                this.syncAllUI();
+            }
+
+            promptTurnHandoff() {
+                this.state = 'HANDOFF';
+                document.getElementById('danger-vignette').classList.remove('danger-vignette-active');
+                const p = this.matchParticipants[this.activeParticipantIndex];
+                document.getElementById('handoff-badge').textContent = this.selectedMode === 'TEAM' ? `TEAM ${this.activeParticipantIndex + 1} OF ${this.matchParticipants.length}` : `DUELIST ${this.activeParticipantIndex + 1} OF 2`;
+                document.getElementById('handoff-emblem').textContent = p.badge;
+                const titleEl = document.getElementById('handoff-title');
+                titleEl.textContent = p.name; titleEl.style.color = p.color;
+                document.getElementById('handoff-players').textContent = this.selectedMode === 'TEAM' ? `PARTNER 1: ${p.p1}  &  PARTNER 2: ${p.p2}` : `${p.name} — STEP UP TO THE VAULT!`;
+                document.getElementById('handoff-instructions').textContent = this.selectedMode === 'TEAM'
+                    ? (this.coopMode === 'SPLIT' ? `CO-OP SPLIT ROLES: ${p.p1} (Left / A) unlocks Inner & Mid rings. ${p.p2} (Right / L) unlocks Outer ring!` : `TAG-TEAM RELAY: ${p.p1} starts and tags ${p.p2} in halfway!`)
+                    : 'Unlock as many target ciphers as possible before your reactor clock hits zero.';
+                this.showModal('handoff-overlay');
+                this.renderTeamStandingsStrip();
+            }
+
+            startActiveParticipantTurn() {
+                this.hideModal('handoff-overlay');
+                const p = this.matchParticipants[this.activeParticipantIndex];
+                const isTeamSplit = this.selectedMode === 'TEAM' && this.coopMode === 'SPLIT';
+                this.configureHUDForMode(isTeamSplit ? 'TEAM_SPLIT' : 'TEAM_SINGLE');
+
+                const v = this.primaryVault;
+                Object.assign(v, { label: p.name, accentColor: p.color, score: 0, stagesCleared: 0, stagesTarget: 99, mistakes: 0, streak: 0, alive: true, ringFlash: 0, maxTime: 20.0, timeRemaining: 20.0, shields: this.saveData.teamPerks.partnerShield, p1Locks: 0, p2Locks: 0 });
+                if (isTeamSplit) {
+                    document.getElementById('btn-p1-label').textContent = `${p.p1} • INNER & MID [A]`;
+                    document.getElementById('btn-p1-sub').textContent = 'TAP LEFT HALF';
+                    document.getElementById('btn-p2-label').textContent = `${p.p2} • OUTER RING [L]`;
+                    document.getElementById('btn-p2-sub').textContent = 'TAP RIGHT HALF';
+                }
+                this.lastTimestamp = performance.now();
+                this.state = 'PLAYING';
+                this.generateStageForVault(v, 2);
+                this.syncAllUI();
+            }
+
+            configureHUDForMode(layout) {
+                const isDual = layout === 'DUAL_SPLIT';
+                const isTeam = layout === 'TEAM_SPLIT' || layout === 'TEAM_SINGLE';
+                const isSplit = layout === 'DUAL_SPLIT' || layout === 'TEAM_SPLIT';
+
+                document.getElementById('single-cipher-hud').classList.toggle('hidden', isDual);
+                document.getElementById('timer-container').classList.toggle('hidden', isDual);
+                const dualHud = document.getElementById('dual-clash-hud');
+                dualHud.classList.toggle('hidden', !isDual); dualHud.classList.toggle('grid', isDual);
+
+                document.getElementById('team-turn-banner').classList.toggle('hidden', !isTeam);
+                document.getElementById('team-standings-strip').classList.toggle('hidden', !isTeam);
+
+                document.getElementById('footer-solo-controls').classList.toggle('hidden', isSplit);
+                const footerDual = document.getElementById('footer-dual-controls');
+                footerDual.classList.toggle('hidden', !isSplit); footerDual.classList.toggle('grid', isSplit);
+
+                const hints = {
+                    DUAL_SPLIT: 'P1: TAP LEFT / A / SPACE  •  P2: TAP RIGHT / L / ENTER  •  +TIME PER TARGET!',
+                    TEAM_SPLIT: 'PARTNER 1: INNER & MID RINGS  •  PARTNER 2: OUTER RING  •  TARGET HIT ADDS +TIME!',
+                    TEAM_SINGLE: 'TAG-TEAM RELAY: FULFILL TARGETS TO EXTEND CLOCK & TAG PARTNER!',
+                    SOLO: 'TAP OR PRESS SPACE ON TARGET COLOR • +TIME BONUS PER HIT'
+                };
+                document.getElementById('footer-hint-text').textContent = hints[layout];
+            }
+
+            generateStageForVault(vault, diff) {
+                const pool = diff === 1 ? ['GOLD', 'RUBY', 'EMERALD'] : COLOR_KEYS;
+                vault.cipherSequence = Array.from({ length: 3 }, () => pool[Math.floor(Math.random() * pool.length)]);
+                vault.cipherStep = 0; vault.activeRingIdx = 0;
+
+                const widthMult = 1 + (this.selectedMode === 'SOLO' ? this.saveData.upgrades.sweetSpot * 0.12 : 0.12);
+                const baseArc = Math.max(0.38, 0.55 - diff * 0.016) * widthMult;
+
+                vault.rings = [0, 1, 2].map((ringIndex) => {
+                    const targetColor = vault.cipherSequence[ringIndex];
+                    const others = COLOR_KEYS.filter(c => c !== targetColor);
+                    const d1 = others[Math.floor(Math.random() * others.length)];
+                    const d2 = others[(others.indexOf(d1) + 1) % others.length];
+                    const hazards = diff >= 4 && ringIndex >= 1 ? 2 : (diff >= 2 ? 1 : 0);
+                    const slots = [{ type: 'COLOR', colorId: targetColor }, { type: 'COLOR', colorId: d1 }, { type: 'COLOR', colorId: d2 }, ...Array.from({ length: hazards }, () => ({ type: 'HAZARD', colorId: 'HAZARD' }))];
+                    for (let i = slots.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [slots[i], slots[j]] = [slots[j], slots[i]]; }
+
+                    const step = (Math.PI * 2) / slots.length;
+                    const offset = Math.random() * Math.PI * 2;
+                    const dir = ringIndex % 2 === 0 ? 1 : -1;
+                    const speed = (1.65 + ringIndex * 0.3) * (1 + (diff - 1) * 0.1 + vault.stagesCleared * 0.055) * dir;
+
+                    return {
+                        index: ringIndex, scannerAngle: Math.random() * Math.PI * 2, angularSpeed: speed, unlocked: false,
+                        nodes: slots.map((s, idx) => ({ angle: (offset + idx * step) % (Math.PI * 2), type: s.type, colorId: s.colorId, arcWidth: s.type === 'HAZARD' ? baseArc * 0.75 : baseArc }))
+                    };
+                });
+                this.renderCipherHUD();
+            }
+
+            handleSingleVaultStrike(roleTag) {
+                if (this.state === 'PLAYING') this.processStrikeOnVault(this.primaryVault, this.cx, this.cy, this.baseVaultRadius, roleTag);
+            }
+
+            handleDualOrCoopStrike(side) {
+                if (this.state !== 'PLAYING') return;
+                if (this.selectedMode === 'DUAL' && this.dualStyle === 'SPLIT') {
+                    const v = this.dualVaults[side - 1];
+                    if (v && v.alive) this.processStrikeOnVault(v, side === 1 ? this.width * 0.26 : this.width * 0.74, this.height * 0.53, Math.min(this.baseVaultRadius * 0.78, this.width * 0.19), side);
+                } else if (this.selectedMode === 'TEAM' && this.coopMode === 'SPLIT') {
+                    const v = this.primaryVault;
+                    const req = v.activeRingIdx < 2 ? 1 : 2;
+                    const p = this.matchParticipants[this.activeParticipantIndex];
+                    if (side !== req) return this.showPopup(`${(req === 1 ? p.p1 : p.p2)}'S RING!`, '#ffbe0b', this.cx, this.cy - this.baseVaultRadius - 20);
+                    this.processStrikeOnVault(v, this.cx, this.cy, this.baseVaultRadius, side);
+                }
+            }
+
+            processStrikeOnVault(vault, vCx, vCy, vRadius, playerSide) {
+                const ring = vault.rings[vault.activeRingIdx];
+                if (!ring || ring.unlocked || !vault.alive) return;
+                const reqColor = vault.cipherSequence[vault.cipherStep];
+
+                let hitNode = null, minDiff = Infinity;
+                for (const node of ring.nodes) {
+                    const diff = this.angularDistance(ring.scannerAngle, node.angle);
+                    if (diff <= node.arcWidth * 0.56 && diff < minDiff) { minDiff = diff; hitNode = node; }
+                }
+
+                if (hitNode && hitNode.type === 'COLOR' && hitNode.colorId === reqColor) {
+                    const isPerfect = minDiff <= hitNode.arcWidth * 0.22;
+                    ring.unlocked = true; vault.cipherStep++; vault.activeRingIdx++; vault.streak++;
+                    if (playerSide === 1) vault.p1Locks++; else if (playerSide === 2) vault.p2Locks++;
+
+                    this.saveData.stats.totalLocks++;
+                    if (isPerfect) this.saveData.stats.perfectLocks++;
+                    if (vault.streak > this.saveData.stats.bestStreak) this.saveData.stats.bestStreak = vault.streak;
+                    this.saveProfile();
+
+                    const surgeBonus = this.selectedMode !== 'SOLO' ? this.saveData.teamPerks.squadTimeSurge * 0.35 : 0;
+                    const timeAdded = (isPerfect ? 2.2 : 1.5) + surgeBonus;
+                    vault.timeRemaining = Math.min(vault.maxTime + 6.0, vault.timeRemaining + timeAdded);
+
+                    const comboMult = 1 + Math.min(2.0, Math.floor(vault.streak / 2) * 0.25);
+                    vault.score += Math.round((isPerfect ? 150 : 90) * comboMult);
+                    if (this.selectedMode === 'SOLO') this.saveData.coins += Math.round((isPerfect ? 12 : 5) * comboMult);
+
+                    this.sound.playLockSuccess(vault.cipherStep - 1, isPerfect);
+                    this.sound.playTimeBoostChime();
+                    this.hitStopTimer = isPerfect ? 0.04 : 0.018;
+                    vault.ringFlash = 1.0; vault.ringFlashColor = CIPHER_COLORS[reqColor].fill;
+
+                    const rPos = this.getRingRadius(ring.index, vRadius);
+                    this.spawnBurst(vCx + Math.cos(ring.scannerAngle) * rPos, vCy + Math.sin(ring.scannerAngle) * rPos, CIPHER_COLORS[reqColor].fill, isPerfect ? 28 : 16);
+
+                    const tBox = document.getElementById('timer-container');
+                    tBox.classList.remove('time-bonus-pulse'); void tBox.offsetWidth; tBox.classList.add('time-bonus-pulse');
+                    this.showPopup(`${isPerfect ? 'PERFECT!' : 'LOCKED!'} +${timeAdded.toFixed(1)}s TIME`, '#06d6a0', vCx, vCy - vRadius - 18);
+
+                    if (vault.cipherStep >= 3) {
+                        vault.stagesCleared++;
+                        const stageBonus = 3.5 + surgeBonus;
+                        vault.timeRemaining = Math.min(vault.maxTime + 8.0, vault.timeRemaining + stageBonus);
+                        vault.score += 250;
+                        if (this.selectedMode === 'SOLO' && vault.stagesCleared >= vault.stagesTarget) return this.completeSoloLevel();
+
+                        if (this.selectedMode === 'TEAM' && this.coopMode === 'TAG') {
+                            const p = this.matchParticipants[this.activeParticipantIndex];
+                            this.showPopup(`TAG IN ${vault.stagesCleared % 2 === 1 ? p.p2 : p.p1}! +${stageBonus.toFixed(1)}s`, '#ffd166', vCx, vCy);
+                        } else {
+                            this.showPopup(`STAGE CLEARED! +${stageBonus.toFixed(1)}s`, '#ffd166', vCx, vCy);
+                        }
+                        this.generateStageForVault(vault, this.selectedMode === 'SOLO' ? this.currentLevel : 2 + Math.floor(vault.stagesCleared / 2));
+                    }
+                    this.renderCipherHUD(); this.syncAllUI();
+                    return;
+                }
+
+                vault.mistakes++; vault.streak = 0;
+                document.body.classList.remove('shake-active'); void document.body.offsetWidth; document.body.classList.add('shake-active');
+
+                if (vault.shields > 0) {
+                    vault.shields--;
+                    if (this.selectedMode === 'SOLO' && this.saveData.upgrades.shieldStock > 0) { this.saveData.upgrades.shieldStock--; this.saveProfile(); }
+                    this.sound.playShieldBlock();
+                    vault.ringFlash = 1.0; vault.ringFlashColor = '#38bdf8';
+                    this.showPopup('SHIELD BLOCKED!', '#38bdf8', vCx, vCy - vRadius - 18);
+                    this.syncAllUI(); return;
+                }
+
+                this.sound.playHazardError();
+                vault.timeRemaining = Math.max(0, vault.timeRemaining - 2.0);
+                vault.ringFlash = 1.0; vault.ringFlashColor = '#ef476f';
+                this.showPopup(hitNode && hitNode.type === 'HAZARD' ? 'HAZARD SPIKE! -2.0s' : 'WRONG CIPHER! -2.0s', '#ef476f', vCx, vCy - vRadius - 18);
+                vault.cipherStep = 0; vault.activeRingIdx = 0;
+                vault.rings.forEach(r => { r.unlocked = false; r.angularSpeed *= -1; });
+                this.renderCipherHUD(); this.syncAllUI();
+            }
+
+            angularDistance(a, b) { const d = Math.abs(a - b) % (Math.PI * 2); return d > Math.PI ? Math.PI * 2 - d : d; }
+            getRingRadius(idx, baseR = this.baseVaultRadius) { return baseR * [0.46, 0.72, 0.98][idx]; }
+
+            completeSoloLevel() {
+                this.state = 'VICTORY'; this.sound.playLevelVictory();
+                document.getElementById('danger-vignette').classList.remove('danger-vignette-active');
+                const v = this.primaryVault;
+                const timeCoins = Math.round(v.timeRemaining * 8);
+                const flawlessCoins = v.mistakes === 0 ? 60 : 0;
+                this.pendingVictoryReward = { coins: 90 + this.currentLevel * 35 + timeCoins + flawlessCoins, gems: v.mistakes === 0 ? 3 : 2, claimed: false };
+
+                const cleared = this.currentLevel++;
+                this.saveData.currentLevel = this.currentLevel;
+                if (this.currentLevel > this.saveData.bestLevel) this.saveData.bestLevel = this.currentLevel;
+                this.saveProfile();
+
+                ['#ffd166', '#ef476f', '#06d6a0', '#38bdf8', '#e879f9'].forEach((col) => { for (let k = 0; k < 13; k++) this.spawnBurst(this.cx, this.cy, col, 1); });
+                document.getElementById('victory-title').textContent = `LEVEL ${cleared} CLEARED`;
+                document.getElementById('victory-subtitle').textContent = v.mistakes === 0 ? '★ FLAWLESS ZERO-MISTAKE BONUS (+60 COINS, +1 GEM) ★' : `TIME SURVIVAL BONUS +${timeCoins} COINS`;
+                document.getElementById('reward-coins').textContent = `+${this.pendingVictoryReward.coins}`;
+                document.getElementById('reward-gems').textContent = `+${this.pendingVictoryReward.gems}`;
+                document.getElementById('chest-unbox-prompt').classList.remove('hidden');
+                document.getElementById('chest-loot-revealed').classList.add('hidden');
+                this.showModal('victory-overlay'); this.syncAllUI();
+            }
+
+            unboxVictoryChest() {
+                if (!this.pendingVictoryReward || this.pendingVictoryReward.claimed) return;
+                this.pendingVictoryReward.claimed = true; this.sound.playCoinPurchase();
+                document.getElementById('chest-unbox-prompt').classList.add('hidden');
+                document.getElementById('chest-loot-revealed').classList.remove('hidden');
+                const r = document.getElementById('chest-stage').getBoundingClientRect();
+                this.spawnFlyTokens(r.left + r.width / 2, r.top + r.height / 2, 'wallet-coins-box', '#ffd166', '$', 6);
+                this.spawnFlyTokens(r.left + r.width / 2, r.top + r.height / 2, 'wallet-gems-box', '#e879f9', '◆', 3);
+                setTimeout(() => {
+                    this.saveData.coins += this.pendingVictoryReward.coins;
+                    this.saveData.gems += this.pendingVictoryReward.gems;
+                    this.saveProfile(); this.syncAllUI(true);
+                }, 520);
+            }
+
+            triggerSoloGameOver(reason) {
+                this.state = 'GAMEOVER'; this.sound.playHazardError();
+                document.getElementById('danger-vignette').classList.remove('danger-vignette-active');
+                const salvage = 15 + this.primaryVault.stagesCleared * 10;
+                this.saveData.coins += salvage; this.saveProfile();
+                document.getElementById('gameover-reason').textContent = reason;
+                document.getElementById('gameover-level').textContent = `LEVEL ${this.currentLevel}`;
+                document.getElementById('gameover-salvage').textContent = `+${salvage}`;
+                this.showModal('gameover-overlay'); this.syncAllUI(true);
+            }
+
+            finishActiveParticipantTurn() {
+                const v = this.primaryVault, p = this.matchParticipants[this.activeParticipantIndex];
+                Object.assign(p, { score: v.score, stagesCleared: v.stagesCleared, p1Locks: v.p1Locks, p2Locks: v.p2Locks });
+                if (++this.activeParticipantIndex < this.matchParticipants.length) this.promptTurnHandoff();
+                else this.concludeMultiplayerMatch(this.matchParticipants);
+            }
+
+            concludeMultiplayerMatch(participants) {
+                this.state = 'PODIUM'; this.sound.playLevelVictory();
+                document.getElementById('danger-vignette').classList.remove('danger-vignette-active');
+                const ranked = [...participants].sort((a, b) => b.score - a.score);
+                const crownsWon = this.selectedMode === 'TEAM' ? (this.teamCount === 4 ? 6 : 4) : 3;
+                const coinsWon = this.selectedMode === 'TEAM' ? 140 : 80;
+                this.saveData.crowns += crownsWon; this.saveData.coins += coinsWon; this.saveData.stats.teamMatchesWon++;
+                this.saveProfile();
+
+                document.getElementById('podium-headline').textContent = `${ranked[0].name} WINS!`;
+                document.getElementById('podium-crowns-earned').textContent = `+${crownsWon} CROWNS 👑`;
+                document.getElementById('podium-coins-earned').textContent = `+$${coinsWon}`;
+
+                const list = document.getElementById('podium-standings-list');
+                list.innerHTML = '';
+                const medals = ['🥇 1ST', '🥈 2ND', '🥉 3RD', '4TH'];
+                ranked.forEach((team, idx) => {
+                    const row = document.createElement('div');
+                    row.className = `rounded-2xl p-3 border-2 flex items-center justify-between gap-2 ${idx === 0 ? 'bg-amber-400/15 border-amber-300' : 'bg-slate-900/85 border-white/15'}`;
+                    row.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <span class="font-arcade text-sm sm:text-base font-bold px-2.5 py-1 rounded-xl bg-slate-950 text-amber-300">${medals[idx] || `#${idx + 1}`}</span>
+                            <div><div class="font-arcade text-base font-bold text-white flex items-center gap-1.5"><span>${team.badge}</span><span>${team.name}</span></div><div class="text-[11px] font-bold text-slate-300">${team.p2 ? `${team.p1} &amp; ${team.p2} • ` : ''}${team.stagesCleared} Stages</div></div>
+                        </div>
+                        <div class="text-right"><div class="font-mono-num text-lg sm:text-xl font-extrabold text-emerald-300">${team.score} PTS</div><div class="text-[10px] font-bold text-cyan-300 uppercase">${idx === 0 ? `+${crownsWon} CROWNS` : `+${Math.max(1, crownsWon - idx)} CROWN`}</div></div>`;
+                    list.appendChild(row);
+                });
+                this.showModal('podium-overlay'); this.syncAllUI(true);
+            }
+
+            renderShopItems() {
+                ['coins', 'gems', 'crowns'].forEach(k => document.getElementById(`shop-${k}`).textContent = this.saveData[k]);
+
+                const surgeLvl = this.saveData.teamPerks.squadTimeSurge, pShieldLvl = this.saveData.teamPerks.partnerShield;
+                this.renderCardGrid('shop-team-perks-grid', [
+                    { title: 'Squad Time Surge', badge: `LV ${surgeLvl} / 4`, desc: '+0.35s extra clock bonus on target locks in Dual & Team modes.', cost: 3 + surgeLvl * 3, maxed: surgeLvl >= 4, btn: 'btn-sapphire', run: () => this.saveData.teamPerks.squadTimeSurge++ },
+                    { title: 'Partner Sync Shield', badge: `LV ${pShieldLvl} / 2`, desc: '+1 automatic hazard shield at the start of every team turn.', cost: 4 + pShieldLvl * 4, maxed: pShieldLvl >= 2, btn: 'btn-sapphire', run: () => this.saveData.teamPerks.partnerShield++ },
+                    { title: 'Royal Vault Chest', badge: 'EXCHANGE', desc: 'Convert 3 Team Crowns into +200 Gold Coins & +2 Star Gems.', cost: 3, maxed: false, btn: 'btn-sapphire', run: () => { this.saveData.coins += 200; this.saveData.gems += 2; } }
+                ], 'crowns', '👑');
+
+                const tLvl = this.saveData.upgrades.timeStabilizer, sLvl = this.saveData.upgrades.sweetSpot, shCnt = this.saveData.upgrades.shieldStock;
+                this.renderCardGrid('shop-upgrades-grid', [
+                    { title: 'Time Stabilizer', badge: `LV ${tLvl} / 5`, desc: '+3.0s starting clock in Solo Run.', cost: 120 + tLvl * 110, maxed: tLvl >= 5, btn: 'btn-sapphire', run: () => this.saveData.upgrades.timeStabilizer++ },
+                    { title: 'Sweet-Spot Lens', badge: `LV ${sLvl} / 5`, desc: '+12% wider target arcs in Solo Run.', cost: 140 + sLvl * 120, maxed: sLvl >= 5, btn: 'btn-emerald', run: () => this.saveData.upgrades.sweetSpot++ },
+                    { title: 'Shield Capacitor', badge: `${shCnt} / 3 HELD`, desc: 'Absorbs 1 wrong hit or hazard spike.', cost: 110, maxed: shCnt >= 3, btn: 'btn-gold', run: () => { this.saveData.upgrades.shieldStock++; this.primaryVault.shields = this.saveData.upgrades.shieldStock; } }
+                ], 'coins', '$');
+
+                const ptrGrid = document.getElementById('shop-pointers-grid'); ptrGrid.innerHTML = '';
+                POINTER_SKINS.forEach(ptr => {
+                    const unlocked = this.saveData.unlockedPointers.includes(ptr.id), eq = this.saveData.equippedPointer === ptr.id;
+                    const card = document.createElement('div');
+                    card.className = `rounded-2xl p-3.5 border-2 flex flex-col justify-between ${eq ? 'bg-slate-800/95 border-cyan-400' : 'bg-slate-800/75 border-white/15'}`;
+                    card.innerHTML = `<div><div class="flex items-center justify-between mb-1"><span class="font-arcade text-sm font-bold text-white">${ptr.name}</span><span class="w-3.5 h-3.5 rounded-full border border-white" style="background:${ptr.accent}"></span></div><p class="text-[11px] text-slate-300 leading-snug mb-3">${ptr.desc}</p></div><button type="button" ${(!unlocked && this.saveData.coins < ptr.coinCost) || eq ? 'disabled' : ''} class="btn-glossy ${eq ? 'btn-emerald' : (unlocked ? 'btn-sapphire' : 'btn-gold')} w-full py-2 text-xs">${eq ? 'EQUIPPED' : (unlocked ? 'EQUIP' : `BUY • $${ptr.coinCost}`)}</button>`;
+                    card.querySelector('button').addEventListener('click', () => {
+                        if (!unlocked) { this.saveData.coins -= ptr.coinCost; this.saveData.unlockedPointers.push(ptr.id); }
+                        this.saveData.equippedPointer = ptr.id; this.sound.playCoinPurchase(); this.saveProfile(); this.renderShopItems(); this.syncAllUI(true);
+                    });
+                    ptrGrid.appendChild(card);
+                });
+
+                const skinGrid = document.getElementById('shop-skins-grid'); skinGrid.innerHTML = '';
+                VAULT_SKINS.forEach(sk => {
+                    const unlocked = this.saveData.unlockedSkins.includes(sk.id), eq = this.saveData.equippedSkin === sk.id;
+                    const card = document.createElement('div');
+                    card.className = `rounded-2xl p-3.5 border-2 flex items-center justify-between gap-3 ${eq ? 'bg-slate-800/95 border-amber-400' : 'bg-slate-800/75 border-white/15'}`;
+                    card.innerHTML = `<div class="flex items-center gap-3"><div class="w-11 h-11 rounded-xl border-2 border-white/30 flex-shrink-0" style="background:linear-gradient(135deg,${sk.skyTop},${sk.skyBot})"></div><div><div class="font-arcade text-sm font-bold text-white">${sk.name}</div><div class="text-[11px] text-slate-300 leading-tight">${sk.desc}</div></div></div><button type="button" ${(!unlocked && this.saveData.gems < sk.gemCost) || eq ? 'disabled' : ''} class="btn-glossy ${eq ? 'btn-emerald' : (unlocked ? 'btn-sapphire' : 'btn-royal')} px-3.5 py-2 text-xs flex-shrink-0">${eq ? 'EQUIPPED' : (unlocked ? 'EQUIP' : `◆ ${sk.gemCost}`)}</button>`;
+                    card.querySelector('button').addEventListener('click', () => {
+                        if (!unlocked) { this.saveData.gems -= sk.gemCost; this.saveData.unlockedSkins.push(sk.id); }
+                        this.saveData.equippedSkin = sk.id; this.sound.playCoinPurchase(); this.saveProfile(); this.renderShopItems(); this.syncAllUI(true);
+                    });
+                    skinGrid.appendChild(card);
+                });
+            }
+
+            renderCardGrid(containerId, items, walletKey, symbol) {
+                const grid = document.getElementById(containerId); grid.innerHTML = '';
+                items.forEach(item => {
+                    const canAfford = this.saveData[walletKey] >= item.cost && !item.maxed;
+                    const card = document.createElement('div');
+                    card.className = 'bg-slate-800/85 border border-white/15 rounded-2xl p-3.5 flex flex-col justify-between';
+                    card.innerHTML = `<div><div class="flex items-center justify-between gap-1 mb-1.5"><span class="font-arcade text-sm font-bold text-white">${item.title}</span><span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/10 text-amber-300">${item.badge}</span></div><p class="text-xs text-slate-300 leading-snug mb-3">${item.desc}</p></div><button type="button" ${!canAfford ? 'disabled' : ''} class="btn-glossy ${item.btn} w-full py-2 text-xs">${item.maxed ? 'MAXED OUT' : `UNLOCK • ${symbol}${item.cost}`}</button>`;
+                    card.querySelector('button').addEventListener('click', () => {
+                        if (this.saveData[walletKey] < item.cost || item.maxed) return;
+                        this.saveData[walletKey] -= item.cost; item.run(); this.sound.playCoinPurchase(); this.saveProfile(); this.renderShopItems(); this.syncAllUI(true);
+                    });
+                    grid.appendChild(card);
+                });
+            }
+
+            renderChallenges() {
+                const list = document.getElementById('challenges-list'); list.innerHTML = '';
+                VAULT_CHALLENGES.forEach(ch => {
+                    const val = ch.statKey === 'bestLevel' ? this.saveData.bestLevel : (this.saveData.stats[ch.statKey] || 0);
+                    const done = val >= ch.target, claimed = this.saveData.claimedChallenges.includes(ch.id);
+                    const pct = Math.min(100, Math.round((val / ch.target) * 100));
+                    const tag = ch.rewardType === 'coins' ? `$${ch.rewardAmount}` : (ch.rewardType === 'gems' ? `◆${ch.rewardAmount}` : `👑${ch.rewardAmount}`);
+                    const card = document.createElement('div');
+                    card.className = 'bg-slate-800/85 border border-white/15 rounded-2xl p-3.5 flex items-center justify-between gap-3';
+                    card.innerHTML = `<div class="flex-1"><div class="flex items-center gap-2 mb-0.5"><span class="font-arcade text-sm sm:text-base font-bold text-white">${ch.title}</span><span class="text-[10px] font-mono-num font-bold px-2 py-0.5 rounded bg-slate-950 text-amber-300">${Math.min(val, ch.target)} / ${ch.target}</span></div><p class="text-xs text-slate-300 mb-2">${ch.desc}</p><div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-white/10"><div class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400" style="width:${pct}%"></div></div></div><button type="button" ${!done || claimed ? 'disabled' : ''} class="btn-glossy ${claimed ? 'btn-sapphire' : (done ? 'btn-gold' : 'btn-emerald')} px-3.5 py-2.5 text-xs flex-shrink-0">${claimed ? 'CLAIMED' : (done ? `CLAIM ${tag}` : tag)}</button>`;
+                    card.querySelector('button').addEventListener('click', () => {
+                        if (!done || claimed) return;
+                        this.saveData.claimedChallenges.push(ch.id);
+                        this.saveData[ch.rewardType] += ch.rewardAmount;
+                        this.sound.playCoinPurchase(); this.saveProfile(); this.renderChallenges(); this.syncAllUI(true);
+                    });
+                    list.appendChild(card);
+                });
+            }
+
+            closeGuide() { this.saveData.onboardingSeen = true; this.saveProfile(); this.hideModal('guide-overlay'); }
+            renderGuideStep() {
+                const steps = [
+                    { pill: 'STEP 1 OF 3', title: 'MATCH THE CIPHER ORDER', desc: 'Unlock Inner, Middle, and Outer rings in the exact color order while dodging red hazards.', btn: 'NEXT STEP →', visual: '<div class="flex items-center gap-3"><span class="w-7 h-7 rounded-full bg-amber-300 border-2 border-white"></span><span class="text-amber-400 font-black">→</span><span class="w-7 h-7 rounded-full bg-rose-500 border-2 border-white"></span><span class="text-amber-400 font-black">→</span><span class="w-7 h-7 rounded-full bg-emerald-400 border-2 border-white"></span></div>' },
+                    { pill: 'STEP 2 OF 3', title: '+TIME BONUS ON TARGET HIT', desc: 'Fulfilling a target cipher immediately adds bonus seconds to your reactor timer.', btn: 'NEXT STEP →', visual: '<div class="px-4 py-2.5 rounded-xl bg-emerald-500/20 border-2 border-emerald-400 text-emerald-300 font-arcade text-base">★ TARGET LOCKED +2.2s</div>' },
+                    { pill: 'STEP 3 OF 3', title: 'SOLO, DUAL & TEAM LEAGUE', desc: 'Play Solo, 1v1 Dual Clash, or 2-4 Team League (2 players per squad) to earn Team Crowns!', btn: 'PLAY NOW!', visual: '<div class="flex items-center gap-3"><span class="px-3 py-2 rounded-xl bg-cyan-500/20 border border-cyan-300 text-cyan-300 font-arcade text-xs">1V1 DUAL</span><span class="px-3 py-2 rounded-xl bg-amber-400/20 border border-amber-300 text-amber-300 font-arcade text-xs">👑 2-4 TEAMS</span></div>' }
+                ];
+                const s = steps[this.guideStepIndex];
+                document.getElementById('guide-step-pill').textContent = s.pill;
+                document.getElementById('guide-title').textContent = s.title;
+                document.getElementById('guide-desc').textContent = s.desc;
+                document.getElementById('btn-guide-next').textContent = s.btn;
+                document.getElementById('guide-visual-box').innerHTML = s.visual;
+                [0, 1, 2].forEach(i => { document.getElementById(`guide-dot-${i}`).className = i === this.guideStepIndex ? 'w-3.5 h-3.5 rounded-full bg-amber-400' : 'w-2.5 h-2.5 rounded-full bg-slate-600'; });
+            }
+
+            syncAllUI(bounce = false) {
+                ['coins', 'gems', 'crowns'].forEach(k => document.getElementById(`hud-${k}`).textContent = this.saveData[k]);
+                document.getElementById('lobby-level').textContent = `LEVEL ${this.currentLevel}`;
+                document.getElementById('lobby-best-level').textContent = `LEVEL ${this.saveData.bestLevel}`;
+
+                if (this.selectedMode === 'SOLO') {
+                    document.getElementById('hud-badge-top').textContent = 'LVL';
+                    document.getElementById('hud-level').textContent = this.currentLevel;
+                    const w = [...WORLD_TIERS].reverse().find(t => this.currentLevel >= t.minLvl) || WORLD_TIERS[0];
+                    document.getElementById('hud-world-name').textContent = w.name;
+                    document.getElementById('hud-tier-badge').textContent = w.tier;
+                } else if (this.selectedMode === 'DUAL') {
+                    document.getElementById('hud-badge-top').textContent = '1V1';
+                    document.getElementById('hud-level').textContent = 'VS';
+                    document.getElementById('hud-world-name').textContent = '1V1 DUAL CLASH';
+                    document.getElementById('hud-tier-badge').textContent = this.dualStyle === 'SPLIT' ? 'SPLIT-SCREEN' : 'HOT-SEAT RELAY';
+                } else {
+                    document.getElementById('hud-badge-top').textContent = 'TEAM';
+                    document.getElementById('hud-level').textContent = `${this.teamCount}T`;
+                    document.getElementById('hud-world-name').textContent = `${this.teamCount}-TEAM LEAGUE`;
+                    document.getElementById('hud-tier-badge').textContent = this.coopMode === 'SPLIT' ? '2P CO-OP SPLIT' : '2P TAG RELAY';
+                    const p = this.matchParticipants[this.activeParticipantIndex];
+                    if (p) {
+                        document.getElementById('team-turn-emblem').textContent = p.badge;
+                        document.getElementById('team-turn-name').textContent = p.name;
+                        document.getElementById('team-turn-score').textContent = `${this.primaryVault.score} PTS`;
+                        document.getElementById('team-turn-role').textContent = this.coopMode === 'SPLIT'
+                            ? `${p.p1} & ${p.p2} • ${this.primaryVault.activeRingIdx < 2 ? p.p1 : p.p2}`
+                            : `ACTIVE RUNNER: ${this.primaryVault.stagesCleared % 2 === 0 ? p.p1 : p.p2}`;
+                    }
+                    this.renderTeamStandingsStrip();
+                }
+
+                const v = this.primaryVault;
+                const mult = 1 + Math.min(2.0, Math.floor(v.streak / 2) * 0.25);
+                document.getElementById('hud-combo-badge').textContent = `${mult.toFixed(2).replace(/\.00$/, '.0')}x`;
+                document.getElementById('hud-stage-counter').textContent = this.selectedMode === 'SOLO' ? `LOCK ${Math.min(v.stagesCleared + 1, v.stagesTarget)} / ${v.stagesTarget}` : `STAGE ${v.stagesCleared + 1} • ${v.score} PTS`;
+                document.getElementById('hud-shield-count').textContent = this.state === 'PLAYING' ? v.shields : this.saveData.upgrades.shieldStock;
+
+                const claimable = VAULT_CHALLENGES.some(ch => (ch.statKey === 'bestLevel' ? this.saveData.bestLevel : (this.saveData.stats[ch.statKey] || 0)) >= ch.target && !this.saveData.claimedChallenges.includes(ch.id));
+                document.getElementById('quests-badge').classList.toggle('hidden', !claimable);
+
+                if (bounce) ['wallet-coins-box', 'wallet-gems-box', 'wallet-crowns-box'].forEach(id => {
+                    const el = document.getElementById(id); el.classList.remove('wallet-bounce'); void el.offsetWidth; el.classList.add('wallet-bounce');
+                });
+                this.updateTimerHUD();
+            }
+
+            renderTeamStandingsStrip() {
+                const strip = document.getElementById('team-standings-strip');
+                if (this.selectedMode !== 'TEAM') return strip.classList.add('hidden');
+                strip.classList.remove('hidden'); strip.innerHTML = '';
+                this.matchParticipants.forEach((p, idx) => {
+                    const active = idx === this.activeParticipantIndex && this.state === 'PLAYING';
+                    const pill = document.createElement('div');
+                    pill.className = `px-2.5 py-1 rounded-xl border text-[11px] font-extrabold flex items-center gap-1.5 ${active ? 'bg-slate-900 border-amber-300 text-white' : 'bg-slate-950/75 border-white/15 text-slate-300'}`;
+                    pill.innerHTML = `<span>${p.badge}</span><span>${p.name}:</span><span class="font-mono-num text-amber-300">${active ? this.primaryVault.score : p.score}</span>`;
+                    strip.appendChild(pill);
+                });
+            }
+
+            updateTimerHUD() {
+                if (this.selectedMode === 'DUAL' && this.dualStyle === 'SPLIT') {
+                    const [v1, v2] = this.dualVaults;
+                    document.getElementById('dual-p1-score').textContent = `${v1.score} PTS`;
+                    document.getElementById('dual-p1-time').textContent = v1.alive ? `${v1.timeRemaining.toFixed(1)}s` : 'OUT';
+                    document.getElementById('dual-p2-score').textContent = `${v2.score} PTS`;
+                    document.getElementById('dual-p2-time').textContent = v2.alive ? `${v2.timeRemaining.toFixed(1)}s` : 'OUT';
+                    return;
+                }
+                const v = this.primaryVault, tEl = document.getElementById('hud-timer');
+                const safeTime = Math.max(0, v.timeRemaining);
+                tEl.textContent = `${safeTime.toFixed(1)}s`;
+                const denom = Math.max(1, v.maxTime);
+                const heat = Math.min(100, Math.max(0, Math.round((1 - safeTime / denom) * 100)));
+                document.getElementById('hud-heat-pct').textContent = `${heat}%`;
+                document.getElementById('hud-heat-bar').style.width = `${heat}%`;
+                const panic = this.state === 'PLAYING' && safeTime <= 5.0;
+                tEl.classList.toggle('text-rose-400', panic); tEl.classList.toggle('text-amber-300', !panic);
+                document.getElementById('danger-vignette').classList.toggle('danger-vignette-active', panic);
+            }
+
+            renderCipherHUD() {
+                if (this.selectedMode === 'DUAL' && this.dualStyle === 'SPLIT') {
+                    ['dual-p1-cipher', 'dual-p2-cipher'].forEach((id, idx) => {
+                        const el = document.getElementById(id), v = this.dualVaults[idx];
+                        el.innerHTML = '';
+                        v.cipherSequence.forEach((cid, i) => {
+                            const dot = document.createElement('div');
+                            dot.className = `w-5 h-5 rounded-full border-2 flex items-center justify-center text-[10px] font-black ${i < v.cipherStep ? 'border-emerald-300 opacity-60' : (i === v.cipherStep ? 'border-white scale-110' : 'border-white/30 opacity-60')}`;
+                            dot.style.backgroundColor = CIPHER_COLORS[cid].fill; dot.textContent = i < v.cipherStep ? '✓' : '';
+                            el.appendChild(dot);
+                        });
+                    });
+                    return;
+                }
+                const list = document.getElementById('cipher-sequence-list'); list.innerHTML = '';
+                const v = this.primaryVault, names = ['INNER', 'MID', 'OUTER'];
+                v.cipherSequence.forEach((cid, idx) => {
+                    const c = CIPHER_COLORS[cid], done = idx < v.cipherStep, cur = idx === v.cipherStep;
+                    const chip = document.createElement('div');
+                    chip.className = `flex flex-col items-center px-2.5 py-1 rounded-xl border-2 transition-all ${done ? 'bg-emerald-500/25 border-emerald-400 opacity-70 scale-95' : (cur ? 'bg-slate-800 border-white scale-105' : 'bg-slate-900/60 border-white/15 opacity-65')}`;
+                    chip.innerHTML = `<div class="w-5 h-5 rounded-full border-2 border-white flex items-center justify-center mb-0.5" style="background:${c.fill};box-shadow:0 0 10px ${c.glow}">${done ? '<span class="text-[11px] font-black text-slate-950">✓</span>' : ''}</div><span class="text-[9px] font-extrabold tracking-wider text-white">${names[idx]}</span>`;
+                    list.appendChild(chip);
+                });
+            }
+
+            showPopup(text, color, xPx = null, yPx = null) {
+                const el = document.createElement('div');
+                el.textContent = text; el.style.color = color;
+                el.style.left = xPx !== null ? `${xPx}px` : '50%'; el.style.top = yPx !== null ? `${yPx}px` : '26%';
+                el.className = 'popup-badge absolute font-arcade text-base sm:text-xl font-bold uppercase tracking-wider arcade-stroke whitespace-nowrap';
+                document.getElementById('popup-layer').appendChild(el);
+                setTimeout(() => el.remove(), 910);
+            }
+
+            spawnBurst(x, y, color, count) {
+                for (let i = 0; i < count; i++) {
+                    const a = Math.random() * Math.PI * 2, sp = 70 + Math.random() * 210;
+                    this.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40, size: 3 + Math.random() * 4.5, color, alpha: 1, gravity: 240, decay: 1.2 + Math.random() * 0.8 });
+                }
+            }
+
+            spawnFlyTokens(sx, sy, targetId, color, sym, count) {
+                const t = document.getElementById(targetId); if (!t) return;
+                const tr = t.getBoundingClientRect(), ex = tr.left + tr.width / 2, ey = tr.top + tr.height / 2;
+                for (let i = 0; i < count; i++) {
+                    const tok = document.createElement('div');
+                    tok.className = 'fly-token w-6 h-6 rounded-full border-2 border-white flex items-center justify-center text-xs font-black text-slate-950 shadow-lg';
+                    tok.style.backgroundColor = color; tok.textContent = sym;
+                    const jx = (Math.random() - 0.5) * 50, jy = (Math.random() - 0.5) * 40;
+                    tok.style.left = `${sx + jx}px`; tok.style.top = `${sy + jy}px`;
+                    document.body.appendChild(tok);
+                    setTimeout(() => { tok.style.transform = `translate(${ex - (sx + jx)}px,${ey - (sy + jy)}px) scale(0.55)`; tok.style.opacity = '0.25'; }, 20 + i * 55);
+                    setTimeout(() => tok.remove(), 750 + i * 55);
+                }
+            }
+
+            update(dt) {
+                if (dt <= 0) return;
+                this.ambientMotes.forEach(m => { m.x = (m.x + m.vx * dt + 1) % 1; m.y += m.vy * dt; if (m.y < -0.05) { m.y = 1.05; m.x = Math.random(); } });
+                this.clouds.forEach(c => { c.x += c.speed * dt; if (c.x > 1.25) c.x = -0.25; });
+                for (let i = this.particles.length - 1; i >= 0; i--) {
+                    const p = this.particles[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.gravity * dt; p.alpha -= p.decay * dt;
+                    if (p.alpha <= 0) this.particles.splice(i, 1);
+                }
+                if (this.state !== 'PLAYING') {
+                    this.primaryVault.rings.forEach((r, idx) => { r.scannerAngle = (r.scannerAngle + (idx % 2 === 0 ? 0.9 : -0.9) * dt + Math.PI * 2) % (Math.PI * 2); });
+                    return;
+                }
+                if (this.hitStopTimer > 0) { this.hitStopTimer = Math.max(0, this.hitStopTimer - dt); return; }
+
+                if (this.selectedMode === 'DUAL' && this.dualStyle === 'SPLIT') {
+                    let anyAlive = false, lowest = 99;
+                    this.dualVaults.forEach(v => {
+                        if (v.ringFlash > 0) v.ringFlash = Math.max(0, v.ringFlash - dt * 3.5);
+                        if (!v.alive) return;
+                        v.timeRemaining = Math.max(0, v.timeRemaining - dt);
+                        if (v.timeRemaining <= 0) { v.alive = false; this.sound.playHazardError(); }
+                        else { anyAlive = true; lowest = Math.min(lowest, v.timeRemaining); }
+                        v.rings.forEach((r, idx) => { if (!r.unlocked) r.scannerAngle = (r.scannerAngle + r.angularSpeed * (idx === v.activeRingIdx ? 1.0 : 0.65) * dt + Math.PI * 2) % (Math.PI * 2); });
+                    });
+                    this.sound.updateMusic(dt, anyAlive, lowest); this.updateTimerHUD();
+                    if (!anyAlive) this.concludeMultiplayerMatch(this.dualVaults.map((v, i) => ({ name: v.label, p1: v.label, p2: '', badge: i === 0 ? '🔵' : '🔴', score: v.score, stagesCleared: v.stagesCleared })));
+                    return;
+                }
+
+                const v = this.primaryVault;
+                if (v.ringFlash > 0) v.ringFlash = Math.max(0, v.ringFlash - dt * 3.5);
+                v.timeRemaining = Math.max(0, v.timeRemaining - dt);
+                this.sound.updateMusic(dt, true, v.timeRemaining); this.updateTimerHUD();
+                if (v.timeRemaining <= 0) {
+                    this.updateTimerHUD();
+                    return this.selectedMode === 'SOLO' ? this.triggerSoloGameOver('Time ran out before the Chrono Vault could be unlocked!') : this.finishActiveParticipantTurn();
+                }
+
+                if (this.selectedMode === 'SOLO' && this.currentLevel >= 3) {
+                    if (v.surgeActive) { if ((v.surgeTimer -= dt) <= 0) { v.surgeActive = false; v.surgeCooldown = Math.max(3.2, 6.0 - this.currentLevel * 0.25); document.getElementById('hud-surge-warning').classList.add('hidden'); } }
+                    else if ((v.surgeCooldown -= dt) <= 0) { v.surgeActive = true; v.surgeTimer = 1.45; document.getElementById('hud-surge-warning').classList.remove('hidden'); }
+                }
+
+                const mult = v.surgeActive ? 1.45 : 1.0;
+                v.rings.forEach((r, idx) => { if (!r.unlocked) r.scannerAngle = (r.scannerAngle + r.angularSpeed * (idx === v.activeRingIdx ? mult : 0.65) * dt + Math.PI * 2) % (Math.PI * 2); });
+            }
+
+            draw() {
+                if (!this.ctx || this.width <= 0 || this.height <= 0) return;
+                const ctx = this.ctx, skin = this.getEquippedSkin();
+                const grad = ctx.createLinearGradient(0, 0, 0, this.height);
+                grad.addColorStop(0, skin.skyTop); grad.addColorStop(0.55, skin.skyMid); grad.addColorStop(1, skin.skyBot);
+                ctx.fillStyle = grad; ctx.fillRect(0, 0, this.width, this.height);
+
+                ctx.fillStyle = 'rgba(255,255,255,0.08)';
+                this.clouds.forEach(c => {
+                    const cx = c.x * this.width, cy = c.y * this.height, s = c.scale * 48;
+                    ctx.beginPath(); ctx.arc(cx, cy, s, 0, Math.PI * 2); ctx.arc(cx + s * 0.85, cy - s * 0.15, s * 0.78, 0, Math.PI * 2); ctx.arc(cx - s * 0.85, cy + s * 0.1, s * 0.7, 0, Math.PI * 2); ctx.fill();
+                });
+
+                this.ambientMotes.forEach(m => {
+                    ctx.save(); ctx.globalAlpha = m.alpha; ctx.fillStyle = skin.particle;
+                    ctx.beginPath(); ctx.arc(m.x * this.width, m.y * this.height, m.r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+                });
+
+                if (this.state === 'PLAYING' && this.selectedMode === 'DUAL' && this.dualStyle === 'SPLIT') {
+                    ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 3; ctx.setLineDash([12, 10]);
+                    ctx.beginPath(); ctx.moveTo(this.width / 2, 70); ctx.lineTo(this.width / 2, this.height - 90); ctx.stroke(); ctx.restore();
+                    const sr = Math.min(this.baseVaultRadius * 0.78, this.width * 0.19);
+                    this.drawVault(this.dualVaults[0], this.width * 0.26, this.height * 0.53, sr, skin);
+                    this.drawVault(this.dualVaults[1], this.width * 0.74, this.height * 0.53, sr, skin);
+                } else {
+                    if (this.state === 'PLAYING' && this.selectedMode === 'TEAM' && this.coopMode === 'SPLIT') {
+                        ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 2; ctx.setLineDash([8, 8]);
+                        ctx.beginPath(); ctx.moveTo(this.width / 2, 110); ctx.lineTo(this.width / 2, this.height - 100); ctx.stroke(); ctx.restore();
+                    }
+                    this.drawVault(this.primaryVault, this.cx, this.cy, this.baseVaultRadius, skin);
+                }
+
+                this.particles.forEach(p => {
+                    ctx.save(); ctx.globalAlpha = Math.max(0, p.alpha); ctx.fillStyle = p.color;
+                    ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+                });
+            }
+
+            drawVault(vault, cx, cy, baseR, skin) {
+                if (!vault || !vault.rings || vault.rings.length === 0) return;
+                const ctx = this.ctx, ringThick = Math.max(15, baseR * 0.16), ptr = this.getEquippedPointer();
+                const sun = ctx.createRadialGradient(cx, cy, baseR * 0.2, cx, cy, baseR * 1.8);
+                sun.addColorStop(0, 'rgba(255,243,176,0.32)'); sun.addColorStop(1, 'rgba(255,209,102,0)');
+                ctx.fillStyle = sun; ctx.beginPath(); ctx.arc(cx, cy, baseR * 1.8, 0, Math.PI * 2); ctx.fill();
+
+                ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, baseR + 20, 0, Math.PI * 2);
+                ctx.fillStyle = vault.alive ? 'rgba(15,23,42,0.8)' : 'rgba(15,23,42,0.45)'; ctx.fill();
+                ctx.lineWidth = 5; ctx.strokeStyle = vault.ringFlash > 0 ? vault.ringFlashColor : skin.ringTrim; ctx.stroke(); ctx.restore();
+
+                for (let i = 2; i >= 0; i--) {
+                    const ring = vault.rings[i]; if (!ring) continue;
+                    const r = this.getRingRadius(i, baseR);
+                    const active = this.state === 'PLAYING' && vault.alive && i === vault.activeRingIdx && !ring.unlocked;
+
+                    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                    ctx.lineWidth = ringThick; ctx.strokeStyle = ring.unlocked ? 'rgba(6,214,160,0.35)' : (active ? 'rgba(30,41,59,0.96)' : 'rgba(15,23,42,0.82)'); ctx.stroke();
+
+                    if (active) { ctx.beginPath(); ctx.arc(cx, cy, r + ringThick * 0.52, 0, Math.PI * 2); ctx.lineWidth = 2.2; ctx.strokeStyle = '#ffd166'; ctx.stroke(); }
+
+                    ring.nodes.forEach(node => {
+                        const sA = node.angle - node.arcWidth * 0.5, eA = node.angle + node.arcWidth * 0.5;
+                        ctx.beginPath(); ctx.arc(cx, cy, r, sA, eA); ctx.lineCap = 'round';
+                        if (node.type === 'HAZARD') {
+                            ctx.lineWidth = ringThick * 0.78; ctx.strokeStyle = '#dc2626'; ctx.stroke();
+                            ctx.beginPath(); ctx.arc(cx, cy, r, sA + 0.05, eA - 0.05); ctx.lineWidth = 3.5; ctx.strokeStyle = '#fef08a'; ctx.stroke();
+                        } else {
+                            const cObj = CIPHER_COLORS[node.colorId], isTarget = active && node.colorId === vault.cipherSequence[vault.cipherStep];
+                            ctx.lineWidth = isTarget ? ringThick * 0.86 : ringThick * 0.68; ctx.strokeStyle = ring.unlocked ? '#06d6a0' : cObj.fill;
+                            if (isTarget) { ctx.shadowColor = cObj.glow; ctx.shadowBlur = 14; }
+                            ctx.stroke(); ctx.shadowBlur = 0;
+                            if (isTarget && !ring.unlocked) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx + Math.cos(node.angle) * r, cy + Math.sin(node.angle) * r, 3.5, 0, Math.PI * 2); ctx.fill(); }
+                        }
+                    });
+
+                    if (!ring.unlocked && vault.alive) {
+                        const nx = cx + Math.cos(ring.scannerAngle) * r, ny = cy + Math.sin(ring.scannerAngle) * r;
+                        if (active) { ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(nx, ny); ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(255,255,255,0.78)'; ctx.stroke(); }
+                        ctx.save(); ctx.translate(nx, ny); ctx.rotate(ring.scannerAngle);
+                        const hs = active ? 9.5 : 6;
+                        ctx.beginPath();
+                        if (ptr.shape === 'DIAMOND') { ctx.moveTo(hs * 1.35, 0); ctx.lineTo(0, hs * 0.85); ctx.lineTo(-hs * 1.1, 0); ctx.lineTo(0, -hs * 0.85); ctx.closePath(); }
+                        else if (ptr.shape === 'STAR') { for (let p = 0; p < 8; p++) { const rad = p % 2 === 0 ? hs * 1.3 : hs * 0.52, ang = (p * Math.PI) / 4; if (p === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad); else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad); } ctx.closePath(); }
+                        else ctx.arc(0, 0, hs, 0, Math.PI * 2);
+                        ctx.fillStyle = active ? ptr.accent : 'rgba(255,255,255,0.45)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#0f172a'; ctx.stroke(); ctx.restore();
+                    }
+                    ctx.restore();
+                }
+
+                const coreR = baseR * 0.23, cGrad = ctx.createRadialGradient(cx - 3, cy - 3, 2, cx, cy, coreR);
+                cGrad.addColorStop(0, '#fff'); cGrad.addColorStop(0.5, skin.ringTrim); cGrad.addColorStop(1, '#0f172a');
+                ctx.beginPath(); ctx.arc(cx, cy, coreR, 0, Math.PI * 2); ctx.fillStyle = cGrad; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#fff'; ctx.stroke();
+            }
+        }
+
+        const initApp = () => {
+            if (!window.chronoVaultApp) {
+                window.chronoVaultApp = new ChronoVaultGame();
+            }
+        };
+        if (document.readyState === 'loading') {
+            window.addEventListener('DOMContentLoaded', initApp, { once: true });
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
+
