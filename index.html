@@ -822,69 +822,41 @@
             animation: fadeIn 0.3s;
         }
 
-        /* ================= 3D AI CARTOON MASCOT & MINI DESK ================= */
-        #ai-cartoon-wrapper {
+        /* ==================== UPGRADED CRAB AI & FULLSCREEN GAME ZONE ==================== */
+        #crab-ai-launcher {
             position: fixed;
-            bottom: 20px;
-            right: 20px;
-            z-index: 2500;
+            right: 18px;
+            bottom: 22px;
+            width: 82px;
+            height: 68px;
+            border-radius: 22px;
+            background: radial-gradient(circle at 30% 25%, #1f2937, #0f172a);
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
             display: flex;
-            flex-direction: column;
-            align-items: flex-end;
+            align-items: center;
+            justify-content: center;
+            cursor: grab;
+            z-index: 9990;
+            touch-action: none;
             user-select: none;
+            padding: 4px;
+            transition: box-shadow 0.2s ease, transform 0.15s ease;
         }
 
-        #ai-speech-bubble {
-            background: #111827;
-            color: #ffffff;
-            padding: 10px 14px;
-            border-radius: 16px;
-            border-bottom-right-radius: 3px;
-            font-size: 12.5px;
-            font-weight: 600;
-            line-height: 1.4;
-            max-width: 245px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            margin-bottom: 6px;
-            opacity: 0;
-            transform: translateY(8px) scale(0.96);
-            transition: all 0.25s ease;
-            pointer-events: none;
+        #crab-ai-launcher:active {
+            cursor: grabbing;
+            transform: scale(0.95);
         }
 
-        #ai-speech-bubble.show {
-            opacity: 1;
-            transform: translateY(0) scale(1);
+        #crab-ai-launcher.speaking {
+            box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.38), 0 14px 32px rgba(234, 88, 12, 0.55);
+            animation: crabPulse 0.65s infinite alternate;
         }
 
-        #ai-crab-avatar {
-            width: 96px;
-            height: 76px;
-            cursor: pointer;
-            position: relative;
-            filter: drop-shadow(0 12px 16px rgba(17, 24, 39, 0.42));
-            animation: crabFloat 3.2s ease-in-out infinite;
-            transition: transform 0.2s ease;
-        }
-
-        #ai-crab-avatar:hover {
-            transform: scale(1.06);
-        }
-
-        #ai-crab-avatar.speaking {
-            animation: crabSpeak 0.45s ease-in-out infinite alternate;
-            filter: drop-shadow(0 10px 22px rgba(234, 88, 12, 0.65));
-        }
-
-        @keyframes crabFloat {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-7px); }
-        }
-
-        @keyframes crabSpeak {
-            0% { transform: translateY(0px) scale(1); }
-            100% { transform: translateY(-5px) scale(1.06); }
+        @keyframes crabPulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.06); }
         }
 
         .crab-eye-blink {
@@ -910,12 +882,12 @@
             animation: crabWaveRight 3.4s ease-in-out infinite;
         }
 
-        #ai-crab-avatar.speaking .crab-hand-left {
-            animation: crabWaveLeft 0.55s ease-in-out infinite alternate;
+        #crab-ai-launcher.speaking .crab-hand-left {
+            animation: crabWaveLeft 0.5s ease-in-out infinite alternate;
         }
 
-        #ai-crab-avatar.speaking .crab-hand-right {
-            animation: crabWaveRight 0.55s ease-in-out infinite alternate;
+        #crab-ai-launcher.speaking .crab-hand-right {
+            animation: crabWaveRight 0.5s ease-in-out infinite alternate;
         }
 
         @keyframes crabWaveLeft {
@@ -928,131 +900,192 @@
             50% { transform: rotate(6deg); }
         }
 
-        #ai-mini-desk {
+        #crab-ai-hub {
             position: fixed;
-            bottom: 105px;
-            right: 20px;
-            width: 310px;
-            max-width: calc(100vw - 40px);
-            background: #ffffff;
-            border-radius: 18px;
-            padding: 18px;
-            box-shadow: 0 20px 35px rgba(17, 24, 39, 0.32);
-            border: 1px solid #e5e7eb;
+            right: 16px;
+            bottom: 100px;
+            width: min(410px, calc(100vw - 32px));
+            max-height: 78vh;
+            background: #111827;
+            color: #f9fafb;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 20px;
+            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65);
+            z-index: 9991;
             display: none;
             flex-direction: column;
-            gap: 14px;
-            z-index: 2501;
-            animation: fadeIn 0.22s ease-out;
+            overflow: hidden;
+            font-family: 'Segoe UI', system-ui, sans-serif;
         }
 
-        #ai-mini-desk.open {
+        #crab-ai-hub.open {
             display: flex;
         }
 
-        .ai-desk-header {
+        .crab-hub-header {
+            padding: 14px 16px;
+            background: linear-gradient(135deg, #1f2937, #1e1b4b);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            padding-bottom: 10px;
-            border-bottom: 1px solid #f3f4f6;
+            justify-content: space-between;
+            gap: 8px;
         }
 
-        .ai-desk-header h4 {
-            font-size: 15px;
-            color: #111827;
+        .crab-hub-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 15.5px;
+        }
+
+        .crab-hub-actions {
             display: flex;
             align-items: center;
             gap: 6px;
         }
 
-        .ai-desk-close {
-            background: #f3f4f6;
-            border: none;
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            font-size: 14px;
-            font-weight: bold;
-            color: #4b5563;
-            cursor: pointer;
-        }
-
-        .ai-desk-close:hover {
-            background: #ef4444;
+        .crab-icon-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.16);
             color: #fff;
-        }
-
-        .ai-lang-row {
-            display: flex;
-            gap: 8px;
-            margin-top: 6px;
-        }
-
-        .ai-lang-btn {
-            flex: 1;
-            padding: 9px 10px;
             border-radius: 10px;
-            border: 1.5px solid #e5e7eb;
-            background: #f9fafb;
-            color: #374151;
-            font-size: 13px;
+            padding: 6px 9px;
+            font-size: 11.5px;
             font-weight: 700;
             cursor: pointer;
-            transition: all 0.2s;
         }
 
-        .ai-lang-btn.active {
-            background: var(--primary);
+        .crab-icon-btn.active-lang {
+            background: #4f46e5;
+            border-color: #818cf8;
+        }
+
+        .crab-speech-box {
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.04);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 13.5px;
+            line-height: 1.45;
+            color: #e5e7eb;
+        }
+
+        .crab-games-section {
+            padding: 14px 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .crab-section-label {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #fbbf24;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .game-card-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 14px;
+            background: #1f2937;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s, transform 0.12s;
+        }
+
+        .game-card-item:hover,
+        .game-card-item:active {
+            background: #263244;
+            border-color: #f59e0b;
+            transform: translateY(-1px);
+        }
+
+        .game-card-info h4 {
+            margin: 0 0 3px 0;
+            font-size: 14.5px;
             color: #ffffff;
-            border-color: var(--primary);
-            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.25);
         }
 
-        .ai-game-box {
-            background: #f9fafb;
-            border: 1px dashed #c7d2fe;
-            border-radius: 12px;
-            padding: 12px;
-            text-align: center;
+        .game-card-info p {
+            margin: 0;
+            font-size: 12px;
+            color: #9ca3af;
         }
 
-        .ai-game-launch-btn {
-            width: 100%;
-            margin-top: 8px;
-            padding: 9px 12px;
-            border: none;
-            border-radius: 9px;
-            background: linear-gradient(135deg, #ea580c, #c2410c);
-            color: #fff;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
+        .game-play-pill {
+            background: linear-gradient(135deg, #f59e0b, #ea580c);
+            color: #111827;
+            font-weight: 800;
+            font-size: 12px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            white-space: nowrap;
         }
 
-        #ai-game-modal {
-            display: none;
+        #fullscreen-game-zone {
             position: fixed;
             inset: 0;
-            background: rgba(17, 24, 39, 0.88);
-            z-index: 2800;
-            justify-content: center;
-            align-items: center;
-            padding: 16px;
+            width: 100vw;
+            height: 100vh;
+            background: #050811;
+            z-index: 10000;
+            display: none;
+            flex-direction: column;
         }
 
-        #ai-game-modal.active {
+        #fullscreen-game-zone.active {
             display: flex;
         }
 
-        .ai-game-frame {
-            background: #ffffff;
+        .fs-game-topbar {
+            height: 48px;
+            min-height: 48px;
+            padding: 0 14px;
+            background: #0f172a;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: #fff;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        .fs-game-title {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: #fbbf24;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .fs-close-btn {
+            background: #ef4444;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 6px 14px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        #fs-game-frame {
+            flex: 1;
             width: 100%;
-            max-width: 580px;
-            border-radius: 18px;
-            padding: 20px;
-            position: relative;
-            box-shadow: 0 25px 40px rgba(0, 0, 0, 0.45);
+            height: calc(100vh - 48px);
+            border: none;
+            background: #000;
         }
 
         @media print {
@@ -1073,8 +1106,9 @@
             .mh-badge-btn,
             .tab-btn,
             button,
-            #ai-cartoon-wrapper,
-            #ai-mini-desk {
+            #crab-ai-launcher,
+            #crab-ai-hub,
+            #fullscreen-game-zone {
                 display: none !important;
             }
             .modal-overlay {
@@ -1351,110 +1385,105 @@
         </div>
     </div>
 
-    <!-- Sundar Mini Desk Popup -->
-    <div id="ai-mini-desk">
-        <div class="ai-desk-header">
-            <h4>🦀 AI Assistant Desk</h4>
-            <button type="button" class="ai-desk-close" onclick="toggleAiDesk()">✕</button>
-        </div>
+    <!-- ==================== UPGRADED CRAB AI & FULLSCREEN GAME ZONE ==================== -->
+    <div id="crab-ai-launcher" title="Drag to move • Tap to open Crab AI & Game Hub">
+        <svg viewBox="0 0 260 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <radialGradient id="crabShell3D" cx="44%" cy="26%" r="72%">
+                    <stop offset="0%" stop-color="#f58259"/>
+                    <stop offset="48%" stop-color="#cf4e27"/>
+                    <stop offset="88%" stop-color="#963114"/>
+                    <stop offset="100%" stop-color="#6e210b"/>
+                </radialGradient>
+                <radialGradient id="crabClawLeft3D" cx="35%" cy="28%" r="75%">
+                    <stop offset="0%" stop-color="#f78960"/>
+                    <stop offset="55%" stop-color="#c94923"/>
+                    <stop offset="100%" stop-color="#7c260d"/>
+                </radialGradient>
+                <radialGradient id="crabClawRight3D" cx="38%" cy="25%" r="72%">
+                    <stop offset="0%" stop-color="#fb936b"/>
+                    <stop offset="52%" stop-color="#d45129"/>
+                    <stop offset="100%" stop-color="#84290e"/>
+                </radialGradient>
+                <radialGradient id="crabLeg3D" cx="35%" cy="30%" r="70%">
+                    <stop offset="0%" stop-color="#d85730"/>
+                    <stop offset="100%" stop-color="#78240c"/>
+                </radialGradient>
+                <radialGradient id="crabEye3D" cx="35%" cy="30%" r="70%">
+                    <stop offset="0%" stop-color="#1f2937"/>
+                    <stop offset="45%" stop-color="#050505"/>
+                    <stop offset="100%" stop-color="#000000"/>
+                </radialGradient>
+            </defs>
 
-        <div>
-            <label style="font-size:12px;font-weight:700;color:#4b5563;display:block">Voice Language:</label>
-            <div class="ai-lang-row">
-                <button type="button" class="ai-lang-btn active" id="ai-btn-en" onclick="setAiLanguage('en')">English</button>
-                <button type="button" class="ai-lang-btn" id="ai-btn-hi" onclick="setAiLanguage('hi')">हिंदी (Hindi)</button>
+            <ellipse cx="132" cy="176" rx="82" ry="13" fill="rgba(0, 0, 0, 0.35)"/>
+
+            <g class="crab-hand-left">
+                <path d="M 66 95 C 46 88, 36 74, 42 58 C 48 44, 68 44, 76 58 C 62 60, 56 72, 62 84 C 66 90, 74 92, 74 98 C 72 104, 54 106, 48 98 C 45 93, 52 88, 66 95 Z" fill="url(#crabClawLeft3D)"/>
+                <ellipse cx="55" cy="54" rx="10" ry="4" transform="rotate(-22 55 54)" fill="rgba(255,255,255,0.28)"/>
+            </g>
+
+            <ellipse cx="146" cy="144" rx="13" ry="11" fill="url(#crabLeg3D)"/>
+            <ellipse cx="106" cy="141" rx="10" ry="8" fill="url(#crabLeg3D)"/>
+
+            <path d="M 56 102 C 56 54, 198 54, 198 102 C 198 134, 162 144, 126 144 C 86 144, 56 130, 56 102 Z" fill="url(#crabShell3D)"/>
+            <ellipse cx="126" cy="72" rx="44" ry="12" fill="rgba(255,255,255,0.16)"/>
+
+            <g class="crab-eye-blink">
+                <ellipse cx="77" cy="106" rx="8.5" ry="11.5" transform="rotate(14 77 106)" fill="url(#crabEye3D)"/>
+                <ellipse cx="74.5" cy="102" rx="2.5" ry="4" transform="rotate(14 74.5 102)" fill="#ffffff" opacity="0.9"/>
+                <circle cx="79" cy="110" r="1.3" fill="#ffffff" opacity="0.65"/>
+            </g>
+
+            <g class="crab-eye-blink">
+                <circle cx="117" cy="116" r="11.5" fill="url(#crabEye3D)"/>
+                <ellipse cx="113" cy="111.5" rx="3.2" ry="4.2" transform="rotate(-18 113 111.5)" fill="#ffffff" opacity="0.92"/>
+                <circle cx="120" cy="120" r="1.5" fill="#ffffff" opacity="0.65"/>
+            </g>
+
+            <g class="crab-hand-right">
+                <path d="M 156 112 C 156 76, 208 66, 226 94 C 236 108, 224 120, 212 110 C 202 100, 184 104, 182 122 C 180 138, 196 148, 212 142 C 224 138, 232 150, 220 162 C 196 180, 156 154, 156 112 Z" fill="url(#crabClawRight3D)"/>
+                <ellipse cx="192" cy="86" rx="16" ry="6" transform="rotate(-12 192 86)" fill="rgba(255,255,255,0.26)"/>
+            </g>
+        </svg>
+    </div>
+
+    <div id="crab-ai-hub">
+        <div class="crab-hub-header">
+            <div class="crab-hub-title">
+                <span>🦀</span>
+                <span>Crab AI & Game Zone</span>
+            </div>
+            <div class="crab-hub-actions">
+                <button type="button" class="crab-icon-btn active-lang" id="crab-lang-en" onclick="setAiLanguage('en')">EN</button>
+                <button type="button" class="crab-icon-btn" id="crab-lang-hi" onclick="setAiLanguage('hi')">हिंदी</button>
+                <button type="button" class="crab-icon-btn" id="crab-voice-toggle">🔊 On</button>
+                <button type="button" class="crab-icon-btn" id="crab-hub-close">✕</button>
             </div>
         </div>
 
-        <div class="ai-game-box">
-            <div style="font-size:12.5px;font-weight:700;color:#1f2937">🎮 Mini Game Zone</div>
-            <p id="ai-game-status-text" style="font-size:11.5px;color:#6b7280;margin-top:3px">Loads external game file from GitHub</p>
-            <button type="button" class="ai-game-launch-btn" onclick="openAiGameModal()">▶ Open Game Area</button>
+        <div class="crab-speech-box" id="crab-speech-text">
+            Hello! Drag me anywhere on screen or pick a game from the list below to launch in full screen.
+        </div>
+
+        <div class="crab-games-section">
+            <div class="crab-section-label">
+                <span>Available Games</span>
+                <span id="game-count-badge">0 Games</span>
+            </div>
+            <div id="crab-game-list"></div>
         </div>
     </div>
 
-    <!-- Floating 3D Cartoon Mascot -->
-    <div id="ai-cartoon-wrapper">
-        <div id="ai-speech-bubble"></div>
-        <div id="ai-crab-avatar" onclick="toggleAiDesk()" title="Click to open AI Desk">
-            <svg viewBox="0 0 260 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                    <radialGradient id="crabShell3D" cx="44%" cy="26%" r="72%">
-                        <stop offset="0%" stop-color="#f58259"/>
-                        <stop offset="48%" stop-color="#cf4e27"/>
-                        <stop offset="88%" stop-color="#963114"/>
-                        <stop offset="100%" stop-color="#6e210b"/>
-                    </radialGradient>
-                    <radialGradient id="crabClawLeft3D" cx="35%" cy="28%" r="75%">
-                        <stop offset="0%" stop-color="#f78960"/>
-                        <stop offset="55%" stop-color="#c94923"/>
-                        <stop offset="100%" stop-color="#7c260d"/>
-                    </radialGradient>
-                    <radialGradient id="crabClawRight3D" cx="38%" cy="25%" r="72%">
-                        <stop offset="0%" stop-color="#fb936b"/>
-                        <stop offset="52%" stop-color="#d45129"/>
-                        <stop offset="100%" stop-color="#84290e"/>
-                    </radialGradient>
-                    <radialGradient id="crabLeg3D" cx="35%" cy="30%" r="70%">
-                        <stop offset="0%" stop-color="#d85730"/>
-                        <stop offset="100%" stop-color="#78240c"/>
-                    </radialGradient>
-                    <radialGradient id="crabEye3D" cx="35%" cy="30%" r="70%">
-                        <stop offset="0%" stop-color="#1f2937"/>
-                        <stop offset="45%" stop-color="#050505"/>
-                        <stop offset="100%" stop-color="#000000"/>
-                    </radialGradient>
-                </defs>
-
-                <ellipse cx="132" cy="176" rx="82" ry="13" fill="rgba(17, 24, 39, 0.25)"/>
-
-                <g class="crab-hand-left">
-                    <path d="M 66 95 C 46 88, 36 74, 42 58 C 48 44, 68 44, 76 58 C 62 60, 56 72, 62 84 C 66 90, 74 92, 74 98 C 72 104, 54 106, 48 98 C 45 93, 52 88, 66 95 Z" fill="url(#crabClawLeft3D)"/>
-                    <ellipse cx="55" cy="54" rx="10" ry="4" transform="rotate(-22 55 54)" fill="rgba(255,255,255,0.28)"/>
-                </g>
-
-                <ellipse cx="146" cy="144" rx="13" ry="11" fill="url(#crabLeg3D)"/>
-                <ellipse cx="106" cy="141" rx="10" ry="8" fill="url(#crabLeg3D)"/>
-
-                <path d="M 56 102 C 56 54, 198 54, 198 102 C 198 134, 162 144, 126 144 C 86 144, 56 130, 56 102 Z" fill="url(#crabShell3D)"/>
-                <ellipse cx="126" cy="72" rx="44" ry="12" fill="rgba(255,255,255,0.16)"/>
-
-                <g class="crab-eye-blink">
-                    <ellipse cx="77" cy="106" rx="8.5" ry="11.5" transform="rotate(14 77 106)" fill="url(#crabEye3D)"/>
-                    <ellipse cx="74.5" cy="102" rx="2.5" ry="4" transform="rotate(14 74.5 102)" fill="#ffffff" opacity="0.9"/>
-                    <circle cx="79" cy="110" r="1.3" fill="#ffffff" opacity="0.65"/>
-                </g>
-
-                <g class="crab-eye-blink">
-                    <circle cx="117" cy="116" r="11.5" fill="url(#crabEye3D)"/>
-                    <ellipse cx="113" cy="111.5" rx="3.2" ry="4.2" transform="rotate(-18 113 111.5)" fill="#ffffff" opacity="0.92"/>
-                    <circle cx="120" cy="120" r="1.5" fill="#ffffff" opacity="0.65"/>
-                </g>
-
-                <g class="crab-hand-right">
-                    <path d="M 156 112 C 156 76, 208 66, 226 94 C 236 108, 224 120, 212 110 C 202 100, 184 104, 182 122 C 180 138, 196 148, 212 142 C 224 138, 232 150, 220 162 C 196 180, 156 154, 156 112 Z" fill="url(#crabClawRight3D)"/>
-                    <ellipse cx="192" cy="86" rx="16" ry="6" transform="rotate(-12 192 86)" fill="rgba(255,255,255,0.26)"/>
-                </g>
-            </svg>
+    <div id="fullscreen-game-zone">
+        <div class="fs-game-topbar">
+            <div class="fs-game-title">
+                <span>🎮</span>
+                <span id="active-game-label">Game Arena</span>
+            </div>
+            <button type="button" class="fs-close-btn" id="fs-exit-btn">✕ Exit Fullscreen</button>
         </div>
-    </div>
-
-    <!-- Game Screen Container -->
-    <div id="ai-game-modal">
-        <div class="ai-game-frame">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px">
-                <h3 style="color:#111827;font-size:17px">🎮 Mini Game</h3>
-                <button type="button" onclick="closeAiGameModal()" style="background:#ef4444;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-weight:700;cursor:pointer">✕ Close</button>
-            </div>
-            <div style="display:flex;gap:6px;margin-bottom:10px;align-items:center;flex-wrap:wrap">
-                <input type="text" id="ai-game-file-input" placeholder="e.g. minigame.html or ./games/game1.html" style="flex:1;min-width:190px;padding:7px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:12.5px">
-                <button type="button" onclick="applyCustomGameFile()" style="background:#4f46e5;color:#fff;border:none;padding:7px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer">Load File</button>
-            </div>
-            <div id="ai-game-mount" style="min-height:300px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;text-align:center">
-                <p style="color:#4b5563;font-size:14px;font-weight:600">Game Container Ready</p>
-                <p style="color:#6b7280;font-size:12px;margin-top:6px">Add a separate game file in your GitHub repo and open this area to run it automatically.</p>
-            </div>
-        </div>
+        <iframe id="fs-game-frame" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>
     </div>
 
     <script>
@@ -1471,7 +1500,6 @@
             "image/webp",
             "application/pdf"
         ]);
-        const DEFAULT_GITHUB_GAME_FILE = "./minigame.html";
 
         const READMISSION_AUTHORIZED_ROLES = [
             "Hostel Incharge",
@@ -1742,161 +1770,147 @@
         let unreadStudentOutpassAlerts = 0;
         let unreadStudentFeeAlerts = 0;
 
-        /* ================= 3D AI CRAB VOICE, GREETING & GITHUB MINI GAME ================= */
-        let aiLang = ls('myhostel_ai_lang', 'en');
-        let aiBubbleTimer = null;
-        let aiGreetedSessionId = null;
+        /* ==================== UPGRADED CRAB AI & FULLSCREEN GAME ZONE ENGINE ==================== */
+        const GAMES_LIST = [
+            {
+                title: "Chrono Vault Overload",
+                subtitle: "Solo • 1v1 Dual • 2 & 4 Team League",
+                file: "./minigame.html"
+            },
+            {
+                title: "Game Slot 2",
+                subtitle: "Add your second game HTML file (game2.html)",
+                file: "./game2.html"
+            },
+            {
+                title: "Game Slot 3",
+                subtitle: "Add your third game HTML file (game3.html)",
+                file: "./game3.html"
+            }
+        ];
 
-        function getGithubGameFileUrl() {
-            const saved = ls('myhostel_github_game_file', DEFAULT_GITHUB_GAME_FILE);
-            const clean = String(saved || DEFAULT_GITHUB_GAME_FILE).trim();
-            return clean || DEFAULT_GITHUB_GAME_FILE;
+        let aiLang = ls('myhostel_ai_lang', 'en');
+        let aiVoiceEnabled = true;
+        let aiGreetedSessionId = null;
+        let preferredVoice = null;
+        let crabAudioCtx = null;
+
+        function unlockMobileAudio() {
+            try {
+                if (!crabAudioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) crabAudioCtx = new AudioContextClass();
+                }
+                if (crabAudioCtx && crabAudioCtx.state === "suspended") {
+                    crabAudioCtx.resume();
+                }
+            } catch (_) {}
+        }
+
+        function loadBestVoice() {
+            if (!("speechSynthesis" in window)) return;
+            const voices = window.speechSynthesis.getVoices();
+            if (!voices || !voices.length) return;
+
+            if (aiLang === "hi") {
+                preferredVoice =
+                    voices.find(v => /hi-IN/i.test(v.lang) && /natural|google|female|lekha|kalpana/i.test(v.name)) ||
+                    voices.find(v => /hi-IN/i.test(v.lang)) ||
+                    voices.find(v => /^hi/i.test(v.lang)) ||
+                    voices[0];
+            } else {
+                preferredVoice =
+                    voices.find(v => /en-IN/i.test(v.lang) && /natural|google|female|raveena|heera/i.test(v.name)) ||
+                    voices.find(v => /en-IN/i.test(v.lang)) ||
+                    voices.find(v => /en-GB|en-US/i.test(v.lang) && /google|natural|samantha|daniel/i.test(v.name)) ||
+                    voices.find(v => /^en/i.test(v.lang)) ||
+                    voices[0];
+            }
+        }
+
+        if ("speechSynthesis" in window) {
+            loadBestVoice();
+            window.speechSynthesis.onvoiceschanged = loadBestVoice;
+        }
+
+        function playSoftChime() {
+            try {
+                unlockMobileAudio();
+                if (!crabAudioCtx) return;
+                const osc = crabAudioCtx.createOscillator();
+                const gain = crabAudioCtx.createGain();
+                osc.type = "sine";
+                osc.frequency.setValueAtTime(580, crabAudioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(840, crabAudioCtx.currentTime + 0.11);
+                gain.gain.setValueAtTime(0.05, crabAudioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, crabAudioCtx.currentTime + 0.12);
+                osc.connect(gain);
+                gain.connect(crabAudioCtx.destination);
+                osc.start();
+                osc.stop(crabAudioCtx.currentTime + 0.13);
+            } catch (_) {}
         }
 
         function updateAiLanguageButtons() {
-            const btnEn = document.getElementById('ai-btn-en');
-            const btnHi = document.getElementById('ai-btn-hi');
-            if (btnEn) btnEn.classList.toggle('active', aiLang === 'en');
-            if (btnHi) btnHi.classList.toggle('active', aiLang === 'hi');
+            const btnEn = document.getElementById("crab-lang-en");
+            const btnHi = document.getElementById("crab-lang-hi");
+            if (btnEn) btnEn.classList.toggle("active-lang", aiLang === "en");
+            if (btnHi) btnHi.classList.toggle("active-lang", aiLang === "hi");
         }
 
         function setAiLanguage(lang) {
-            aiLang = lang === 'hi' ? 'hi' : 'en';
-            try { localStorage.setItem('myhostel_ai_lang', aiLang); } catch (_) {}
+            aiLang = lang === "hi" ? "hi" : "en";
+            try { localStorage.setItem("myhostel_ai_lang", aiLang); } catch (_) {}
             updateAiLanguageButtons();
-            const msg = aiLang === 'hi'
+            loadBestVoice();
+            const msg = aiLang === "hi"
                 ? "अब मैं हिंदी में बात करूंगा।"
                 : "I will now speak in English.";
             aiCartoonSpeak(msg);
         }
 
-        function toggleAiDesk() {
-            const desk = document.getElementById('ai-mini-desk');
-            if (!desk) return;
-            desk.classList.toggle('open');
-            updateAiLanguageButtons();
-            if (desk.classList.contains('open')) {
-                const greet = aiLang === 'hi'
-                    ? "नमस्ते! डेस्क खुल गया है।"
-                    : "Hello! Your desk is open.";
-                aiCartoonSpeak(greet);
-            }
-        }
-
-        function mountExternalGithubGame(filePath) {
-            const mount = document.getElementById('ai-game-mount');
-            if (!mount) return;
-            const targetUrl = String(filePath || getGithubGameFileUrl()).trim() || DEFAULT_GITHUB_GAME_FILE;
-            const cacheBustedUrl = targetUrl + (targetUrl.includes('?') ? '&' : '?') + 'v=' + Date.now();
-
-            mount.innerHTML = `
-                <iframe
-                    id="ai-github-game-frame"
-                    src="${escapeAttr(cacheBustedUrl)}"
-                    title="External GitHub Mini Game"
-                    style="width:100%;height:360px;border:none;border-radius:10px;background:#ffffff"
-                    loading="eager"
-                ></iframe>
-                <div id="ai-game-fallback" style="display:none;padding:14px;color:#4b5563;font-size:12.5px">
-                    <strong>Game file not found yet:</strong> <code>${escapeAttr(targetUrl)}</code><br>
-                    <span style="color:#6b7280;font-size:11.5px">Create this file in your GitHub repository (using + Add file) or enter your exact file path above.</span>
-                </div>
-            `;
-
-            const frame = document.getElementById('ai-github-game-frame');
-            const fallback = document.getElementById('ai-game-fallback');
-            if (frame && fallback) {
-                frame.addEventListener('error', () => {
-                    frame.style.display = 'none';
-                    fallback.style.display = 'block';
-                });
-            }
-        }
-
-        function applyCustomGameFile() {
-            const inp = document.getElementById('ai-game-file-input');
-            const nextPath = (inp && inp.value.trim()) ? inp.value.trim() : DEFAULT_GITHUB_GAME_FILE;
-            try { localStorage.setItem('myhostel_github_game_file', nextPath); } catch (_) {}
-            mountExternalGithubGame(nextPath);
-            showToast("🎮 Game file path updated: " + nextPath);
-        }
-
-        function openAiGameModal() {
-            const desk = document.getElementById('ai-mini-desk');
-            const modal = document.getElementById('ai-game-modal');
-            const inp = document.getElementById('ai-game-file-input');
-            if (desk) desk.classList.remove('open');
-            if (inp) inp.value = getGithubGameFileUrl();
-            mountExternalGithubGame(getGithubGameFileUrl());
-            if (modal) modal.classList.add('active');
-        }
-
-        function closeAiGameModal() {
-            const modal = document.getElementById('ai-game-modal');
-            const mount = document.getElementById('ai-game-mount');
-            if (modal) modal.classList.remove('active');
-            if (mount) {
-                mount.innerHTML = `<p style="color:#4b5563;font-size:14px;font-weight:600">Game Container Ready</p><p style="color:#6b7280;font-size:12px;margin-top:6px">Add a separate game file in your GitHub repo and open this area to run it automatically.</p>`;
-            }
-        }
-
         function aiCartoonSpeak(text) {
             if (!text) return;
-            const bubble = document.getElementById('ai-speech-bubble');
-            const avatar = document.getElementById('ai-crab-avatar');
+            const speechBox = document.getElementById("crab-speech-text");
+            const launcher = document.getElementById("crab-ai-launcher");
+            if (speechBox) speechBox.textContent = text;
+            if (!aiVoiceEnabled) return;
 
-            if (aiBubbleTimer) clearTimeout(aiBubbleTimer);
-            if (bubble) {
-                bubble.textContent = text;
-                bubble.classList.add('show');
-            }
+            unlockMobileAudio();
 
-            if (!('speechSynthesis' in window)) {
-                aiBubbleTimer = setTimeout(() => {
-                    if (bubble) bubble.classList.remove('show');
-                }, 4000);
+            if (!("speechSynthesis" in window)) {
+                playSoftChime();
                 return;
             }
 
             try {
                 window.speechSynthesis.cancel();
-                const utterance = new SpeechSynthesisUtterance(text);
-                const voices = window.speechSynthesis.getVoices();
+                loadBestVoice();
 
-                if (aiLang === 'hi') {
-                    utterance.lang = 'hi-IN';
-                    const hiVoice = voices.find(v => v.lang === 'hi-IN') || voices.find(v => v.lang && v.lang.toLowerCase().startsWith('hi'));
-                    if (hiVoice) utterance.voice = hiVoice;
-                    utterance.rate = 0.96;
-                    utterance.pitch = 1.05;
-                } else {
-                    utterance.lang = 'en-IN';
-                    const enVoice = voices.find(v => v.lang === 'en-IN') || voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en'));
-                    if (enVoice) utterance.voice = enVoice;
-                    utterance.rate = 1.0;
-                    utterance.pitch = 1.05;
-                }
+                const utter = new SpeechSynthesisUtterance(text);
+                if (preferredVoice) utter.voice = preferredVoice;
+                utter.lang = aiLang === "hi" ? "hi-IN" : ((preferredVoice && preferredVoice.lang) || "en-IN");
+                utter.rate = aiLang === "hi" ? 0.96 : 0.98;
+                utter.pitch = 1.06;
+                utter.volume = 1.0;
 
-                utterance.onstart = () => {
-                    if (avatar) avatar.classList.add('speaking');
+                utter.onstart = () => {
+                    if (launcher) launcher.classList.add("speaking");
+                };
+                utter.onend = () => {
+                    if (launcher) launcher.classList.remove("speaking");
+                };
+                utter.onerror = () => {
+                    if (launcher) launcher.classList.remove("speaking");
+                    playSoftChime();
                 };
 
-                const finishSpeak = () => {
-                    if (avatar) avatar.classList.remove('speaking');
-                    aiBubbleTimer = setTimeout(() => {
-                        if (bubble) bubble.classList.remove('show');
-                    }, 3200);
-                };
-
-                utterance.onend = finishSpeak;
-                utterance.onerror = finishSpeak;
-
-                window.speechSynthesis.speak(utterance);
+                setTimeout(() => {
+                    window.speechSynthesis.speak(utter);
+                }, 45);
             } catch (_) {
-                if (avatar) avatar.classList.remove('speaking');
-                aiBubbleTimer = setTimeout(() => {
-                    if (bubble) bubble.classList.remove('show');
-                }, 3500);
+                if (launcher) launcher.classList.remove("speaking");
+                playSoftChime();
             }
         }
 
@@ -1906,14 +1920,14 @@
             if (aiGreetedSessionId === sessKey) return;
             aiGreetedSessionId = sessKey;
             const cleanName = String(user.name).trim();
-            const phrase = aiLang === 'hi' ? `हाय ${cleanName}` : `Hi ${cleanName}`;
+            const phrase = aiLang === "hi" ? `हाय ${cleanName}` : `Hi ${cleanName}`;
             aiCartoonSpeak(phrase);
         }
 
         function aiAnnounceDeskNotification(deskEn, deskHi, senderName) {
             const cleanSender = String(senderName || '').trim();
             let spoken = "";
-            if (aiLang === 'hi') {
+            if (aiLang === "hi") {
                 spoken = cleanSender
                     ? `नया नोटिफिकेशन ${deskHi} डेस्क से आया है, जिसे ${cleanSender} ने भेजा है।`
                     : `नया नोटिफिकेशन ${deskHi} डेस्क से आया है।`;
@@ -1925,10 +1939,174 @@
             aiCartoonSpeak(spoken);
         }
 
-        if ('speechSynthesis' in window) {
-            window.speechSynthesis.onvoiceschanged = () => {
-                window.speechSynthesis.getVoices();
-            };
+        function initCrabAiAndGameZone() {
+            const launcher = document.getElementById("crab-ai-launcher");
+            const hub = document.getElementById("crab-ai-hub");
+            const hubClose = document.getElementById("crab-hub-close");
+            const voiceToggleBtn = document.getElementById("crab-voice-toggle");
+            const gameListEl = document.getElementById("crab-game-list");
+            const countBadge = document.getElementById("game-count-badge");
+
+            const fsZone = document.getElementById("fullscreen-game-zone");
+            const fsFrame = document.getElementById("fs-game-frame");
+            const fsLabel = document.getElementById("active-game-label");
+            const fsExitBtn = document.getElementById("fs-exit-btn");
+
+            if (!launcher || !hub || !gameListEl || !fsZone) return;
+
+            updateAiLanguageButtons();
+
+            if (voiceToggleBtn) {
+                voiceToggleBtn.addEventListener("click", () => {
+                    aiVoiceEnabled = !aiVoiceEnabled;
+                    voiceToggleBtn.textContent = aiVoiceEnabled ? "🔊 On" : "🔇 Muted";
+                    if (aiVoiceEnabled) {
+                        aiCartoonSpeak(aiLang === "hi" ? "आवाज़ चालू कर दी गई है।" : "Voice assistant enabled.");
+                    } else if ("speechSynthesis" in window) {
+                        window.speechSynthesis.cancel();
+                        launcher.classList.remove("speaking");
+                    }
+                });
+            }
+
+            if (countBadge) {
+                countBadge.textContent = `${GAMES_LIST.length} ${GAMES_LIST.length === 1 ? "Game" : "Games"}`;
+            }
+            gameListEl.innerHTML = "";
+
+            GAMES_LIST.forEach((game) => {
+                const card = document.createElement("div");
+                card.className = "game-card-item";
+                card.innerHTML = `
+                    <div class="game-card-info">
+                        <h4>${escapeAttr(game.title)}</h4>
+                        <p>${escapeAttr(game.subtitle)}</p>
+                    </div>
+                    <span class="game-play-pill">PLAY</span>
+                `;
+                card.addEventListener("click", () => {
+                    hub.classList.remove("open");
+                    if (fsLabel) fsLabel.textContent = game.title;
+                    if (fsFrame) fsFrame.src = game.file;
+                    fsZone.classList.add("active");
+                    document.body.style.overflow = "hidden";
+
+                    aiCartoonSpeak(
+                        aiLang === "hi"
+                            ? `${game.title} फुल स्क्रीन में शुरू हो रहा है।`
+                            : `Launching ${game.title} in full screen.`
+                    );
+
+                    try {
+                        if (fsZone.requestFullscreen && !document.fullscreenElement) {
+                            fsZone.requestFullscreen().catch(() => {});
+                        }
+                    } catch (_) {}
+                });
+                gameListEl.appendChild(card);
+            });
+
+            if (fsExitBtn) {
+                fsExitBtn.addEventListener("click", () => {
+                    fsZone.classList.remove("active");
+                    if (fsFrame) fsFrame.src = "about:blank";
+                    document.body.style.overflow = "";
+
+                    try {
+                        if (document.fullscreenElement && document.exitFullscreen) {
+                            document.exitFullscreen().catch(() => {});
+                        }
+                    } catch (_) {}
+
+                    aiCartoonSpeak(
+                        aiLang === "hi"
+                            ? "फुल स्क्रीन गेम ज़ोन बंद कर दिया गया है।"
+                            : "Exited full screen game zone."
+                    );
+                });
+            }
+
+            let isDragging = false;
+            let hasMoved = false;
+            let startX = 0;
+            let startY = 0;
+            let origLeft = 0;
+            let origTop = 0;
+
+            launcher.addEventListener("pointerdown", (e) => {
+                unlockMobileAudio();
+                isDragging = true;
+                hasMoved = false;
+                startX = e.clientX;
+                startY = e.clientY;
+
+                const rect = launcher.getBoundingClientRect();
+                origLeft = rect.left;
+                origTop = rect.top;
+
+                launcher.setPointerCapture(e.pointerId);
+            });
+
+            launcher.addEventListener("pointermove", (e) => {
+                if (!isDragging) return;
+                const dx = e.clientX - startX;
+                const dy = e.clientY - startY;
+
+                if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
+                    hasMoved = true;
+                }
+
+                if (hasMoved) {
+                    const maxX = window.innerWidth - launcher.offsetWidth - 8;
+                    const maxY = window.innerHeight - launcher.offsetHeight - 8;
+                    const nextLeft = Math.min(Math.max(8, origLeft + dx), maxX);
+                    const nextTop = Math.min(Math.max(8, origTop + dy), maxY);
+
+                    launcher.style.left = nextLeft + "px";
+                    launcher.style.top = nextTop + "px";
+                    launcher.style.right = "auto";
+                    launcher.style.bottom = "auto";
+                }
+            });
+
+            launcher.addEventListener("pointerup", (e) => {
+                if (!isDragging) return;
+                isDragging = false;
+                try { launcher.releasePointerCapture(e.pointerId); } catch (_) {}
+
+                if (!hasMoved) {
+                    const opening = !hub.classList.contains("open");
+                    hub.classList.toggle("open", opening);
+                    if (opening) {
+                        aiCartoonSpeak(
+                            aiLang === "hi"
+                                ? "गेम ज़ोन में स्वागत है! फुल स्क्रीन में खेलने के लिए कोई भी गेम चुनें।"
+                                : "Welcome to the Game Zone! Select any game to play in full screen."
+                        );
+                    }
+                }
+            });
+
+            if (hubClose) {
+                hubClose.addEventListener("click", () => {
+                    hub.classList.remove("open");
+                });
+            }
+        }
+
+        function closeAiGameModal() {
+            const fsZone = document.getElementById("fullscreen-game-zone");
+            const fsFrame = document.getElementById("fs-game-frame");
+            if (fsZone && fsZone.classList.contains("active")) {
+                fsZone.classList.remove("active");
+                if (fsFrame) fsFrame.src = "about:blank";
+                document.body.style.overflow = "";
+                try {
+                    if (document.fullscreenElement && document.exitFullscreen) {
+                        document.exitFullscreen().catch(() => {});
+                    }
+                } catch (_) {}
+            }
         }
 
         function generateSessionId() {
@@ -2648,7 +2826,7 @@
 
         window.initAppAfterFirebase = function () {
             resetRefreshState();
-            updateAiLanguageButtons();
+            initCrabAiAndGameZone();
             lastStaffSlotKey = getMealContext().slotKey;
             if (!rtdbListenersStarted && isFirebaseReady() && typeof window.rtdbOnValue === "function") {
                 rtdbListenersStarted = true;
@@ -5066,26 +5244,51 @@
             try {
                 await prepareDbOperation();
                 const docKey = `${rm}_${bd}`;
-                const existingDoc = admissionDocsMap[docKey] || {};
+                const prevDoc = admissionDocsMap[docKey] || {};
                 const occMap = getBedOccupancyMap(rm);
-                const existingAdm = (occMap[bd] && occMap[bd].admissionDetails) || {};
+                const prevAd = (occMap[bd] && occMap[bd].admissionDetails) || {};
+                const admissionNo = prevAd.admissionNo || prevDoc.admissionNo || `ADM-${rm}-B${bd}`;
 
-                const fPhoto = document.getElementById('edit-adm-photo');
-                const fAadhaar = document.getElementById('edit-adm-aadhaar');
-                const fMatric = document.getElementById('edit-adm-matric');
-                const fPlusTwo = document.getElementById('edit-adm-plustwo');
-                const fReceipt = document.getElementById('edit-adm-receipt');
+                const photoFile = document.getElementById('edit-adm-photo').files[0] || null;
+                const aadhaarFileObj = document.getElementById('edit-adm-aadhaar').files[0] || null;
+                const matricFileObj = document.getElementById('edit-adm-matric').files[0] || null;
+                const plusTwoFileObj = document.getElementById('edit-adm-plustwo').files[0] || null;
+                const receiptFileObj = document.getElementById('edit-adm-receipt').files[0] || null;
 
-                const [newPhoto, newAadhaar, newMatric, newPlusTwo, newReceipt] = await Promise.all([
-                    fPhoto && fPhoto.files && fPhoto.files[0] ? readDocumentFileAsDataUrl(fPhoto.files[0]) : Promise.resolve(null),
-                    fAadhaar && fAadhaar.files && fAadhaar.files[0] ? readDocumentFileAsDataUrl(fAadhaar.files[0]) : Promise.resolve(null),
-                    fMatric && fMatric.files && fMatric.files[0] ? readDocumentFileAsDataUrl(fMatric.files[0]) : Promise.resolve(null),
-                    fPlusTwo && fPlusTwo.files && fPlusTwo.files[0] ? readDocumentFileAsDataUrl(fPlusTwo.files[0]) : Promise.resolve(null),
-                    fReceipt && fReceipt.files && fReceipt.files[0] ? readDocumentFileAsDataUrl(fReceipt.files[0]) : Promise.resolve(null)
+                const [studentPhoto, aadhaarFile, matricFile, plusTwoFile, collegeReceiptFile] = await Promise.all([
+                    photoFile ? readDocumentFileAsDataUrl(photoFile) : Promise.resolve(prevDoc.studentPhoto || null),
+                    aadhaarFileObj ? readDocumentFileAsDataUrl(aadhaarFileObj) : Promise.resolve(prevDoc.aadhaarFile || null),
+                    matricFileObj ? readDocumentFileAsDataUrl(matricFileObj) : Promise.resolve(prevDoc.matricFile || null),
+                    plusTwoFileObj ? readDocumentFileAsDataUrl(plusTwoFileObj) : Promise.resolve(prevDoc.plusTwoFile || null),
+                    receiptFileObj ? readDocumentFileAsDataUrl(receiptFileObj) : Promise.resolve(prevDoc.collegeReceiptFile || null)
                 ]);
 
-                const admNo = existingAdm.admissionNo || existingDoc.admissionNo || `ADM-${rm}-B${bd}`;
-                const aadhaarMasked = existingAdm.aadhaarMasked || existingDoc.aadhaarMasked || "";
+                const updatedDocPayload = Object.assign({}, prevDoc, {
+                    room: String(rm),
+                    bed: String(bd),
+                    admissionNo,
+                    session: sessionLabel,
+                    name,
+                    collegeRoll,
+                    course,
+                    phone: formattedPhone,
+                    fatherName,
+                    guardianPhone: formattedGPhone,
+                    bloodGroup,
+                    address,
+                    matricRoll,
+                    plusTwoRoll,
+                    studentPhoto,
+                    aadhaarFile,
+                    matricFile,
+                    plusTwoFile,
+                    collegeReceiptFile,
+                    editedBy: currentUser.name,
+                    editedAt: Date.now()
+                });
+
+                await window.rtdbSet(window.rtdbRef(window.db, `admission_documents/${docKey}`), updatedDocPayload);
+                admissionDocsMap[docKey] = updatedDocPayload;
 
                 await setSingleBedValue(rm, bd, name, {
                     phone: formattedPhone,
@@ -5095,41 +5298,11 @@
                     guardianPhone: formattedGPhone,
                     bloodGroup,
                     address,
-                    aadhaarMasked,
                     matricRoll,
                     plusTwoRoll,
-                    admissionNo: admNo,
+                    admissionNo,
                     session: sessionLabel
                 });
-
-                const updatedDocPayload = Object.assign({}, existingDoc, {
-                    room: String(rm),
-                    bed: String(bd),
-                    admissionNo: admNo,
-                    session: sessionLabel,
-                    name,
-                    collegeRoll,
-                    course,
-                    phone: formattedPhone,
-                    bloodGroup,
-                    fatherName,
-                    guardianPhone: formattedGPhone,
-                    address,
-                    matricRoll,
-                    plusTwoRoll,
-                    studentPhoto: newPhoto || existingDoc.studentPhoto || null,
-                    aadhaarFile: newAadhaar || existingDoc.aadhaarFile || null,
-                    matricFile: newMatric || existingDoc.matricFile || null,
-                    plusTwoFile: newPlusTwo || existingDoc.plusTwoFile || null,
-                    collegeReceiptFile: newReceipt || existingDoc.collegeReceiptFile || null,
-                    storageZone: "restricted_admission_vault",
-                    accessLevel: "staff_only",
-                    updatedAt: Date.now(),
-                    updatedBy: currentUser.name
-                });
-
-                await window.rtdbSet(window.rtdbRef(window.db, `admission_documents/${docKey}`), updatedDocPayload);
-                admissionDocsMap[docKey] = updatedDocPayload;
 
                 if (formattedPhone) {
                     const pk = keyOf(formattedPhone);
@@ -5138,10 +5311,11 @@
                         await upsertSingleBedStudentRecord(pk, {
                             name,
                             phone: formattedPhone,
+                            collegeRoll,
+                            course,
                             room: String(rm),
                             bed: String(bd),
-                            collegeRoll,
-                            admissionNo: admNo,
+                            admissionNo,
                             session: sessionLabel,
                             admitted: true,
                             activeResident: true,
@@ -5151,274 +5325,270 @@
                 }
 
                 editingAdmissionTarget = null;
-                showToast(`✅ Updated admission & documents for ${name} (Room ${rm}, Bed ${bd})`);
-                openAdmissionDocViewer(rm, bd);
+                showToast(`✅ Admission details & documents updated for ${name} (Room ${rm}, Bed ${bd})!`);
+                renderAdmissionModule();
             } catch (e) {
-                alert("Error saving changes: " + e.message);
+                alert("Error saving edited admission: " + e.message);
                 if (btn) { btn.disabled = false; btn.innerText = "💾 Save Changes & Documents"; }
             }
         }
 
         function openAdmissionDocViewer(room, bed) {
             if (!currentUser || currentUser.role !== 'staff') {
-                return alert("Access restricted: Only authorized Hostel Staff & Admin can view admission documents.");
+                return alert("Access Denied: Uploaded documents are strictly restricted to authorized Hostel Staff & Admin only.");
             }
             const rm = String(room || "").trim();
             const bd = String(bed || "").trim();
             const docKey = `${rm}_${bd}`;
-            const saved = admissionDocsMap[docKey] || null;
+            const docRec = admissionDocsMap[docKey];
             const occMap = getBedOccupancyMap(rm);
-            const ad = (occMap[bd] && occMap[bd].admissionDetails) || {};
+            const info = occMap[bd] || {};
+            const ad = info.admissionDetails || {};
 
             const content = document.getElementById('modal-content');
             document.getElementById('modal-overlay').style.display = 'flex';
 
-            const renderDocSlot = (label, fileObj) => {
+            const renderOneDoc = (label, fileObj) => {
                 if (!fileObj || !fileObj.dataUrl) {
-                    return `<div class="doc-preview-card"><strong>${escapeAttr(label)}</strong><p style="font-size:12px;color:#6b7280;margin-top:4px">Not uploaded</p></div>`;
+                    return `<div class="doc-preview-card"><strong>${escapeAttr(label)}:</strong> <span style="color:#6b7280;font-size:12px">Not uploaded</span></div>`;
                 }
-                const isPdf = String(fileObj.mimeType || "").includes("pdf") || String(fileObj.dataUrl || "").startsWith("data:application/pdf");
+                const isPdf = String(fileObj.mimeType || "").includes("pdf") || String(fileObj.dataUrl).startsWith("data:application/pdf");
                 return `
                     <div class="doc-preview-card">
                         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-                            <strong>${escapeAttr(label)}</strong>
-                            <span class="badge badge-resolved">${isPdf ? 'PDF' : 'IMAGE'}</span>
+                            <strong>📎 ${escapeAttr(label)}</strong>
+                            <a href="${escapeAttr(fileObj.dataUrl)}" download="${escapeAttr(fileObj.name || label)}" style="background:#4f46e5;color:#fff;text-decoration:none;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:bold">⬇️ Download</a>
                         </div>
-                        <p style="font-size:11.5px;color:#4b5563;margin-top:4px">File: <code>${escapeAttr(fileObj.name || 'document')}</code></p>
+                        <small style="color:#6b7280;display:block;margin-top:4px">${escapeAttr(fileObj.name || 'Document')}</small>
                         ${isPdf
-                            ? `<div style="margin-top:8px"><a href="${escapeAttr(fileObj.dataUrl)}" download="${escapeAttr(fileObj.name || 'document.pdf')}" class="call-btn" style="background:#4f46e5">⬇️ Download / View PDF</a></div>`
+                            ? `<iframe src="${escapeAttr(fileObj.dataUrl)}" style="width:100%;height:260px;border:1px solid #d1d5db;border-radius:8px;margin-top:8px"></iframe>`
                             : `<img src="${escapeAttr(fileObj.dataUrl)}" alt="${escapeAttr(label)}" onclick="enlargeImage(this.src)">`
                         }
                     </div>`;
             };
 
-            content.innerHTML = `
-                <h2>📂 Student Documents — Room ${escapeAttr(rm)}, Bed ${escapeAttr(bd)}</h2>
+            let html = `
+                <h2>📂 Restricted Admission Document Vault</h2>
                 <hr style="margin:10px 0">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+                <div style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap">
                     <button type="button" onclick="openModule('admission')" style="background:#374151;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer">&larr; Back to Admission</button>
-                    <button type="button" onclick="openEditAdmissionRecord('${escapeAttr(rm)}','${escapeAttr(bd)}')" style="background:#3b82f6;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer">✏️ Edit Details & Docs</button>
+                    <button type="button" onclick="openEditAdmissionRecord('${escapeAttr(rm)}','${escapeAttr(bd)}')" style="background:#3b82f6;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer">✏️ Edit Details & Replace Docs</button>
                 </div>
-                <div class="item-card" style="margin-bottom:14px">
-                    <strong>${escapeAttr((saved && saved.name) || ad.name || 'Student')}</strong> • Admission No.: <code>${escapeAttr((saved && saved.admissionNo) || ad.admissionNo || `ADM-${rm}-B${bd}`)}</code><br>
-                    <small style="color:#4b5563">
-                        Session: ${escapeAttr((saved && saved.session) || ad.session || getDefaultSessionLabel())}
-                        ${(saved && saved.collegeRoll) || ad.collegeRoll ? ` • Roll: ${escapeAttr((saved && saved.collegeRoll) || ad.collegeRoll)}` : ''}
-                        ${(saved && saved.course) || ad.course ? ` • ${escapeAttr((saved && saved.course) || ad.course)}` : ''}
+                <div class="item-card" style="border-left-color:#10b981">
+                    <strong>🎓 ${escapeAttr((docRec && docRec.name) || ad.name || 'Student')} — Room ${escapeAttr(rm)}, Bed ${escapeAttr(bd)}</strong><br>
+                    <small style="color:#374151">
+                        Admission No.: <code>${escapeAttr((docRec && docRec.admissionNo) || ad.admissionNo || `ADM-${rm}-B${bd}`)}</code> •
+                        College Roll: <code>${escapeAttr((docRec && docRec.collegeRoll) || ad.collegeRoll || 'N/A')}</code> •
+                        Session: ${escapeAttr((docRec && docRec.session) || ad.session || getDefaultSessionLabel())}
                     </small>
-                </div>
-                ${renderDocSlot("🖼️ Student Passport Photo", saved && saved.studentPhoto)}
-                ${renderDocSlot("🪪 Aadhaar Card Copy", saved && saved.aadhaarFile)}
-                ${renderDocSlot("📜 10th Certificate / Marksheet", saved && saved.matricFile)}
-                ${renderDocSlot("📜 +2 Certificate / Marksheet", saved && saved.plusTwoFile)}
-                ${renderDocSlot("🧾 College Admission Receipt", saved && saved.collegeReceiptFile)}
-            `;
+                    ${(docRec && docRec.aadhaarMasked) || ad.aadhaarMasked ? `<div style="margin-top:4px;font-size:12px">🪪 Aadhaar: <code>${escapeAttr((docRec && docRec.aadhaarMasked) || ad.aadhaarMasked)}</code></div>` : ''}
+                    ${(docRec && docRec.matricRoll) || ad.matricRoll ? `<div style="font-size:12px">📜 10th Roll No.: <code>${escapeAttr((docRec && docRec.matricRoll) || ad.matricRoll)}</code></div>` : ''}
+                    ${(docRec && docRec.plusTwoRoll) || ad.plusTwoRoll ? `<div style="font-size:12px">📜 +2 Roll No.: <code>${escapeAttr((docRec && docRec.plusTwoRoll) || ad.plusTwoRoll)}</code></div>` : ''}
+                </div>`;
+
+            if (!docRec) {
+                html += `<p style="color:#6b7280;font-size:13px">No scanned documents uploaded for Room ${escapeAttr(rm)}, Bed ${escapeAttr(bd)} yet. Click "Edit Details & Replace Docs" above to upload documents.</p>`;
+            } else {
+                html += renderOneDoc("Student Passport Photo", docRec.studentPhoto);
+                html += renderOneDoc("Aadhaar Card Copy", docRec.aadhaarFile);
+                html += renderOneDoc("10th (Matric) Marksheet / Certificate", docRec.matricFile);
+                html += renderOneDoc("+2 (Higher Secondary) Marksheet / Certificate", docRec.plusTwoFile);
+                html += renderOneDoc("College Admission Receipt / ID Card", docRec.collegeReceiptFile);
+            }
+
+            content.innerHTML = html;
         }
 
         function renderAdmissionModule() {
             const content = document.getElementById('modal-content');
-            const st = currentUser && currentUser.role === 'staff';
-            const canReAdmit = canCurrentStaffDoReAdmission();
-            const defaultSess = getDefaultSessionLabel();
+            if (!currentUser || currentUser.role !== 'staff') {
+                content.innerHTML = `<h2>🎓 Admission</h2><hr style="margin:10px 0"><p style="color:#dc2626">Only Hostel Staff & Admin can access the Admission & Re-Admission module.</p>`;
+                return;
+            }
 
-            const allRooms = getAllHostelRooms();
-            let totalBeds = allRooms.length * 3;
+            const totalCapacity = 105 * 3;
             let occupiedBeds = 0;
-            const admittedStudents = [];
+            roomAllocations.forEach(ra => {
+                [ra.student1, ra.student2, ra.student3].forEach(s => {
+                    if (s && String(s).trim() && s !== "Vacant") occupiedBeds++;
+                });
+            });
+            const vacantBeds = Math.max(0, totalCapacity - occupiedBeds);
+            const canReAdmit = canCurrentStaffDoReAdmission();
 
-            allRooms.forEach(rm => {
-                const occMap = getBedOccupancyMap(rm);
-                ["1", "2", "3"].forEach(b => {
-                    const info = occMap[b];
-                    if (info.occupied) {
-                        occupiedBeds++;
-                        admittedStudents.push({
-                            room: String(rm),
+            let h = `<h2>🎓 Hostel Admission & Re-Admission</h2><hr style="margin:10px 0">`;
+
+            h += `
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+                    <button type="button" onclick="toggleAdmissionPanel('overview')" style="background:${showOverviewPanel ? 'var(--primary)' : '#eef2ff'};color:${showOverviewPanel ? '#fff' : '#3730a3'};border:1px solid #c7d2fe;padding:7px 12px;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer">📊 Overview (${occupiedBeds}/${totalCapacity})</button>
+                    <button type="button" onclick="toggleAdmissionPanel('inspect')" style="background:${showInspectBedPanel ? 'var(--primary)' : '#eef2ff'};color:${showInspectBedPanel ? '#fff' : '#3730a3'};border:1px solid #c7d2fe;padding:7px 12px;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer">🔍 Check & Edit Room/Bed</button>
+                    <button type="button" onclick="toggleAdmissionPanel('list')" style="background:${showAdmittedListPanel ? 'var(--primary)' : '#eef2ff'};color:${showAdmittedListPanel ? '#fff' : '#3730a3'};border:1px solid #c7d2fe;padding:7px 12px;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer">📋 Admitted Students (${occupiedBeds})</button>
+                </div>`;
+
+            h += `
+                <div class="hidden-drawer-panel" style="display:${showOverviewPanel ? 'block' : 'none'}">
+                    <div class="stats-mini-grid" style="margin:0">
+                        <div class="stat-pill"><b>${totalCapacity}</b><span>Total Beds</span></div>
+                        <div class="stat-pill"><b style="color:#059669">${occupiedBeds}</b><span>Admitted</span></div>
+                        <div class="stat-pill"><b style="color:#d97706">${vacantBeds}</b><span>Available</span></div>
+                    </div>
+                </div>`;
+
+            h += `
+                <div class="hidden-drawer-panel" style="display:${showInspectBedPanel ? 'block' : 'none'}">
+                    <h4 style="color:var(--primary);margin-bottom:6px">🔍 Select Room & Bed to Inspect / Edit</h4>
+                    <div class="adm-two-col">
+                        <div>
+                            <label style="font-size:12px;font-weight:bold;display:block">Floor:</label>
+                            <select id="adm-inspect-floor" onchange="updateRooms('adm-inspect-floor','adm-inspect-room'); onInspectRoomBedChange()" style="width:100%;margin:4px 0;padding:8px">
+                                <option value="">-- Choose Floor --</option>
+                                <option value="ground">Ground Floor (101 - 135)</option>
+                                <option value="first">First Floor (201 - 235)</option>
+                                <option value="second">Second Floor (301 - 335)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="font-size:12px;font-weight:bold;display:block">Room No.:</label>
+                            <select id="adm-inspect-room" onchange="onInspectRoomBedChange()" style="width:100%;margin:4px 0;padding:8px">
+                                <option value="">-- Choose Room --</option>
+                            </select>
+                        </div>
+                    </div>
+                    <label style="font-size:12px;font-weight:bold;display:block;margin-top:4px">Bed No. (1 / 2 / 3):</label>
+                    <select id="adm-inspect-bed" onchange="onInspectRoomBedChange()" style="width:100%;margin:4px 0;padding:8px">
+                        <option value="">-- Choose Bed --</option>
+                        <option value="1">🛏️ Bed 1</option>
+                        <option value="2">🛏️ Bed 2</option>
+                        <option value="3">🛏️ Bed 3</option>
+                    </select>
+                    <div id="adm-inspect-bed-dots"></div>
+                    <div id="adm-inspect-result" style="margin-top:10px">
+                        <p style="font-size:12px;color:#6b7280">Choose a Floor, Room No., and Bed No. above to view <span class="dot-red"></span> Red (Occupied) or <span class="dot-green"></span> Green (Vacant) status, details, documents, or edit.</p>
+                    </div>
+                </div>`;
+
+            h += `
+                <div class="hidden-drawer-panel" style="display:${showAdmittedListPanel ? 'block' : 'none'}">
+                    <h4 style="color:var(--primary);margin-bottom:8px">📋 Admitted & Re-Admitted Students List</h4>`;
+
+            const admittedRows = [];
+            [...roomAllocations].sort((a, b) => (parseInt(a.room) || 0) - (parseInt(b.room) || 0)).forEach(ra => {
+                ["1", "2", "3"].forEach((b, idx) => {
+                    const nm = b === "1" ? ra.student1 : b === "2" ? ra.student2 : ra.student3;
+                    if (nm && String(nm).trim() && nm !== "Vacant") {
+                        const det = Array.isArray(ra.students) ? ra.students.find(x => String(x.bed) === b) : null;
+                        admittedRows.push({
+                            room: ra.room,
+                            floorLabel: ra.floorLabel || getRoomFloorLabel(ra.room),
                             bed: b,
-                            name: info.holder || (info.admissionDetails && info.admissionDetails.name) || "Student",
-                            admissionNo: info.admissionNo || `ADM-${rm}-B${b}`,
-                            session: info.session || defaultSess,
-                            reason: info.reason,
-                            details: info.admissionDetails || null,
-                            loginDetails: info.loginDetails || null
+                            name: nm,
+                            phone: (det && det.phone) || "",
+                            collegeRoll: (det && det.collegeRoll) || "",
+                            course: (det && det.course) || "",
+                            admissionNo: (det && det.admissionNo) || `ADM-${ra.room}-B${b}-${String(idx + 1).padStart(2, '0')}`,
+                            session: (det && det.session) || ra.session || getDefaultSessionLabel(),
+                            isReAdmission: !!(det && det.isReAdmission)
                         });
                     }
                 });
             });
-            const vacantBeds = Math.max(0, totalBeds - occupiedBeds);
 
-            let h = `
-                <h2>🎓 Hostel Admission & Re-Admission</h2>
-                <hr style="margin:10px 0">
-                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
-                    <button type="button" class="tab-btn ${showOverviewPanel ? 'active' : ''}" onclick="toggleAdmissionPanel('overview')">📊 Bed & Seat Overview</button>
-                    <button type="button" class="tab-btn ${showInspectBedPanel ? 'active' : ''}" onclick="toggleAdmissionPanel('inspect')">🔍 View Room & Bed Details</button>
-                    <button type="button" class="tab-btn ${showAdmittedListPanel ? 'active' : ''}" onclick="toggleAdmissionPanel('list')">📋 Admitted Students (${admittedStudents.length})</button>
-                </div>`;
-
-            if (showOverviewPanel) {
-                h += `
-                    <div class="hidden-drawer-panel" style="display:block">
-                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-                            <strong style="font-size:13px;color:var(--primary)">📊 Hostel Bed & Seat Overview (${totalBeds} Total Beds)</strong>
-                            <button type="button" onclick="toggleAdmissionPanel('overview')" style="background:none;border:none;color:#6b7280;font-weight:bold;cursor:pointer;font-size:12px">✕</button>
-                        </div>
-                        <div class="stats-mini-grid">
-                            <div class="stat-pill"><b>${totalBeds}</b><span>Total Beds</span></div>
-                            <div class="stat-pill"><b style="color:#dc2626">${occupiedBeds}</b><span>🔴 Occupied</span></div>
-                            <div class="stat-pill"><b style="color:#059669">${vacantBeds}</b><span>🟢 Vacant</span></div>
-                        </div>
-                        <p style="font-size:12px;color:#4b5563"><strong>Re-Admission Authority:</strong> Hostel Incharge, Hostel Supervisor & Hostel Administrative only.</p>
-                    </div>`;
-            }
-
-            if (showInspectBedPanel) {
-                h += `
-                    <div class="hidden-drawer-panel" style="display:block">
-                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-                            <strong style="font-size:13px;color:var(--primary)">🔍 View Room & Bed Details (Red = Occupied, Green = Vacant)</strong>
-                            <button type="button" onclick="toggleAdmissionPanel('inspect')" style="background:none;border:none;color:#6b7280;font-weight:bold;cursor:pointer;font-size:12px">✕</button>
-                        </div>
-                        <div class="adm-two-col">
-                            <div>
-                                <label style="font-size:12px;font-weight:bold;display:block">Floor:</label>
-                                <select id="adm-inspect-floor" onchange="updateRooms('adm-inspect-floor','adm-inspect-room'); onInspectRoomBedChange()" style="width:100%;margin:4px 0;padding:8px">
-                                    <option value="">-- Choose Floor --</option>
-                                    <option value="ground">Ground Floor (101 - 135)</option>
-                                    <option value="first">First Floor (201 - 235)</option>
-                                    <option value="second">Second Floor (301 - 335)</option>
-                                </select>
+            if (!admittedRows.length) {
+                h += `<p style="color:#6b7280;font-size:13px">No students admitted yet.</p>`;
+            } else {
+                admittedRows.forEach(item => {
+                    const docKey = `${item.room}_${item.bed}`;
+                    const hasSavedDocs = !!admissionDocsMap[docKey];
+                    h += `
+                        <div class="item-card" style="border-left-color:${item.isReAdmission ? '#8b5cf6' : '#10b981'}">
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                                <div>
+                                    <strong>🎓 ${escapeAttr(item.name)}</strong> • <span class="badge ${item.isReAdmission ? 'badge-pending' : 'badge-resolved'}">${item.isReAdmission ? 'Re-Admitted' : 'Admitted'} (${escapeAttr(item.session)})</span><br>
+                                    <small style="color:#374151">🚪 Room <strong>${escapeAttr(item.room)}</strong>, Bed <strong>${escapeAttr(item.bed)}</strong> (${escapeAttr(item.floorLabel)}) • 🆔 <code>${escapeAttr(item.admissionNo)}</code></small><br>
+                                    <small style="color:#6b7280">${item.collegeRoll ? `🎓 Roll: ${escapeAttr(item.collegeRoll)} • ` : ''}${item.course ? `${escapeAttr(item.course)} • ` : ''}${item.phone ? `📞 ${escapeAttr(formatPhoneDisplay(item.phone))}` : ''}</small>
+                                </div>
+                                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                                    <button onclick="openAdmissionDocViewer('${escapeAttr(item.room)}','${escapeAttr(item.bed)}')" style="background:#4f46e5;color:#fff;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:11px">📂 Docs ${hasSavedDocs ? '✓' : ''}</button>
+                                    <button onclick="openEditAdmissionRecord('${escapeAttr(item.room)}','${escapeAttr(item.bed)}')" style="background:#3b82f6;color:#fff;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:11px">✏️ Edit</button>
+                                    <button onclick="vacateBed('${escapeAttr(item.room)}','${escapeAttr(item.bed)}','${escapeAttr(item.name)}','${escapeAttr(item.phone)}')" style="background:#f59e0b;color:#fff;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:11px">🚪 Vacate</button>
+                                </div>
                             </div>
-                            <div>
-                                <label style="font-size:12px;font-weight:bold;display:block">Room No.:</label>
-                                <select id="adm-inspect-room" onchange="onInspectRoomBedChange()" style="width:100%;margin:4px 0;padding:8px">
-                                    <option value="">-- Choose Room --</option>
-                                </select>
-                            </div>
-                        </div>
-                        <label style="font-size:12px;font-weight:bold;display:block;margin-top:6px">Bed No. (1 / 2 / 3):</label>
-                        <select id="adm-inspect-bed" onchange="onInspectRoomBedChange()" style="width:100%;margin:4px 0;padding:8px">
-                            <option value="">-- Choose Bed --</option>
-                            <option value="1">Bed 1</option>
-                            <option value="2">Bed 2</option>
-                            <option value="3">Bed 3</option>
-                        </select>
-                        <div id="adm-inspect-bed-dots"></div>
-                        <div id="adm-inspect-result" style="margin-top:10px"></div>
-                    </div>`;
-            }
-
-            if (showAdmittedListPanel) {
-                h += `
-                    <div class="hidden-drawer-panel" style="display:block">
-                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-                            <strong style="font-size:13px;color:var(--primary)">📋 Currently Admitted Students (${admittedStudents.length})</strong>
-                            <button type="button" onclick="toggleAdmissionPanel('list')" style="background:none;border:none;color:#6b7280;font-weight:bold;cursor:pointer;font-size:12px">✕</button>
                         </div>`;
-                if (!admittedStudents.length) {
-                    h += `<p style="color:#6b7280;font-size:13px">No students admitted yet.</p>`;
-                } else {
-                    admittedStudents
-                        .sort((a, b) => (parseInt(a.room) || 0) - (parseInt(b.room) || 0) || (parseInt(a.bed) || 0) - (parseInt(b.bed) || 0))
-                        .forEach(s => {
-                            const ph = (s.details && s.details.phone) || (s.loginDetails && s.loginDetails.phone) || "";
-                            const roll = (s.details && s.details.collegeRoll) || "";
-                            const hasDocs = !!(admissionDocsMap[`${s.room}_${s.bed}`]);
-                            h += `
-                                <div class="item-card" style="border-left-color:#ef4444;margin-bottom:10px">
-                                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-                                        <div>
-                                            <strong><span class="dot-red" style="margin-right:5px;vertical-align:middle"></span>${escapeAttr(s.name)}</strong> — Room ${escapeAttr(s.room)}, Bed ${escapeAttr(s.bed)}<br>
-                                            <small style="color:#4b5563">Adm No.: <code>${escapeAttr(s.admissionNo)}</code> • Session: ${escapeAttr(s.session)}${roll ? ` • Roll: ${escapeAttr(roll)}` : ''}${ph ? ` • ${escapeAttr(ph)}` : ''}</small>
-                                        </div>
-                                        <div style="display:flex;gap:6px;flex-wrap:wrap">
-                                            ${st ? `<button type="button" onclick="openAdmissionDocViewer('${escapeAttr(s.room)}','${escapeAttr(s.bed)}')" style="background:#4f46e5;color:#fff;border:none;padding:4px 8px;border-radius:6px;cursor:pointer;font-size:11px;font-weight:bold">📂 Docs ${hasDocs ? '✓' : ''}</button>` : ''}
-                                            ${st ? `<button type="button" onclick="openEditAdmissionRecord('${escapeAttr(s.room)}','${escapeAttr(s.bed)}')" style="background:#3b82f6;color:#fff;border:none;padding:4px 8px;border-radius:6px;cursor:pointer;font-size:11px;font-weight:bold">✏️ Edit</button>` : ''}
-                                            ${st ? `<button type="button" onclick="vacateBed('${escapeAttr(s.room)}','${escapeAttr(s.bed)}','${escapeAttr(s.name)}','${escapeAttr(ph)}')" style="background:#f59e0b;color:#fff;border:none;padding:4px 8px;border-radius:6px;cursor:pointer;font-size:11px;font-weight:bold">🚪 Vacate</button>` : ''}
-                                        </div>
-                                    </div>
-                                </div>`;
-                        });
-                }
-                h += `</div>`;
+                });
             }
+            h += `</div>`;
 
-            if (st) {
-                h += `
-                <div style="background:#eef2ff;padding:15px;border-radius:10px;margin-bottom:16px">
-                    <h4>New Student Admission & Document Vault</h4>
-                    <p style="font-size:12px;color:#4b5563;margin-top:3px">Admit a student to a <strong>Green (Vacant)</strong> bed and store student details & documents securely for staff review.</p>
+            h += `
+                <div style="background:#e0e7ff;padding:15px;border-radius:10px;margin-bottom:10px">
+                    <h4>New Student Admission / Re-Admission Form</h4>
 
-                    <div class="adm-two-col" style="margin-top:8px">
+                    <div class="adm-two-col">
                         <div>
-                            <label style="font-size:12px;font-weight:bold;display:block">Academic Session:</label>
-                            <input type="text" id="adm-session" value="${escapeAttr(defaultSess)}" style="width:100%;margin:4px 0;padding:8px">
+                            <label style="font-size:12px;font-weight:bold;display:block;margin-top:8px">Admission Type:</label>
+                            <select id="adm-type" style="width:100%;margin:4px 0;padding:8px">
+                                <option value="new">🆕 New Admission</option>
+                                ${canReAdmit ? `<option value="readmission">🔄 Re-Admission (Authorized)</option>` : `<option value="readmission" disabled>🔒 Re-Admission (Incharge / Supervisor / Admin Only)</option>`}
+                            </select>
                         </div>
                         <div>
-                            <label style="font-size:12px;font-weight:bold;display:block">Student Full Name *:</label>
-                            <input type="text" id="adm-stu-name" placeholder="Student full name" style="width:100%;margin:4px 0;padding:8px">
+                            <label style="font-size:12px;font-weight:bold;display:block;margin-top:8px">Academic Session:</label>
+                            <input type="text" id="adm-session" value="${escapeAttr(getDefaultSessionLabel())}" placeholder="e.g. 2026-27" style="width:100%;margin:4px 0;padding:8px">
                         </div>
                     </div>
 
                     <div class="adm-two-col">
                         <div>
-                            <label style="font-size:12px;font-weight:bold;display:block">College Roll Number *:</label>
-                            <input type="text" id="adm-college-roll" placeholder="e.g. +3A-26-042" style="width:100%;margin:4px 0;padding:8px">
+                            <label style="font-size:12px;font-weight:bold;display:block;margin-top:6px">Student Full Name *:</label>
+                            <input type="text" id="adm-stu-name" placeholder="Enter student full name" style="width:100%;margin:4px 0;padding:8px">
                         </div>
                         <div>
-                            <label style="font-size:12px;font-weight:bold;display:block">Department / Course & Year:</label>
-                            <input type="text" id="adm-course" placeholder="e.g. B.A. Sociology (1st Year)" style="width:100%;margin:4px 0;padding:8px">
+                            <label style="font-size:12px;font-weight:bold;display:block;margin-top:6px">College Roll Number *:</label>
+                            <input type="text" id="adm-college-roll" placeholder="e.g. BA24-108 / BSC26-045" style="width:100%;margin:4px 0;padding:8px">
                         </div>
                     </div>
 
                     <div class="adm-two-col">
                         <div>
-                            <label style="font-size:12px;font-weight:bold;display:block">Student Mobile (+91) *:</label>
+                            <label style="font-size:12px;font-weight:bold;display:block;margin-top:6px">Department / Course & Year:</label>
+                            <input type="text" id="adm-course" placeholder="e.g. +3 1st Year Sociology" style="width:100%;margin:4px 0;padding:8px">
+                        </div>
+                        <div>
+                            <label style="font-size:12px;font-weight:bold;display:block;margin-top:6px">Blood Group:</label>
+                            <input type="text" id="adm-blood" placeholder="e.g. O+, B+, A+" style="width:100%;margin:4px 0;padding:8px">
+                        </div>
+                    </div>
+
+                    <div class="adm-two-col">
+                        <div>
+                            <label style="font-size:12px;font-weight:bold;display:block;margin-top:6px">Student Mobile (+91) *:</label>
                             <div class="phone-input-wrap" style="margin:4px 0">
                                 <span class="phone-prefix">+91</span>
                                 <input type="tel" id="adm-stu-phone" maxlength="14" inputmode="numeric" placeholder="10-digit mobile number" oninput="sanitizeIndianPhoneInput(this)">
                             </div>
                         </div>
                         <div>
-                            <label style="font-size:12px;font-weight:bold;display:block">Blood Group:</label>
-                            <input type="text" id="adm-blood-group" placeholder="e.g. O+, A+, B+" style="width:100%;margin:4px 0;padding:8px">
+                            <label style="font-size:12px;font-weight:bold;display:block;margin-top:6px">Father / Guardian Name:</label>
+                            <input type="text" id="adm-father-name" placeholder="Father or Guardian full name" style="width:100%;margin:4px 0;padding:8px">
                         </div>
                     </div>
 
                     <div class="adm-two-col">
                         <div>
-                            <label style="font-size:12px;font-weight:bold;display:block">Father / Guardian Name *:</label>
-                            <input type="text" id="adm-father-name" placeholder="Guardian full name" style="width:100%;margin:4px 0;padding:8px">
-                        </div>
-                        <div>
-                            <label style="font-size:12px;font-weight:bold;display:block">Guardian Mobile (+91) *:</label>
+                            <label style="font-size:12px;font-weight:bold;display:block;margin-top:6px">Guardian Mobile (+91):</label>
                             <div class="phone-input-wrap" style="margin:4px 0">
                                 <span class="phone-prefix">+91</span>
-                                <input type="tel" id="adm-guardian-phone" maxlength="14" inputmode="numeric" placeholder="10-digit guardian mobile" oninput="sanitizeIndianPhoneInput(this)">
+                                <input type="tel" id="adm-guardian-phone" maxlength="14" inputmode="numeric" placeholder="Guardian 10-digit mobile" oninput="sanitizeIndianPhoneInput(this)">
                             </div>
                         </div>
-                    </div>
-
-                    <label style="font-size:12px;font-weight:bold;display:block;margin-top:4px">Permanent Home Address *:</label>
-                    <input type="text" id="adm-address" placeholder="Village / Post / PS / District / PIN" style="width:100%;margin:4px 0;padding:8px">
-
-                    <div class="adm-two-col" style="margin-top:6px">
                         <div>
-                            <label style="font-size:12px;font-weight:bold;display:block">Aadhaar Number (12 Digits):</label>
-                            <input type="text" id="adm-aadhaar-num" maxlength="12" inputmode="numeric" placeholder="12-digit Aadhaar (stored masked)" oninput="sanitizeAadhaarDigitsInput(this)" style="width:100%;margin:4px 0;padding:8px">
-                        </div>
-                        <div>
-                            <label style="font-size:12px;font-weight:bold;display:block">10th Roll Number:</label>
-                            <input type="text" id="adm-matric-roll" placeholder="Matric / 10th Roll No." style="width:100%;margin:4px 0;padding:8px">
+                            <label style="font-size:12px;font-weight:bold;display:block;margin-top:6px">Permanent Home Address:</label>
+                            <input type="text" id="adm-address" placeholder="Village / Town, District, Odisha" style="width:100%;margin:4px 0;padding:8px">
                         </div>
                     </div>
 
-                    <label style="font-size:12px;font-weight:bold;display:block;margin-top:4px">+2 Roll Number:</label>
-                    <input type="text" id="adm-plustwo-roll" placeholder="+2 / Higher Secondary Roll No." style="width:100%;margin:4px 0;padding:8px">
-
-                    <div class="adm-two-col" style="margin-top:6px">
+                    <div class="adm-two-col">
                         <div>
-                            <label style="font-size:12px;font-weight:bold;display:block">Floor *:</label>
+                            <label style="font-size:12px;font-weight:bold;display:block;margin-top:6px">Select Floor *:</label>
                             <select id="adm-floor" onchange="updateRooms('adm-floor','adm-room'); onAdmissionBedSelect()" style="width:100%;margin:4px 0;padding:8px">
                                 <option value="">-- Choose Floor --</option>
                                 <option value="ground">Ground Floor (101 - 135)</option>
@@ -5427,391 +5597,272 @@
                             </select>
                         </div>
                         <div>
-                            <label style="font-size:12px;font-weight:bold;display:block">Room No. *:</label>
+                            <label style="font-size:12px;font-weight:bold;display:block;margin-top:6px">Select Room Number *:</label>
                             <select id="adm-room" onchange="onAdmissionBedSelect()" style="width:100%;margin:4px 0;padding:8px">
                                 <option value="">-- Choose Room --</option>
                             </select>
                         </div>
                     </div>
 
-                    <label style="font-size:12px;font-weight:bold;display:block;margin-top:6px">Target Bed (1 / 2 / 3) *:</label>
+                    <label style="font-size:12px;font-weight:bold;display:block;margin-top:6px">Select Bed (3 Beds per Room) *:</label>
                     <select id="adm-target-bed" onchange="onAdmissionBedSelect()" style="width:100%;margin:4px 0;padding:8px">
                         <option value="">-- Choose Bed --</option>
-                        <option value="1">Bed 1</option>
-                        <option value="2">Bed 2</option>
-                        <option value="3">Bed 3</option>
+                        <option value="1">🛏️ Bed 1</option>
+                        <option value="2">🛏️ Bed 2</option>
+                        <option value="3">🛏️ Bed 3</option>
                     </select>
                     <div id="adm-target-bed-dots"></div>
 
                     <div class="adm-doc-section">
-                        <h5><span>Student Documents Upload (Max 1.2 MB each: JPG/PNG/WEBP/PDF)</span><span>Restricted Vault</span></h5>
+                        <h5><span>🔒 Restricted Admission Documents (Saved in Protected Vault)</span><span>Staff Only</span></h5>
+                        <p style="font-size:11px;color:#4b5563;margin-bottom:8px">All uploaded certificates and ID proofs are stored in a restricted database folder accessible strictly to authorized Hostel Staff & Admin.</p>
+
                         <div class="adm-two-col">
                             <div>
-                                <label style="font-size:12px;font-weight:bold;display:block">1. Student Photo:</label>
-                                <input type="file" id="adm-doc-photo" accept="image/jpeg,image/png,image/webp" style="width:100%;margin:4px 0;font-size:12px">
+                                <label style="font-size:12px;font-weight:bold;display:block">Aadhaar Card Number (12 Digits):</label>
+                                <input type="password" id="adm-aadhaar-num" maxlength="12" inputmode="numeric" placeholder="Enter 12-digit Aadhaar" oninput="sanitizeAadhaarDigitsInput(this)" style="width:100%;margin:4px 0;padding:8px">
                             </div>
                             <div>
-                                <label style="font-size:12px;font-weight:bold;display:block">2. Aadhaar Card Copy:</label>
+                                <label style="font-size:12px;font-weight:bold;display:block">Upload Aadhaar Card Copy *:</label>
                                 <input type="file" id="adm-doc-aadhaar" accept="image/jpeg,image/png,image/webp,application/pdf" style="width:100%;margin:4px 0;font-size:12px">
                             </div>
                         </div>
+
                         <div class="adm-two-col">
                             <div>
-                                <label style="font-size:12px;font-weight:bold;display:block">3. 10th Certificate / Marksheet:</label>
-                                <input type="file" id="adm-doc-matric" accept="image/jpeg,image/png,image/webp,application/pdf" style="width:100%;margin:4px 0;font-size:12px">
+                                <label style="font-size:12px;font-weight:bold;display:block">10th (Matric) Board Roll No. *:</label>
+                                <input type="text" id="adm-matric-roll" placeholder="Enter 10th Roll Number" style="width:100%;margin:4px 0;padding:8px">
                             </div>
                             <div>
-                                <label style="font-size:12px;font-weight:bold;display:block">4. +2 Certificate / Marksheet:</label>
+                                <label style="font-size:12px;font-weight:bold;display:block">Upload 10th Certificate / Marksheet *:</label>
+                                <input type="file" id="adm-doc-matric" accept="image/jpeg,image/png,image/webp,application/pdf" style="width:100%;margin:4px 0;font-size:12px">
+                            </div>
+                        </div>
+
+                        <div class="adm-two-col">
+                            <div>
+                                <label style="font-size:12px;font-weight:bold;display:block">+2 (Higher Secondary) Roll No. *:</label>
+                                <input type="text" id="adm-plustwo-roll" placeholder="Enter +2 Roll Number" style="width:100%;margin:4px 0;padding:8px">
+                            </div>
+                            <div>
+                                <label style="font-size:12px;font-weight:bold;display:block">Upload +2 Certificate / Marksheet *:</label>
                                 <input type="file" id="adm-doc-plustwo" accept="image/jpeg,image/png,image/webp,application/pdf" style="width:100%;margin:4px 0;font-size:12px">
                             </div>
                         </div>
-                        <div>
-                            <label style="font-size:12px;font-weight:bold;display:block">5. College Admission Receipt:</label>
-                            <input type="file" id="adm-doc-receipt" accept="image/jpeg,image/png,image/webp,application/pdf" style="width:100%;margin:4px 0;font-size:12px">
+
+                        <div class="adm-two-col">
+                            <div>
+                                <label style="font-size:12px;font-weight:bold;display:block">Student Passport Photo (Optional):</label>
+                                <input type="file" id="adm-doc-photo" accept="image/jpeg,image/png,image/webp" style="width:100%;margin:4px 0;font-size:12px">
+                            </div>
+                            <div>
+                                <label style="font-size:12px;font-weight:bold;display:block">College Admission Receipt / ID (Optional):</label>
+                                <input type="file" id="adm-doc-receipt" accept="image/jpeg,image/png,image/webp,application/pdf" style="width:100%;margin:4px 0;font-size:12px">
+                            </div>
                         </div>
                     </div>
 
-                    <button type="button" class="btn" id="adm-submit-btn" style="margin-top:12px" onclick="submitNewAdmission()">🎓 Confirm Admission & Store Docs</button>
+                    <button class="btn" id="adm-submit-btn" style="margin-top:12px" onclick="admitStudent()">✅ Complete Admission & Save Documents</button>
                 </div>`;
-
-                if (canReAdmit) {
-                    h += `
-                    <div style="background:#fef3c7;padding:15px;border-radius:10px;margin-bottom:16px;border-left:4px solid #d97706">
-                        <h4>🔁 Re-Admission & Bed Allocation (Authorized Officers Only)</h4>
-                        <p style="font-size:12px;color:#4b5563;margin-top:3px">Authorized for <strong>Hostel Incharge</strong>, <strong>Hostel Supervisor</strong>, and <strong>Hostel Administrative</strong>.</p>
-                        <div class="adm-two-col" style="margin-top:8px">
-                            <div>
-                                <label style="font-size:12px;font-weight:bold;display:block">Student Full Name *:</label>
-                                <input type="text" id="readm-name" placeholder="Student full name" style="width:100%;margin:4px 0;padding:8px">
-                            </div>
-                            <div>
-                                <label style="font-size:12px;font-weight:bold;display:block">Student Mobile (+91) *:</label>
-                                <div class="phone-input-wrap" style="margin:4px 0">
-                                    <span class="phone-prefix">+91</span>
-                                    <input type="tel" id="readm-phone" maxlength="14" inputmode="numeric" placeholder="10-digit mobile number" oninput="sanitizeIndianPhoneInput(this)">
-                                </div>
-                            </div>
-                        </div>
-                        <div class="adm-two-col">
-                            <div>
-                                <label style="font-size:12px;font-weight:bold;display:block">Re-Admission Session *:</label>
-                                <input type="text" id="readm-session" value="${escapeAttr(defaultSess)}" style="width:100%;margin:4px 0;padding:8px">
-                            </div>
-                            <div>
-                                <label style="font-size:12px;font-weight:bold;display:block">College Roll No. (Optional):</label>
-                                <input type="text" id="readm-roll" placeholder="College Roll Number" style="width:100%;margin:4px 0;padding:8px">
-                            </div>
-                        </div>
-                        <div class="adm-two-col">
-                            <div>
-                                <label style="font-size:12px;font-weight:bold;display:block">Floor *:</label>
-                                <select id="readm-floor" onchange="updateRooms('readm-floor','readm-room')" style="width:100%;margin:4px 0;padding:8px">
-                                    <option value="">-- Choose Floor --</option>
-                                    <option value="ground">Ground Floor (101 - 135)</option>
-                                    <option value="first">First Floor (201 - 235)</option>
-                                    <option value="second">Second Floor (301 - 335)</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label style="font-size:12px;font-weight:bold;display:block">Room No. *:</label>
-                                <select id="readm-room" style="width:100%;margin:4px 0;padding:8px">
-                                    <option value="">-- Choose Room --</option>
-                                </select>
-                            </div>
-                        </div>
-                        <label style="font-size:12px;font-weight:bold;display:block;margin-top:6px">Bed (1 / 2 / 3) *:</label>
-                        <select id="readm-bed" style="width:100%;margin:4px 0;padding:8px">
-                            <option value="">-- Choose Bed --</option>
-                            <option value="1">Bed 1</option>
-                            <option value="2">Bed 2</option>
-                            <option value="3">Bed 3</option>
-                        </select>
-                        <label style="font-size:12px;font-weight:bold;display:block;margin-top:6px">Re-Admission Remarks / Reason:</label>
-                        <input type="text" id="readm-remarks" placeholder="e.g. Next academic year re-admission / bed transfer" style="width:100%;margin:4px 0;padding:8px">
-                        <button type="button" class="btn" style="margin-top:10px;background:#d97706" onclick="submitReAdmission()">🔁 Approve & Save Re-Admission</button>
-                    </div>`;
-                } else {
-                    h += `
-                    <div class="item-card" style="border-left-color:#f59e0b;margin-bottom:14px">
-                        <strong>🔒 Re-Admission Restricted</strong>
-                        <p style="font-size:12px;color:#4b5563;margin-top:4px">Re-Admission actions are restricted to <strong>Hostel Incharge</strong>, <strong>Hostel Supervisor</strong>, and <strong>Hostel Administrative</strong> (Current position: <strong>${escapeAttr(currentUser.position || 'Staff')}</strong>).</p>
-                    </div>`;
-                }
-            }
 
             content.innerHTML = h;
         }
 
-        async function submitNewAdmission() {
+        async function admitStudent() {
             if (!currentUser || currentUser.role !== 'staff') {
-                return alert("Only Hostel Staff & Admin can record admissions.");
+                return alert("Unauthorized: Only Hostel Staff can admit students.");
             }
+            const admType = document.getElementById('adm-type').value;
+            if (admType === 'readmission' && !canCurrentStaffDoReAdmission()) {
+                return alert("Re-Admission is restricted to Hostel Incharge, Hostel Supervisor, and Hostel Administrative only.");
+            }
+
             const sessionLabel = document.getElementById('adm-session').value.trim() || getDefaultSessionLabel();
-            const name = document.getElementById('adm-stu-name').value.trim();
+            const stuName = document.getElementById('adm-stu-name').value.trim();
             const collegeRoll = document.getElementById('adm-college-roll').value.trim();
             const course = document.getElementById('adm-course').value.trim();
+            const bloodGroup = document.getElementById('adm-blood').value.trim();
             const rawPhone = document.getElementById('adm-stu-phone').value.trim();
-            const bloodGroup = document.getElementById('adm-blood-group').value.trim();
             const fatherName = document.getElementById('adm-father-name').value.trim();
-            const rawGPhone = document.getElementById('adm-guardian-phone').value.trim();
+            const rawGuardianPhone = document.getElementById('adm-guardian-phone').value.trim();
             const address = document.getElementById('adm-address').value.trim();
-            const aadhaarDigits = String(document.getElementById('adm-aadhaar-num').value || "").replace(/[^0-9]/g, "");
+            const rm = document.getElementById('adm-room').value;
+            const targetBed = document.getElementById('adm-target-bed').value;
+
+            const aadhaarDigits = String(document.getElementById('adm-aadhaar-num').value || "").replace(/[^0-9]/g, '');
             const matricRoll = document.getElementById('adm-matric-roll').value.trim();
             const plusTwoRoll = document.getElementById('adm-plustwo-roll').value.trim();
-            const rm = document.getElementById('adm-room').value;
-            const bd = document.getElementById('adm-target-bed').value;
 
-            if (!name || !collegeRoll || !rawPhone || !fatherName || !rawGPhone || !address || !rm || !bd) {
-                return alert("Please fill Student Name, College Roll No., Student Mobile, Guardian Name & Mobile, Address, Room No., and Bed (1-3).");
+            const aadhaarFileObj = document.getElementById('adm-doc-aadhaar').files[0] || null;
+            const matricFileObj = document.getElementById('adm-doc-matric').files[0] || null;
+            const plusTwoFileObj = document.getElementById('adm-doc-plustwo').files[0] || null;
+            const photoFileObj = document.getElementById('adm-doc-photo').files[0] || null;
+            const receiptFileObj = document.getElementById('adm-doc-receipt').files[0] || null;
+
+            if (!stuName || !collegeRoll || !rawPhone || !rm || !targetBed) {
+                return alert("Please enter Student Name, College Roll Number, Student Mobile, Room Number, and Bed.");
             }
+
             if (aadhaarDigits && aadhaarDigits.length !== 12) {
-                return alert("Aadhaar number must be exactly 12 digits (or leave blank).");
+                return alert("Please enter a valid 12-digit Aadhaar number (or leave the number field blank and upload the Aadhaar document).");
             }
 
-            const pCheck = parseAndValidateIndianPhone(rawPhone);
-            if (!pCheck.ok) return alert("Student Phone: " + pCheck.message);
+            if (!matricRoll || !plusTwoRoll) {
+                return alert("Please enter both 10th (Matric) Roll Number and +2 Roll Number.");
+            }
 
-            const gCheck = parseAndValidateIndianPhone(rawGPhone);
-            if (!gCheck.ok) return alert("Guardian Phone: " + gCheck.message);
+            if (!aadhaarFileObj || !matricFileObj || !plusTwoFileObj) {
+                return alert("Please upload all 3 mandatory documents: Aadhaar Card Copy, 10th Certificate/Marksheet, and +2 Certificate/Marksheet.");
+            }
 
-            const occMap = getBedOccupancyMap(rm);
-            if (occMap[bd] && occMap[bd].occupied) {
-                const proceed = confirm(`Room ${rm}, Bed ${bd} is currently 🔴 Occupied (${occMap[bd].holder || 'Assigned'}).\n\nOverwrite this bed with ${name}'s admission?`);
-                if (!proceed) return;
+            const phoneCheck = parseAndValidateIndianPhone(rawPhone);
+            if (!phoneCheck.ok) return alert(phoneCheck.message);
+
+            let formattedGuardianPhone = "";
+            if (rawGuardianPhone) {
+                const gCheck = parseAndValidateIndianPhone(rawGuardianPhone);
+                if (!gCheck.ok) return alert("Guardian Phone: " + gCheck.message);
+                formattedGuardianPhone = gCheck.formatted;
             }
 
             const btn = document.getElementById('adm-submit-btn');
-            if (btn) { btn.disabled = true; btn.innerText = "Saving Admission & Docs..."; }
+            if (btn) {
+                btn.disabled = true;
+                btn.innerText = "Uploading Documents & Admitting...";
+            }
 
             try {
                 await prepareDbOperation();
+                const occMap = getBedOccupancyMap(rm);
+                const bedInfo = occMap[targetBed];
+                if (bedInfo && bedInfo.occupied && admType !== 'readmission') {
+                    if (btn) { btn.disabled = false; btn.innerText = "✅ Complete Admission & Save Documents"; }
+                    return alert(`Bed ${targetBed} in Room ${rm} is already occupied (${bedInfo.holder}). Select an empty bed or choose Re-Admission.`);
+                }
 
-                const fPhoto = document.getElementById('adm-doc-photo');
-                const fAadhaar = document.getElementById('adm-doc-aadhaar');
-                const fMatric = document.getElementById('adm-doc-matric');
-                const fPlusTwo = document.getElementById('adm-doc-plustwo');
-                const fReceipt = document.getElementById('adm-doc-receipt');
-
-                const [studentPhoto, aadhaarFile, matricFile, plusTwoFile, collegeReceiptFile] = await Promise.all([
-                    fPhoto && fPhoto.files && fPhoto.files[0] ? readDocumentFileAsDataUrl(fPhoto.files[0]) : Promise.resolve(null),
-                    fAadhaar && fAadhaar.files && fAadhaar.files[0] ? readDocumentFileAsDataUrl(fAadhaar.files[0]) : Promise.resolve(null),
-                    fMatric && fMatric.files && fMatric.files[0] ? readDocumentFileAsDataUrl(fMatric.files[0]) : Promise.resolve(null),
-                    fPlusTwo && fPlusTwo.files && fPlusTwo.files[0] ? readDocumentFileAsDataUrl(fPlusTwo.files[0]) : Promise.resolve(null),
-                    fReceipt && fReceipt.files && fReceipt.files[0] ? readDocumentFileAsDataUrl(fReceipt.files[0]) : Promise.resolve(null)
+                const [aadhaarFile, matricFile, plusTwoFile, studentPhoto, collegeReceiptFile] = await Promise.all([
+                    readDocumentFileAsDataUrl(aadhaarFileObj),
+                    readDocumentFileAsDataUrl(matricFileObj),
+                    readDocumentFileAsDataUrl(plusTwoFileObj),
+                    readDocumentFileAsDataUrl(photoFileObj),
+                    readDocumentFileAsDataUrl(receiptFileObj)
                 ]);
 
-                const admNo = `ADM-${rm}-B${bd}-${String(Date.now()).slice(-4)}`;
-                const aadhaarMasked = aadhaarDigits ? maskAadhaarDisplay(aadhaarDigits) : "";
-                const nowTs = Date.now();
+                const admissionNo = `ADM-${rm}-B${targetBed}-${String(Date.now()).slice(-4)}`;
+                const aadhaarMasked = maskAadhaarDisplay(aadhaarDigits);
+                const docKey = `${rm}_${targetBed}`;
 
-                await setSingleBedValue(rm, bd, name, {
-                    phone: pCheck.formatted,
-                    collegeRoll,
-                    course,
-                    fatherName,
-                    guardianPhone: gCheck.formatted,
-                    bloodGroup,
-                    address,
-                    aadhaarMasked,
-                    matricRoll,
-                    plusTwoRoll,
-                    admissionNo: admNo,
-                    session: sessionLabel,
-                    admittedAt: nowTs
-                });
-
-                const docKey = `${rm}_${bd}`;
-                const docPayload = {
+                await window.rtdbSet(window.rtdbRef(window.db, `admission_documents/${docKey}`), {
                     room: String(rm),
-                    bed: String(bd),
-                    admissionNo: admNo,
+                    bed: String(targetBed),
+                    admissionNo,
                     session: sessionLabel,
-                    name,
+                    name: stuName,
                     collegeRoll,
                     course,
-                    phone: pCheck.formatted,
                     bloodGroup,
+                    phone: phoneCheck.formatted,
                     fatherName,
-                    guardianPhone: gCheck.formatted,
+                    guardianPhone: formattedGuardianPhone,
                     address,
                     aadhaarMasked,
                     matricRoll,
                     plusTwoRoll,
-                    studentPhoto,
                     aadhaarFile,
                     matricFile,
                     plusTwoFile,
+                    studentPhoto,
                     collegeReceiptFile,
-                    storageZone: "restricted_admission_vault",
-                    accessLevel: "staff_only",
-                    admittedAt: nowTs,
-                    admittedBy: currentUser.name
-                };
-
-                await window.rtdbSet(window.rtdbRef(window.db, `admission_documents/${docKey}`), docPayload);
-                admissionDocsMap[docKey] = docPayload;
-
-                const pk = keyOf(pCheck.formatted);
-                if (pk) {
-                    const prevReg = registeredStudents[pk] || {};
-                    await upsertSingleBedStudentRecord(pk, {
-                        name,
-                        phone: pCheck.formatted,
-                        room: String(rm),
-                        bed: String(bd),
-                        collegeRoll,
-                        admissionNo: admNo,
-                        session: sessionLabel,
-                        admitted: true,
-                        activeResident: true,
-                        lastLogin: prevReg.lastLogin || nowTs
-                    });
-                }
-
-                showToast(`🎓 Admitted ${name} to Room ${rm}, Bed ${bd} (${admNo})`);
-                alert(`Admission Confirmed!\n\nAdmission No.: ${admNo}\nStudent: ${name}\nRoom & Bed: Room ${rm}, Bed ${bd}\nSession: ${sessionLabel}\n\nStudent details & documents have been saved to the restricted vault.`);
-                renderAdmissionModule();
-            } catch (e) {
-                alert("Error saving admission: " + e.message);
-                if (btn) { btn.disabled = false; btn.innerText = "🎓 Confirm Admission & Store Docs"; }
-            }
-        }
-
-        async function submitReAdmission() {
-            if (!canCurrentStaffDoReAdmission()) {
-                return alert("Unauthorized: Only Hostel Incharge, Hostel Supervisor, and Hostel Administrative can process Re-Admissions.");
-            }
-            const name = document.getElementById('readm-name').value.trim();
-            const rawPhone = document.getElementById('readm-phone').value.trim();
-            const sessionLabel = document.getElementById('readm-session').value.trim() || getDefaultSessionLabel();
-            const roll = document.getElementById('readm-roll').value.trim();
-            const rm = document.getElementById('readm-room').value;
-            const bd = document.getElementById('readm-bed').value;
-            const remarks = document.getElementById('readm-remarks').value.trim();
-
-            if (!name || !rawPhone || !sessionLabel || !rm || !bd) {
-                return alert("Please fill Student Name, Student Mobile, Session, Room No., and Bed (1-3).");
-            }
-            const pCheck = parseAndValidateIndianPhone(rawPhone);
-            if (!pCheck.ok) return alert(pCheck.message);
-
-            try {
-                await prepareDbOperation();
-                const admNo = `READM-${rm}-B${bd}-${String(Date.now()).slice(-4)}`;
-                const nowTs = Date.now();
-
-                await setSingleBedValue(rm, bd, name, {
-                    phone: pCheck.formatted,
-                    collegeRoll: roll,
-                    admissionNo: admNo,
-                    session: sessionLabel,
-                    isReAdmission: true,
-                    admittedAt: nowTs
+                    restrictedAccess: "staff_only",
+                    uploadedBy: currentUser.name,
+                    uploadedByRole: currentUser.position,
+                    uploadedAt: Date.now()
                 });
 
-                const pk = keyOf(pCheck.formatted);
-                if (pk) {
-                    const prevReg = registeredStudents[pk] || {};
-                    await upsertSingleBedStudentRecord(pk, {
-                        name,
-                        phone: pCheck.formatted,
-                        room: String(rm),
-                        bed: String(bd),
-                        collegeRoll: roll || prevReg.collegeRoll || "",
-                        admissionNo: admNo,
-                        session: sessionLabel,
-                        admitted: true,
-                        reAdmitted: true,
-                        activeResident: true,
-                        lastLogin: prevReg.lastLogin || nowTs
-                    });
-                }
-
-                await window.rtdbSet(window.rtdbPush(window.rtdbRef(window.db, "readmissions")), {
-                    admissionNo: admNo,
-                    name,
-                    phone: pCheck.formatted,
+                await setSingleBedValue(rm, targetBed, stuName, {
+                    phone: phoneCheck.formatted,
+                    collegeRoll,
+                    course,
+                    fatherName,
+                    guardianPhone: formattedGuardianPhone,
+                    bloodGroup,
+                    address,
+                    aadhaarMasked,
+                    matricRoll,
+                    plusTwoRoll,
+                    admissionNo,
                     session: sessionLabel,
-                    collegeRoll: roll,
+                    isReAdmission: admType === 'readmission',
+                    admittedAt: Date.now()
+                });
+
+                const pk = "91" + phoneCheck.ten;
+                const prevReg = registeredStudents[pk] || {};
+                await upsertSingleBedStudentRecord(pk, {
+                    name: stuName,
+                    phone: phoneCheck.formatted,
+                    collegeRoll,
+                    course,
                     room: String(rm),
-                    bed: String(bd),
-                    remarks,
-                    approvedBy: currentUser.name,
-                    approvedRole: currentUser.position,
-                    createdAt: nowTs
+                    bed: String(targetBed),
+                    admissionNo,
+                    session: sessionLabel,
+                    admitted: true,
+                    activeResident: true,
+                    lastLogin: prevReg.lastLogin || Date.now()
                 });
 
-                showToast(`🔁 Re-Admitted ${name} to Room ${rm}, Bed ${bd}`);
-                alert(`Re-Admission Approved!\n\nRe-Admission No.: ${admNo}\nStudent: ${name}\nRoom & Bed: Room ${rm}, Bed ${bd}\nSession: ${sessionLabel}`);
+                const newBedCode = await rotateSingleBedKey(rm, targetBed, admType === 'readmission' ? 'readmission' : 'admission');
+
+                showToast(`🎓 ${stuName} (${admType === 'readmission' ? 'Re-Admitted' : 'Admitted'}) to Room ${rm}, Bed ${targetBed}!`);
+                alert(
+                    `${admType === 'readmission' ? 'Re-Admission' : 'Admission'} Completed & Documents Saved in Restricted Vault!\n\n` +
+                    `Student: ${stuName}\n` +
+                    `College Roll No.: ${collegeRoll}\n` +
+                    `Admission No.: ${admissionNo}\n` +
+                    `Room & Bed: Room ${rm}, Bed ${targetBed} (${getRoomFloorLabel(rm)})\n` +
+                    `New Bed Key: ${newBedCode}`
+                );
                 renderAdmissionModule();
             } catch (e) {
-                alert("Error processing re-admission: " + e.message);
+                alert("Error during admission: " + e.message);
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerText = "✅ Complete Admission & Save Documents";
+                }
             }
         }
 
-        async function vacateBed(rm, bd, holderName = "", phoneHint = "") {
-            if (!currentUser || currentUser.role !== 'staff') {
-                return alert("Only Hostel Staff & Admin can vacate a bed.");
-            }
-            if (!confirm(`Vacate Room ${rm}, Bed ${bd}${holderName ? ` (${holderName})` : ''}?\n\nThis will mark the bed as 🟢 Vacant, remove admission/resident record for this bed, and rotate the 6-character bed verification code.`)) return;
-
+        async function vacateBed(room, bedNum, studentName, studentPhone = "") {
+            if (!confirm(`Vacate Bed ${bedNum} in Room ${room} (${studentName})?\n\nThis will mark Bed ${bedNum} as Vacant (Green), log out the student's phone, and generate a new Bed ${bedNum} key.`)) return;
             try {
                 await prepareDbOperation();
-                await setSingleBedValue(rm, bd, "Vacant", {});
-                const docKey = `${rm}_${bd}`;
-                if (admissionDocsMap[docKey]) {
-                    await window.rtdbRemove(window.rtdbRef(window.db, `admission_documents/${docKey}`)).catch(() => {});
-                    delete admissionDocsMap[docKey];
-                }
-                await cleanupBedLocksAndResidents(rm, [bd], phoneHint);
-                const newKey = await rotateSingleBedKey(rm, bd, "bed-vacated");
-                showToast(`🟢 Room ${rm}, Bed ${bd} vacated (New Key: ${newKey})`);
-                openModule('admission');
+                await setSingleBedValue(room, bedNum, "Vacant", {});
+                await cleanupBedLocksAndResidents(room, [bedNum], studentPhone);
+                const newBedCode = await rotateSingleBedKey(room, bedNum, "bed-vacated");
+                syncBedDotsAndDetailsAfterChange();
+                showToast(`🚪 Room ${room}, Bed ${bedNum} vacated & set to Green. New Bed Key: ${newBedCode}`);
+                renderAdmissionModule();
             } catch (e) {
                 alert("Error vacating bed: " + e.message);
             }
         }
 
-        async function editAllocationById(id) {
+        function editAllocationById(id) {
             const ra = roomAllocations.find(x => x.firebaseId === id);
             if (!ra) return;
-            const s1 = prompt("Bed 1 Student (or Vacant):", ra.student1 || "Vacant");
-            if (s1 === null) return;
-            const s2 = prompt("Bed 2 Student (or Vacant):", ra.student2 || "Vacant");
-            if (s2 === null) return;
-            const s3 = prompt("Bed 3 Student (or Vacant):", ra.student3 || "Vacant");
-            if (s3 === null) return;
-
-            const v1 = s1.trim() || "Vacant";
-            const v2 = s2.trim() || "Vacant";
-            const v3 = s3.trim() || "Vacant";
-            const occ = [v1, v2, v3].filter(x => x && x !== "Vacant").length;
-
-            try {
-                await prepareDbOperation();
-                await window.rtdbUpdate(window.rtdbRef(window.db, `allocations/${id}`), {
-                    student1: v1,
-                    student2: v2,
-                    student3: v3,
-                    status: occ >= 3 ? "Fully Occupied (3/3)" : `Occupied (${occ}/3)`,
-                    updatedAt: Date.now()
-                });
-
-                const vacatedBeds = [];
-                if (v1 === "Vacant" && ra.student1 && ra.student1 !== "Vacant") vacatedBeds.push("1");
-                if (v2 === "Vacant" && ra.student2 && ra.student2 !== "Vacant") vacatedBeds.push("2");
-                if (v3 === "Vacant" && ra.student3 && ra.student3 !== "Vacant") vacatedBeds.push("3");
-
-                if (vacatedBeds.length > 0) {
-                    await cleanupBedLocksAndResidents(ra.room, vacatedBeds);
-                    for (const vb of vacatedBeds) {
-                        await rotateSingleBedKey(ra.room, vb, "bed-vacated-edit");
-                    }
-                }
-                syncBedDotsAndDetailsAfterChange();
-            } catch (e) {
-                alert("Error updating allocation: " + e.message);
-            }
+            const n = parseInt(ra.room, 10);
+            const fl = n >= 301 ? 'second' : n >= 201 ? 'first' : 'ground';
+            document.getElementById('alloc-floor').value = fl;
+            updateRooms('alloc-floor', 'alloc-room', ra.room);
+            selectedAllotBed = "1";
+            const bedSel = document.getElementById('alloc-bed-select');
+            if (bedSel) bedSel.value = "1";
+            const nameInput = document.getElementById('alloc-stu-name');
+            const phoneInput = document.getElementById('alloc-stu-phone');
+            if (nameInput) delete nameInput.dataset.manualEdit;
+            if (phoneInput) delete phoneInput.dataset.manualEdit;
+            onAllotBedSelect();
         }
 
         async function deleteAllocation(id) {
@@ -5823,10 +5874,11 @@
                     if (ra && ra.room) {
                         await cleanupBedLocksAndResidents(ra.room, ["1", "2", "3"]);
                         for (const b of ["1", "2", "3"]) {
-                            await rotateSingleBedKey(ra.room, b, "allocation-deleted");
+                            await rotateSingleBedKey(ra.room, b, "room-allocation-deleted");
                         }
                     }
                     syncBedDotsAndDetailsAfterChange();
+                    showToast("Room allocation deleted, student logins cleared & new bed keys generated.");
                 } catch (e) {
                     alert("Error deleting allocation: " + e.message);
                 }
@@ -5836,58 +5888,63 @@
         function renderStaffDirectory() {
             const content = document.getElementById('modal-content');
             const st = currentUser.role === 'staff';
-            let h = `<h2>👥 Hostel Staff & Warden Directory</h2><hr style="margin:10px 0">`;
+            let h = `<h2>👥 Hostel Staff Directory</h2><hr style="margin:10px 0">`;
             if (st) {
-                h += `<div style="background:#e0e7ff;padding:15px;border-radius:8px;margin-bottom:15px"><h4>Add Staff Member</h4><input type="text" id="stf-name" placeholder="Staff Full Name" style="width:100%;margin:6px 0;padding:8px"><select id="stf-role" style="width:100%;margin:6px 0;padding:8px"><option value="">-- Select Position --</option><option>Chief Warden</option><option>Hostel Incharge</option><option>Hostel Supervisor</option><option>Hostel Administrative</option><option>Kitchen Mess Cook</option></select><div class="phone-input-wrap" style="margin:6px 0"><span class="phone-prefix">+91</span><input type="tel" id="stf-phone" maxlength="14" inputmode="numeric" placeholder="10-digit mobile number" oninput="sanitizeIndianPhoneInput(this)"></div><button class="btn" onclick="addStaffMember()">Add Staff Contact</button></div>`;
+                h += `<div style="background:#e0e7ff;padding:15px;border-radius:8px;margin-bottom:15px"><h4>Add Staff Member</h4><input type="text" id="st-role" placeholder="Role (e.g., Warden)" style="width:100%;margin:5px 0;padding:8px"><input type="text" id="st-name" placeholder="Full Name" style="width:100%;margin:5px 0;padding:8px"><div class="phone-input-wrap" style="margin:5px 0"><span class="phone-prefix">+91</span><input type="tel" id="st-phone" maxlength="14" inputmode="numeric" placeholder="10-digit Indian mobile number" oninput="sanitizeIndianPhoneInput(this)"></div><button class="btn" onclick="addStaffMember()">Save Contact</button></div>`;
             }
             staffMembers.forEach(s => {
-                const phDisp = formatPhoneDisplay(s.phone);
-                const telHref = isProtectedVipPhone(s.phone) ? `tel:+91${PROTECTED_VIP_PHONE_10}` : `tel:${s.phone}`;
-                h += `<div class="item-card"><div style="display:flex;justify-content:space-between;align-items:center"><div><strong>${escapeAttr(s.name)}</strong><br><small style="color:var(--primary);font-weight:bold">${escapeAttr(s.role)}</small><br><small style="color:#6b7280">📞 ${escapeAttr(phDisp)}</small></div><div style="display:flex;gap:8px;align-items:center"><a href="${escapeAttr(telHref)}" class="call-btn">📞 Call</a>${st ? `<button onclick="editStaffById('${escapeAttr(s.firebaseId)}')" style="background:#3b82f6;color:#fff;border:none;padding:6px 8px;border-radius:6px;cursor:pointer;font-size:12px">✏️</button><button onclick="deleteStaffMember('${escapeAttr(s.firebaseId)}')" style="background:#ef4444;color:#fff;border:none;padding:6px 8px;border-radius:6px;cursor:pointer;font-size:12px">🗑️</button>` : ''}</div></div></div>`;
+                h += `<div class="item-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div><strong>${escapeAttr(s.role)}</strong><p style="font-size:14px">${escapeAttr(s.name)}</p><small style="color:#6b7280">📞 ${escapeAttr(formatPhoneDisplay(s.phone))}</small></div><div style="display:flex;gap:6px;align-items:center">${st ? `<button onclick="editStaffById('${escapeAttr(s.firebaseId)}')" style="background:#3b82f6;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:12px">✏️ Edit</button><button onclick="deleteStaff('${escapeAttr(s.firebaseId)}')" style="background:#ef4444;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:12px">🗑️</button>` : ''}<a href="tel:${escapeAttr(s.phone)}" class="call-btn">📞 Call Now</a></div></div>`;
             });
             content.innerHTML = h;
         }
 
         async function addStaffMember() {
-            const n = document.getElementById('stf-name').value.trim();
-            const r = document.getElementById('stf-role').value;
-            const rawPh = document.getElementById('stf-phone').value.trim();
-            if (!n || !r || !rawPh) return alert("Please enter name, position, and phone number.");
-            const pCheck = parseAndValidateIndianPhone(rawPh);
+            const r = document.getElementById('st-role').value.trim();
+            const n = document.getElementById('st-name').value.trim();
+            const rawP = document.getElementById('st-phone').value.trim();
+            if (!r || !n || !rawP) return alert("Please fill role, name, and phone number.");
+            const pCheck = parseAndValidateIndianPhone(rawP);
             if (!pCheck.ok) return alert(pCheck.message);
+
             try {
                 await prepareDbOperation();
-                await window.rtdbSet(window.rtdbPush(window.rtdbRef(window.db, "staff")), { id: Date.now(), name: n, role: r, phone: pCheck.formatted });
+                await window.rtdbSet(window.rtdbPush(window.rtdbRef(window.db, "staff")), { role: r, name: n, phone: pCheck.formatted, id: Date.now() });
             } catch (e) {
-                alert("Error adding staff: " + e.message);
+                alert("Error adding staff member: " + e.message);
             }
         }
 
         async function editStaffById(id) {
             const s = staffMembers.find(x => x.firebaseId === id);
             if (!s) return;
+            const r = prompt("Edit Role:", s.role);
+            if (r === null) return;
             const n = prompt("Edit Staff Name:", s.name);
             if (n === null) return;
-            const ph = prompt("Edit Phone Number (10 digits with +91):", formatPhoneDisplay(s.phone));
-            if (ph !== null) {
-                const pCheck = parseAndValidateIndianPhone(ph);
+            const p = prompt("Edit Contact Phone (10-digit Indian number):", extractIndian10Digit(s.phone) || s.phone);
+            if (p !== null) {
+                const pCheck = parseAndValidateIndianPhone(p);
                 if (!pCheck.ok) return alert(pCheck.message);
                 try {
                     await prepareDbOperation();
-                    await window.rtdbUpdate(window.rtdbRef(window.db, `staff/${id}`), { name: n.trim() || s.name, phone: pCheck.formatted });
+                    await window.rtdbUpdate(window.rtdbRef(window.db, `staff/${id}`), {
+                        role: r.trim() || s.role,
+                        name: n.trim() || s.name,
+                        phone: pCheck.formatted
+                    });
                 } catch (e) {
                     alert("Error updating staff: " + e.message);
                 }
             }
         }
 
-        async function deleteStaffMember(id) {
-            if (confirm("Delete this staff contact?")) {
+        async function deleteStaff(id) {
+            if (confirm("Are you sure you want to remove this staff contact?")) {
                 try {
                     await prepareDbOperation();
                     await window.rtdbRemove(window.rtdbRef(window.db, `staff/${id}`));
                 } catch (e) {
-                    alert("Error deleting staff: " + e.message);
+                    alert("Error removing staff: " + e.message);
                 }
             }
         }
@@ -5898,138 +5955,92 @@
             return bd ? `${rm}_B${bd}` : rm;
         }
 
-        function onFeeRoomBedChange() {
-            const rm = (document.getElementById('fee-room') && document.getElementById('fee-room').value) || "";
-            const bd = (document.getElementById('fee-bed') && document.getElementById('fee-bed').value) || "";
-            const dotsEl = document.getElementById('fee-bed-dots');
-            if (dotsEl && rm) {
-                dotsEl.innerHTML = buildBedDotChipsHtml(rm, bd, 'selectFeeBedChip');
-            }
-        }
-
-        function selectFeeBedChip(bedNum) {
-            const sel = document.getElementById('fee-bed');
-            if (sel) sel.value = String(bedNum);
-            onFeeRoomBedChange();
-        }
-
         function renderFeePayments() {
             const content = document.getElementById('modal-content');
             const st = currentUser.role === 'staff';
-            let h = `<h2>💰 Fee & Payments</h2><hr style="margin:10px 0">`;
+            let h = `<h2>💰 Fee & Payment Status</h2><hr style="margin:10px 0">`;
 
             if (st) {
-                const ed = editingFeeKey ? (feeRecords[editingFeeKey] || null) : null;
-                const edRoom = ed ? String(ed.room || "") : "";
-                const edBed = ed ? String(ed.bed || "") : "";
-                const edFloor = edRoom
-                    ? (parseInt(edRoom) >= 301 ? "second" : parseInt(edRoom) >= 201 ? "first" : "ground")
-                    : "";
-
-                h += `
-                <div style="background:#e0e7ff;padding:15px;border-radius:8px;margin-bottom:15px">
-                    <h4>${ed ? `Edit Fee Record (${escapeAttr(editingFeeKey)})` : 'Update Student Fee Record (Room & Bed)'}</h4>
-                    <div class="adm-two-col" style="margin-top:8px">
-                        <div>
-                            <label style="font-size:12px;font-weight:bold;display:block">Floor:</label>
-                            <select id="fee-floor" onchange="updateRooms('fee-floor','fee-room'); onFeeRoomBedChange()" style="width:100%;margin:4px 0;padding:8px">
-                                <option value="">-- Choose Floor --</option>
-                                <option value="ground" ${edFloor === 'ground' ? 'selected' : ''}>Ground Floor (101 - 135)</option>
-                                <option value="first" ${edFloor === 'first' ? 'selected' : ''}>First Floor (201 - 235)</option>
-                                <option value="second" ${edFloor === 'second' ? 'selected' : ''}>Second Floor (301 - 335)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label style="font-size:12px;font-weight:bold;display:block">Room No. *:</label>
-                            <select id="fee-room" onchange="onFeeRoomBedChange()" style="width:100%;margin:4px 0;padding:8px">
-                                <option value="">-- Choose Room --</option>
-                            </select>
-                        </div>
+                const cur = editingFeeKey ? feeRecords[editingFeeKey] : null;
+                h += `<div style="background:#e0e7ff;padding:15px;border-radius:8px;margin-bottom:15px"><h4>${cur ? `Edit Fee for Room ${escapeAttr(cur.room || editingFeeKey)}${cur.bed ? `, Bed ${escapeAttr(cur.bed)}` : ''}` : 'Update Room & Bed Fee Record'}</h4>
+                <div class="adm-two-col">
+                    <div>
+                        <label style="font-size:12px;font-weight:bold">Room Number:</label>
+                        <input type="number" id="fee-room" value="${cur ? escapeAttr(cur.room || editingFeeKey) : ''}" ${cur ? 'readonly' : ''} placeholder="e.g., 101" style="width:100%;margin:4px 0;padding:8px">
                     </div>
-                    <label style="font-size:12px;font-weight:bold;display:block;margin-top:6px">Bed No. (1 / 2 / 3) *:</label>
-                    <select id="fee-bed" onchange="onFeeRoomBedChange()" style="width:100%;margin:4px 0;padding:8px">
-                        <option value="">-- Choose Bed --</option>
-                        <option value="1" ${edBed === '1' ? 'selected' : ''}>Bed 1</option>
-                        <option value="2" ${edBed === '2' ? 'selected' : ''}>Bed 2</option>
-                        <option value="3" ${edBed === '3' ? 'selected' : ''}>Bed 3</option>
-                    </select>
-                    <div id="fee-bed-dots"></div>
-                    <input type="text" id="fee-annual" placeholder="Annual Hostel Fee (e.g. ₹12,000)" value="${ed ? escapeAttr(ed.annualFee) : ''}" style="width:100%;margin:8px 0;padding:8px">
-                    <input type="text" id="fee-mess" placeholder="Mess Dues (e.g. ₹2,500)" value="${ed ? escapeAttr(ed.messDues) : ''}" style="width:100%;margin-bottom:8px;padding:8px">
-                    <select id="fee-status" style="width:100%;margin-bottom:8px;padding:8px">
-                        <option value="Pending" ${ed && ed.status === 'Pending' ? 'selected' : ''}>Pending</option>
-                        <option value="Paid" ${ed && ed.status === 'Paid' ? 'selected' : ''}>Paid</option>
-                    </select>
-                    <div style="display:flex;gap:8px">
-                        <button class="btn" onclick="saveFeeRecord()">${ed ? 'Save Changes' : 'Save Fee Record'}</button>
-                        ${ed ? `<button type="button" onclick="editingFeeKey=null; renderFeePayments()" style="background:#6b7280;color:#fff;border:none;padding:12px 16px;border-radius:8px;cursor:pointer;font-weight:bold">Cancel</button>` : ''}
+                    <div>
+                        <label style="font-size:12px;font-weight:bold">Bed Number (1 / 2 / 3):</label>
+                        <select id="fee-bed" ${cur ? 'disabled' : ''} style="width:100%;margin:4px 0;padding:8px">
+                            <option value="1" ${cur && String(cur.bed) === '1' ? 'selected' : ''}>Bed 1</option>
+                            <option value="2" ${cur && String(cur.bed) === '2' ? 'selected' : ''}>Bed 2</option>
+                            <option value="3" ${cur && String(cur.bed) === '3' ? 'selected' : ''}>Bed 3</option>
+                        </select>
                     </div>
-                </div>`;
+                </div>
+                <label style="font-size:12px;font-weight:bold">Annual Seat Rent (Rs):</label><input type="text" id="fee-annual" value="${cur ? escapeAttr(cur.annualFee) : 'Rs. 15,000'}" style="width:100%;margin:4px 0;padding:8px">
+                <label style="font-size:12px;font-weight:bold">Mess Dues (Rs):</label><input type="text" id="fee-mess" value="${cur ? escapeAttr(cur.messDues) : 'Rs. 3,200'}" style="width:100%;margin:4px 0;padding:8px">
+                <label style="font-size:12px;font-weight:bold">Payment Status:</label><select id="fee-status" style="width:100%;margin:4px 0;padding:8px"><option value="Paid" ${cur && cur.status === 'Paid' ? 'selected' : ''}>Paid (Full Cleared)</option><option value="Pending" ${cur && cur.status === 'Pending' ? 'selected' : ''}>Pending</option></select>
+                <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" onclick="saveFeeRecord()">Save Fee Details</button>${cur ? `<button class="btn" style="background:#6b7280" onclick="cancelEditFee()">Cancel</button>` : ''}</div></div><h4>All Saved Fee Records</h4><div style="margin-top:10px">`;
+
+                const keys = Object.keys(feeRecords);
+                if (!keys.length) h += `<p style="color:#6b7280;font-size:13px">No fee records saved yet.</p>`;
+                keys.forEach(fk => {
+                    const r = feeRecords[fk];
+                    const dispRoom = r.room || fk;
+                    const dispBed = r.bed ? `, Bed ${r.bed}` : '';
+                    h += `<div class="item-card"><div style="display:flex;justify-content:space-between;align-items:center"><strong>Room ${escapeAttr(dispRoom)}${escapeAttr(dispBed)}</strong><div style="display:flex;align-items:center;gap:6px"><span class="badge ${r.status === 'Paid' ? 'badge-paid' : 'badge-pending'}">${escapeAttr(r.status)}</span><button onclick="editFeeRecord('${escapeAttr(fk)}')" style="background:#3b82f6;color:#fff;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:12px">✏️ Edit</button><button onclick="deleteFeeRecord('${escapeAttr(fk)}')" style="background:#ef4444;color:#fff;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:12px">🗑️</button></div></div><p style="margin-top:6px;font-size:13px">Annual Fee: <strong>${escapeAttr(r.annualFee)}</strong> | Mess Dues: <strong>${escapeAttr(r.messDues)}</strong></p></div>`;
+                });
+                content.innerHTML = h + `</div>`;
+            } else {
+                const exactKey = getFeeRecordKey(currentUser.room, currentUser.bed);
+                const r = feeRecords[exactKey] || feeRecords[currentUser.room] || { annualFee: "Rs. 15,000", messDues: "Rs. 3,200", status: "Pending" };
+                const bedText = currentUser.bed ? `, Bed ${currentUser.bed}` : '';
+                content.innerHTML = h + `<div class="item-card" style="border-left-color:${r.status === 'Paid' ? '#10b981' : '#f59e0b'}"><h4>Student: ${escapeAttr(currentUser.name)} (Room ${escapeAttr(currentUser.room)}${escapeAttr(bedText)})</h4><p style="margin:8px 0"><strong>Annual Seat Rent:</strong> ${escapeAttr(r.annualFee)}</p><p style="margin:8px 0"><strong>Monthly Mess Dues:</strong> ${escapeAttr(r.messDues)}</p><p><strong>Status:</strong> <span class="badge ${r.status === 'Paid' ? 'badge-paid' : 'badge-pending'}">${escapeAttr(r.status)}</span></p></div>`;
             }
+        }
 
-            const ks = st
-                ? Object.keys(feeRecords).sort((a, b) => (parseInt(a) || 0) - (parseInt(b) || 0))
-                : [getFeeRecordKey(currentUser.room, currentUser.bed), String(currentUser.room)].filter((v, idx, arr) => v && arr.indexOf(v) === idx && feeRecords[v]);
+        function editFeeRecord(fk) {
+            editingFeeKey = fk;
+            renderFeePayments();
+        }
 
-            if (!ks.length) h += `<p style="color:#6b7280;font-size:13px">${st ? 'No fee records found.' : `No fee record found for Room ${escapeAttr(currentUser.room)}${currentUser.bed ? `, Bed ${escapeAttr(currentUser.bed)}` : ''}.`}</p>`;
-
-            ks.forEach(k => {
-                const f = feeRecords[k];
-                const isP = f.status === 'Paid';
-                const bedBadge = f.bed ? ` • Bed ${f.bed}` : '';
-                h += `<div class="item-card"><div style="display:flex;justify-content:space-between;align-items:center"><strong>Room ${escapeAttr(f.room)}${escapeAttr(bedBadge)}</strong><span class="badge ${isP ? 'badge-paid' : 'badge-pending'}">${escapeAttr(f.status)}</span></div><p style="margin-top:8px"><strong>Annual Fee:</strong> ${escapeAttr(f.annualFee)}<br><strong>Mess Dues:</strong> ${escapeAttr(f.messDues)}</p>${st ? `<div style="display:flex;gap:8px;margin-top:8px"><button onclick="editFeeRecord('${escapeAttr(k)}')" style="background:#3b82f6;color:#fff;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:12px">✏️ Edit</button><button onclick="deleteFeeRecord('${escapeAttr(k)}')" style="background:#ef4444;color:#fff;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:12px">🗑️ Delete</button></div>` : ''}</div>`;
-            });
-            content.innerHTML = h;
-
-            if (st) {
-                const ed = editingFeeKey ? (feeRecords[editingFeeKey] || null) : null;
-                if (ed && ed.room) {
-                    const rmNum = parseInt(ed.room, 10);
-                    const fl = rmNum >= 301 ? "second" : rmNum >= 201 ? "first" : "ground";
-                    const flEl = document.getElementById('fee-floor');
-                    if (flEl) flEl.value = fl;
-                    updateRooms('fee-floor', 'fee-room', ed.room);
-                }
-                onFeeRoomBedChange();
-            }
+        function cancelEditFee() {
+            editingFeeKey = null;
+            renderFeePayments();
         }
 
         async function saveFeeRecord() {
             const rm = document.getElementById('fee-room').value.trim();
-            const bd = document.getElementById('fee-bed').value.trim();
+            const bd = document.getElementById('fee-bed').value;
             const a = document.getElementById('fee-annual').value.trim();
             const m = document.getElementById('fee-mess').value.trim();
-            const st = document.getElementById('fee-status').value;
-            if (!rm || !bd || !a || !m) return alert("Please select Room, Bed (1-3), Annual Fee, and Mess Dues.");
+            const s = document.getElementById('fee-status').value;
+            if (!rm) return alert("Please enter room number.");
+            const recordKey = editingFeeKey || getFeeRecordKey(rm, bd);
             try {
                 await prepareDbOperation();
-                const recKey = getFeeRecordKey(rm, bd);
-                await window.rtdbSet(window.rtdbRef(window.db, `fees/${recKey}`), {
+                await window.rtdbSet(window.rtdbRef(window.db, `fees/${recordKey}`), {
                     room: String(rm),
                     bed: String(bd),
                     annualFee: a,
                     messDues: m,
-                    status: st,
+                    status: s,
                     updatedAt: Date.now()
                 });
                 editingFeeKey = null;
+                alert(`Fee updated for Room ${rm}, Bed ${bd}!`);
                 renderFeePayments();
             } catch (e) {
                 alert("Error saving fee record: " + e.message);
             }
         }
 
-        function editFeeRecord(k) {
-            editingFeeKey = k;
-            renderFeePayments();
-        }
-
-        async function deleteFeeRecord(k) {
-            if (confirm("Delete fee record for " + k + "?")) {
+        async function deleteFeeRecord(fk) {
+            if (confirm(`Delete fee record?`)) {
                 try {
                     await prepareDbOperation();
-                    await window.rtdbRemove(window.rtdbRef(window.db, `fees/${k}`));
-                    if (editingFeeKey === k) editingFeeKey = null;
+                    await window.rtdbRemove(window.rtdbRef(window.db, `fees/${fk}`));
+                    if (editingFeeKey === fk) editingFeeKey = null;
                     renderFeePayments();
                 } catch (e) {
                     alert("Error deleting fee record: " + e.message);
@@ -6039,59 +6050,55 @@
 
         function renderOutPass() {
             const content = document.getElementById('modal-content');
-            let h = `<h2>📝 Out-Pass / Leave Application</h2><hr style="margin:10px 0">`;
+            let h = `<h2>📝 Out-Pass & Leave Application</h2><hr style="margin:10px 0">`;
             if (currentUser.role === 'student') {
-                const bedLabel = currentUser.bed ? `, Bed ${currentUser.bed}` : '';
-                h += `<div style="background:#fef3c7;padding:15px;border-radius:8px;margin-bottom:15px"><h4>Apply for Leave / Out-Pass (Room ${escapeAttr(currentUser.room)}${escapeAttr(bedLabel)})</h4><input type="text" id="op-reason" placeholder="Reason for leave / destination" style="width:100%;margin:8px 0;padding:8px"><label style="font-size:12px;font-weight:bold;display:block">From Date:</label><input type="date" id="op-from" style="width:100%;margin-bottom:8px;padding:8px"><label style="font-size:12px;font-weight:bold;display:block">To Date:</label><input type="date" id="op-to" style="width:100%;margin-bottom:8px;padding:8px"><button class="btn" onclick="submitOutPass()">Submit Leave Request</button></div>`;
+                h += `<div style="background:#e0e7ff;padding:15px;border-radius:8px;margin-bottom:15px"><h4>Apply for Out-Pass / Home Leave</h4><label style="font-size:12px;font-weight:bold">Leave Date:</label><input type="date" id="op-date" style="width:100%;margin:4px 0;padding:8px"><label style="font-size:12px;font-weight:bold">Return Date:</label><input type="date" id="op-return" style="width:100%;margin:4px 0;padding:8px"><label style="font-size:12px;font-weight:bold">Reason / Destination:</label><textarea id="op-reason" placeholder="Reason for going out..." style="width:100%;margin:4px 0;padding:8px"></textarea><button class="btn" onclick="submitOutPass()">Submit Application</button></div>`;
             }
             const list = currentUser.role === 'student' ? outPasses.filter(isMine) : outPasses;
-            if (!list.length) h += `<p style="color:#6b7280;font-size:13px">No leave / out-pass requests found.</p>`;
+            if (!list.length) h += `<p style="color:#6b7280;font-size:13px">No applications found.</p>`;
             list.forEach(o => {
-                const isA = o.status === 'Approved';
-                const isR = o.status === 'Rejected';
+                const c = o.status === 'Approved' ? 'badge-resolved' : o.status === 'Rejected' ? 'badge-rejected' : 'badge-pending';
                 const bedTag = o.bed ? `, Bed ${o.bed}` : '';
-                h += `<div class="item-card"><div style="display:flex;justify-content:space-between;align-items:center"><strong>${escapeAttr(o.name)} (Room ${escapeAttr(o.room)}${escapeAttr(bedTag)})</strong><span class="badge ${isA ? 'badge-resolved' : isR ? 'badge-rejected' : 'badge-pending'}">${escapeAttr(o.status)}</span></div><p style="margin-top:6px"><strong>Reason:</strong> ${escapeAttr(o.reason)}<br><strong>Dates:</strong> ${escapeAttr(o.fromDate)} to ${escapeAttr(o.toDate)}</p>${currentUser.role === 'staff' && o.status === 'Pending' ? `<div style="display:flex;gap:10px;margin-top:10px"><button class="btn" style="padding:6px;background:#10b981" onclick="updateOutPassStatus('${escapeAttr(o.firebaseId)}','Approved')">Approve</button><button class="btn" style="padding:6px;background:#ef4444" onclick="updateOutPassStatus('${escapeAttr(o.firebaseId)}','Rejected')">Reject</button></div>` : ''}</div>`;
+                h += `<div class="item-card"><div style="display:flex;justify-content:space-between;align-items:center"><strong>${escapeAttr(o.name)} (Room ${escapeAttr(o.room)}${escapeAttr(bedTag)})</strong><span class="badge ${c}">${escapeAttr(o.status)}</span></div><p style="font-size:13px;margin:6px 0"><strong>From:</strong> ${escapeAttr(o.leaveDate)} <strong>To:</strong> ${escapeAttr(o.returnDate)}</p><p style="font-size:13px;color:#374151"><strong>Reason:</strong> ${escapeAttr(o.reason)}</p>${currentUser.role === 'staff' && o.status === 'Pending' ? `<div style="display:flex;gap:10px;margin-top:10px"><button class="btn" style="padding:6px;background:#10b981" onclick="updateOutPass('${escapeAttr(o.firebaseId)}','Approved')">✅ Approve</button><button class="btn" style="padding:6px;background:#ef4444" onclick="updateOutPass('${escapeAttr(o.firebaseId)}','Rejected')">❌ Reject</button></div>` : ''}</div>`;
             });
             content.innerHTML = h;
         }
 
         async function submitOutPass() {
+            const ld = document.getElementById('op-date').value;
+            const rd = document.getElementById('op-return').value;
             const r = document.getElementById('op-reason').value.trim();
-            const f = document.getElementById('op-from').value;
-            const t = document.getElementById('op-to').value;
-            if (!r || !f || !t) return alert("Please fill reason, from date, and to date.");
+            if (!ld || !rd || !r) return alert("Please fill dates and reason.");
             try {
                 await prepareDbOperation();
                 const ref = window.rtdbPush(window.rtdbRef(window.db, "outpasses"));
                 markSeen('op_' + ref.key, 'Pending');
                 await window.rtdbSet(ref, {
+                    name: currentUser.name,
                     room: String(currentUser.room),
                     bed: String(currentUser.bed || ''),
-                    name: currentUser.name,
                     studentKey: keyOf(currentUser.phone),
+                    leaveDate: ld,
+                    returnDate: rd,
                     reason: r,
-                    fromDate: f,
-                    toDate: t,
                     status: "Pending",
                     createdAt: Date.now()
                 });
                 playNotificationSound();
                 alert("Leave application submitted!");
-                renderOutPass();
             } catch (e) {
-                alert("Error submitting leave request: " + e.message);
+                alert("Error submitting leave application: " + e.message);
             }
         }
 
-        async function updateOutPassStatus(id, st) {
+        async function updateOutPass(id, status) {
             try {
                 await prepareDbOperation();
                 await window.rtdbUpdate(window.rtdbRef(window.db, `outpasses/${id}`), {
-                    status: st,
-                    reviewedBy: currentUser.name,
-                    reviewedAt: Date.now()
+                    status,
+                    reviewedBy: currentUser.name
                 });
-                showToast("Leave request " + st + ".");
+                showToast(`Leave request ${status}.`);
             } catch (e) {
                 alert("Error updating leave status: " + e.message);
             }
@@ -6099,19 +6106,17 @@
 
         async function addNotice() {
             const t = document.getElementById('nt-title').value.trim();
-            const b = document.getElementById('nt-body').value.trim();
-            if (!t || !b) return alert("Please fill title and description.");
+            const c = document.getElementById('nt-body').value.trim();
+            if (!t || !c) return alert("Enter title and description.");
             try {
                 await prepareDbOperation();
-                await window.rtdbSet(window.rtdbPush(window.rtdbRef(window.db, "notices")), {
+                await window.rtdbSet(window.rtdbPush(window.db, "notices"), {
                     id: Date.now(),
                     title: t,
                     date: new Date().toISOString().split('T')[0],
-                    content: b,
+                    content: c,
                     postedBy: currentUser.name
                 });
-                document.getElementById('nt-title').value = '';
-                document.getElementById('nt-body').value = '';
             } catch (e) {
                 alert("Error posting notice: " + e.message);
             }
