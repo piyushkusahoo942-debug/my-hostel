@@ -1,0 +1,3186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>UNO PRO: INTERNATIONAL • FLIP • NO MERCY</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          keyframes: {
+            cardPop: {
+              '0%': { transform: 'translate3d(0, 10px, 0) scale(0.95)', opacity: '0' },
+              '100%': { transform: 'translate3d(0, 0, 0) scale(1)', opacity: '1' },
+            },
+            goldPulse: {
+              '0%, 100%': { boxShadow: '0 0 0 0 rgba(255, 213, 79, 0.78), 0 0 22px rgba(255, 179, 0, 0.55)' },
+              '50%': { boxShadow: '0 0 0 10px rgba(255, 213, 79, 0), 0 0 32px rgba(255, 179, 0, 0.85)' },
+            },
+            flipSpin: {
+              '0%': { transform: 'perspective(900px) rotateY(0deg) scale3d(1, 1, 1)' },
+              '50%': { transform: 'perspective(900px) rotateY(90deg) scale3d(1.04, 1.04, 1)' },
+              '100%': { transform: 'perspective(900px) rotateY(0deg) scale3d(1, 1, 1)' },
+            },
+            starBurst: {
+              '0%': { transform: 'translate3d(0, 8px, 0) scale(0.5) rotate(-14deg)', opacity: '0' },
+              '35%': { transform: 'translate3d(0, -14px, 0) scale(1.15) rotate(8deg)', opacity: '1' },
+              '100%': { transform: 'translate3d(0, -40px, 0) scale(0.75) rotate(24deg)', opacity: '0' },
+            },
+            phoneTiltHint: {
+              '0%, 100%': { transform: 'rotate(0deg) scale(1)' },
+              '50%': { transform: 'rotate(-90deg) scale(1.06)' },
+            },
+            turnRingSweep: {
+              '0%': { transform: 'scale3d(0.98, 0.98, 1)', opacity: '0.85' },
+              '50%': { transform: 'scale3d(1.03, 1.03, 1)', opacity: '1' },
+              '100%': { transform: 'scale3d(0.98, 0.98, 1)', opacity: '0.85' },
+            }
+          },
+          animation: {
+            cardPop: 'cardPop 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+            goldPulse: 'goldPulse 1.65s infinite',
+            yourTurnPulse: 'goldPulse 1.2s infinite',
+            flipSpin: 'flipSpin 0.6s cubic-bezier(0.22, 1, 0.36, 1)',
+            starBurst: 'starBurst 1.35s ease-out forwards',
+            phoneTiltHint: 'phoneTiltHint 2.1s ease-in-out infinite',
+            turnRingSweep: 'turnRingSweep 1.6s ease-in-out infinite',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --gold-light: #ffd54f;
+      --gold-amber: #ffb300;
+      --gold-deep: #b26a00;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #0b120c;
+      color: #f8fafc;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    input, textarea {
+      user-select: text;
+    }
+
+    /* Guarantee immediate pointer/touch response on all interactive elements */
+    button, [role="button"], .gold-ctrl, .hand-card {
+      touch-action: manipulation;
+      cursor: pointer;
+      position: relative;
+      z-index: 50;
+      pointer-events: auto;
+    }
+
+    /* Golden active, selected & press states across all buttons, mode pills & cards */
+    .gold-ctrl {
+      will-change: transform;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+    }
+
+    .gold-ctrl:active,
+    .gold-ctrl.is-pressed {
+      transform: scale3d(0.95, 0.95, 1) !important;
+      border-color: var(--gold-light) !important;
+      background: linear-gradient(135deg, rgba(255, 213, 79, 0.35), rgba(255, 179, 0, 0.24)) !important;
+      box-shadow: 0 0 0 2px rgba(255, 213, 79, 0.9), 0 0 24px rgba(255, 179, 0, 0.75) !important;
+    }
+
+    .gold-ctrl.is-active,
+    .gold-ctrl.selected,
+    .gold-ctrl[aria-pressed="true"] {
+      border-color: var(--gold-light) !important;
+      background: linear-gradient(135deg, rgba(255, 213, 79, 0.32), rgba(255, 179, 0, 0.2)) !important;
+      box-shadow: 0 0 0 2px rgba(255, 213, 79, 0.78), 0 0 24px rgba(255, 179, 0, 0.6) !important;
+      color: #fff8d6 !important;
+    }
+
+    /* Any hidden overlay or hidden element MUST be completely non-blocking */
+    .modal-backdrop.hidden,
+    .vs-overlay.hidden,
+    .rotate-overlay.hidden,
+    .privacy-curtain.hidden,
+    .hidden {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+
+    .modal-backdrop:not(.hidden),
+    .vs-overlay:not(.hidden),
+    .rotate-overlay:not(.hidden),
+    .privacy-curtain:not(.hidden) {
+      display: flex;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    /* Decorative FX, watermarks, armchairs & curved arrows never intercept clicks */
+    #fx-layer,
+    #fx-layer *,
+    #loungeStarLayer,
+    #loungeStarLayer *,
+    #flyingCardLayer,
+    #flyingCardLayer *,
+    #toastBanner,
+    #toastBanner *,
+    #turn-arrows,
+    #turn-arrows *,
+    #feltWatermarkText,
+    .lounge-chair {
+      pointer-events: none !important;
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.45);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 179, 0, 0.45);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 213, 79, 0.8);
+    }
+
+    /* Full-Bleed Lounge Room & Green Felt Table */
+    .lounge-stage {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 54%, rgba(56, 118, 42, 0.48) 0%, rgba(26, 48, 22, 0.72) 64%, rgba(15, 25, 13, 0.94) 100%),
+        radial-gradient(circle at 86% 22%, rgba(168, 68, 36, 0.35), transparent 24%),
+        linear-gradient(180deg, #6e5233 0%, #4a351f 28%, #2a4224 29%, #1c2e18 100%);
+    }
+
+    .lounge-chair {
+      position: absolute;
+      border-radius: 1.5rem;
+      background: radial-gradient(circle at 40% 30%, #4b8f38 0%, #2d6220 72%, #1b3e12 100%);
+      border: 2px solid rgba(180, 235, 140, 0.24);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.55), inset 0 2px 6px rgba(255, 255, 255, 0.16);
+      z-index: 5;
+    }
+
+    .green-felt-oval {
+      position: relative;
+      background:
+        radial-gradient(ellipse at 50% 45%, rgba(118, 204, 52, 0.96) 0%, rgba(74, 158, 32, 0.98) 58%, rgba(44, 108, 19, 1) 100%);
+      box-shadow:
+        inset 0 0 65px rgba(15, 48, 7, 0.68),
+        inset 0 0 0 8px rgba(128, 78, 34, 0.85),
+        0 0 0 3px rgba(255, 213, 79, 0.35),
+        0 24px 60px rgba(0, 0, 0, 0.78);
+    }
+
+    .green-felt-dark-oval {
+      position: relative;
+      background:
+        radial-gradient(ellipse at 50% 45%, rgba(147, 51, 234, 0.92) 0%, rgba(88, 28, 135, 0.96) 58%, rgba(30, 8, 64, 1) 100%);
+      box-shadow:
+        inset 0 0 70px rgba(12, 3, 28, 0.78),
+        inset 0 0 0 8px rgba(92, 33, 140, 0.85),
+        0 0 0 3px rgba(255, 213, 79, 0.45),
+        0 24px 60px rgba(0, 0, 0, 0.85);
+    }
+
+    .felt-watermark {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: clamp(3.5rem, 11vw, 8.5rem);
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.08);
+      z-index: 1;
+    }
+
+    /* Glossy 3D Red CALL UNO Dome Button */
+    .call-uno-dome {
+      z-index: 52;
+      background: radial-gradient(circle at 36% 26%, #ff7a7a 0%, #ef4444 45%, #b91c1c 100%);
+      box-shadow:
+        0 6px 0 #7f1d1d,
+        0 12px 24px rgba(0, 0, 0, 0.65),
+        0 0 0 3px #f1f5f9,
+        0 0 20px rgba(255, 213, 79, 0.5);
+    }
+
+    .call-uno-dome:active,
+    .call-uno-dome.is-pressed {
+      transform: translate3d(0, 4px, 0) scale3d(0.97, 0.97, 1) !important;
+      box-shadow:
+        0 2px 0 #7f1d1d,
+        0 6px 14px rgba(0, 0, 0, 0.6),
+        0 0 0 3px #ffd54f,
+        0 0 28px rgba(255, 213, 79, 0.88) !important;
+    }
+
+    #my-hand {
+      z-index: 50;
+      pointer-events: auto;
+    }
+
+    .uno-card,
+    .hand-card {
+      z-index: 50;
+      border-radius: 0.65rem;
+      will-change: transform, opacity;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+      box-shadow: 0 7px 14px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      overflow: hidden;
+    }
+
+    .uno-card-playable,
+    .uno-card-playable:hover,
+    .uno-card-playable:focus-visible {
+      border-color: #ffd54f !important;
+      box-shadow: 0 14px 26px rgba(0, 0, 0, 0.56), 0 0 0 2px #ffd54f, 0 0 22px rgba(255, 179, 0, 0.68) !important;
+      z-index: 53;
+    }
+
+    .uno-card-playable:hover,
+    .uno-card-playable:focus-visible {
+      transform: translate3d(0, -14px, 0) scale3d(1.06, 1.06, 1) !important;
+    }
+
+    .hand-card.is-selected-gold {
+      border-color: #ffd54f !important;
+      box-shadow: 0 0 0 3px #ffd54f, 0 0 26px rgba(255, 179, 0, 0.88) !important;
+      z-index: 54;
+    }
+
+    .your-turn-hand-ring {
+      border-radius: 1.25rem;
+      background: linear-gradient(180deg, rgba(255, 213, 79, 0.16) 0%, rgba(255, 179, 0, 0.05) 100%);
+      box-shadow: inset 0 0 0 2px rgba(255, 213, 79, 0.82), 0 0 26px rgba(255, 179, 0, 0.42);
+    }
+
+    .uno-card-oval {
+      position: absolute;
+      inset: 14% 11%;
+      border-radius: 9999px;
+      transform: rotate(-22deg);
+      background: rgba(255, 255, 255, 0.16);
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      pointer-events: none !important;
+    }
+
+    .card-back-uno {
+      background:
+        radial-gradient(ellipse at 50% 50%, #e11d48 0%, #991b1b 58%, #0f172a 62%, #090d16 100%);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+    }
+
+    .flip-transition-flash {
+      animation: flipSpin 0.58s ease-in-out;
+    }
+
+    .nameplate-red {
+      background: linear-gradient(90deg, #991b1b 0%, #dc2626 55%, #b91c1c 100%);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+    }
+
+    .nameplate-blue {
+      background: linear-gradient(90deg, #1e3a8a 0%, #0284c7 55%, #1d4ed8 100%);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+    }
+
+    /* Diagonal VS Face-Off Split Backdrop */
+    .vs-split-bg {
+      background: linear-gradient(112deg, #e11d48 0%, #db2777 49.4%, #ffffff 49.7%, #ffffff 50.3%, #1d4ed8 50.6%, #0284c7 100%);
+    }
+
+    .flying-card-proxy {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none !important;
+      z-index: 58;
+      will-change: transform, opacity;
+    }
+  </style>
+</head>
+<body class="bg-[#0b120c] text-slate-100">
+
+  <!-- Minimal Floating Toast (Strictly pointer-events: none) -->
+  <div id="toastBanner" class="fixed top-14 left-1/2 -translate-x-1/2 z-[75] pointer-events-none transition-all duration-300 opacity-0 -translate-y-2 max-w-[90vw]">
+    <div class="px-4 py-1.5 rounded-full bg-slate-950/95 text-[#ffd54f] text-xs font-extrabold border border-[#ffd54f]/70 shadow-2xl">
+      <span id="toastText">Ready</span>
+    </div>
+  </div>
+
+  <!-- ==================== 1. LOBBY / SETUP VIEW ==================== -->
+  <section id="setupLobbyView" class="min-h-dvh w-full bg-gradient-to-br from-slate-950 via-[#0d1c10] to-slate-950 px-3 sm:px-6 py-4 sm:py-6 flex flex-col justify-between relative z-10">
+    <!-- Lobby Top Bar -->
+    <div class="max-w-6xl w-full mx-auto flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-amber-400/20">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#ffd54f] via-[#ffb300] to-[#b26a00] text-slate-950 font-black text-xs flex items-center justify-center shadow-lg border border-amber-200">
+          UNO
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-lg font-black tracking-tight text-white">
+            UNO PRO: INTERNATIONAL • FLIP • NO MERCY
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-400">
+            2–10 Seats • Offline Robots &amp; Online Room Key • 15s Turn Timer • Landscape Table
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <span id="lobbyRoomKeyPill" class="px-3 py-1 rounded-full text-xs font-mono font-extrabold bg-amber-400/15 text-[#ffd54f] border border-[#ffd54f]/60">
+          KEY: OFFLINE-AI
+        </span>
+        <button id="btnLobbyRules" type="button" data-action="open-rules" class="gold-ctrl px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-[#ffd54f] border border-slate-700">
+          Rules &amp; Modes
+        </button>
+        <button id="btnLobbySound" type="button" data-action="toggle-sound" class="gold-ctrl is-active px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-[#ffd54f] border border-[#ffd54f]">
+          <span id="lobbySoundIcon">🔊</span> <span id="lobbySoundText">Sound On</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main 2-Column Lobby Grid -->
+    <div class="max-w-6xl w-full mx-auto my-auto py-4 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- Left Column: Profile, Offline/Room Key Tabs, Game Modes, Pace & Modifiers -->
+      <div class="lg:col-span-6 bg-slate-900/90 border border-amber-400/25 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-4">
+
+        <!-- Player Name & Avatar Selector -->
+        <div class="p-3.5 rounded-xl bg-slate-950/85 border border-slate-800 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-black uppercase tracking-wider text-[#ffd54f]">Your Player Profile</span>
+            <span class="text-[10px] font-bold text-slate-400">Seat 1 Identity</span>
+          </div>
+          <input id="lobbyPlayerNameInput" type="text" maxlength="15" value="Player 1" placeholder="Enter your name" class="w-full bg-slate-900 border border-slate-700 focus:border-[#ffd54f] rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-white outline-none" />
+          <div id="lobbyAvatarGrid" class="flex items-center gap-1.5 flex-wrap pt-0.5">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- Lobby Tabs: Offline Robot Arena vs Online Room Key -->
+        <div class="p-3.5 rounded-xl bg-slate-950/85 border border-slate-800 space-y-3">
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnTabOfflineRobots" type="button" data-lobby-tab="offline" class="gold-ctrl is-active py-2.5 px-3 rounded-xl bg-slate-900 border border-slate-700 text-xs font-extrabold text-left">
+              <div class="text-white pointer-events-none">🤖 Offline Robot Arena</div>
+              <div class="text-[10px] text-amber-200/85 pointer-events-none">Instant play vs AI bots</div>
+            </button>
+            <button id="btnTabOnlineRoom" type="button" data-lobby-tab="online" class="gold-ctrl py-2.5 px-3 rounded-xl bg-slate-900 border border-slate-700 text-xs font-extrabold text-left">
+              <div class="text-white pointer-events-none">🔑 Online Room Key</div>
+              <div id="lobbyKeyPreview" class="text-[10px] font-mono text-[#ffd54f] pointer-events-none">Create / Join Key</div>
+            </button>
+          </div>
+
+          <div id="panelOfflineRobots" class="text-xs text-slate-300 flex items-center justify-between gap-2 pt-1">
+            <span>Play offline against smart AI robots (2–10 seats) or share a Room Key.</span>
+            <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 text-[10px] font-extrabold shrink-0">Ready Offline</span>
+          </div>
+
+          <div id="panelOnlineRoom" class="hidden space-y-2.5 pt-1 border-t border-slate-800/80">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btnCreateRoomKey" type="button" data-action="create-room-key" class="gold-ctrl px-3 py-2 rounded-xl bg-amber-400/20 text-[#ffd54f] border border-[#ffd54f]/70 text-xs font-black">
+                Generate Room Key
+              </button>
+              <button id="btnCopyRoomKey" type="button" data-action="copy-room-key" class="gold-ctrl px-3 py-2 rounded-xl bg-slate-900 text-slate-200 border border-slate-700 text-xs font-bold">
+                Copy Key
+              </button>
+              <span class="ml-auto px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/40 text-[10px] font-bold">
+                Room Sync Ready
+              </span>
+            </div>
+
+            <div class="flex gap-2">
+              <input id="lobbyRoomKeyInput" type="text" maxlength="10" placeholder="Enter Room Key (e.g. A7K9P2)" class="flex-1 min-w-0 bg-slate-900 border border-slate-700 focus:border-[#ffd54f] rounded-xl px-3 py-2 text-xs font-mono font-extrabold uppercase text-white outline-none" />
+              <button id="btnJoinRoomKey" type="button" data-action="join-room-key" class="gold-ctrl px-4 py-2 rounded-xl bg-slate-800 text-[#ffd54f] border border-[#ffd54f]/60 text-xs font-black uppercase">
+                Join Key
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Game Mode Selector (4 Modes) -->
+        <div class="space-y-2">
+          <div class="text-[10px] font-black uppercase tracking-wider text-[#ffd54f]">Select Game Mode</div>
+          <div id="lobbyModesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- Modifiers & Pace Selector -->
+        <div class="pt-2 border-t border-slate-800 space-y-2.5">
+          <div class="grid grid-cols-3 gap-2">
+            <button id="btnModStack" type="button" data-action="toggle-stack" class="gold-ctrl is-active p-2 rounded-xl bg-slate-950/80 border border-slate-800 text-left">
+              <div class="text-[11px] font-black text-white pointer-events-none">Draw Stack</div>
+              <div id="modStackState" class="text-[10px] font-extrabold text-[#ffd54f] mt-0.5 pointer-events-none">ON (Stacking)</div>
+            </button>
+            <button id="btnModSevenZero" type="button" data-action="toggle-seven-zero" class="gold-ctrl is-active p-2 rounded-xl bg-slate-950/80 border border-slate-800 text-left">
+              <div class="text-[11px] font-black text-white pointer-events-none">7-0 Swap/Pass</div>
+              <div id="modSevenZeroState" class="text-[10px] font-extrabold text-[#ffd54f] mt-0.5 pointer-events-none">ON (Swap/Pass)</div>
+            </button>
+            <button id="btnModLandscapePrompt" type="button" data-action="toggle-landscape" class="gold-ctrl is-active p-2 rounded-xl bg-slate-950/80 border border-slate-800 text-left">
+              <div class="text-[11px] font-black text-white pointer-events-none">Phone Tilt</div>
+              <div id="modLandscapeState" class="text-[10px] font-extrabold text-[#ffd54f] mt-0.5 pointer-events-none">ON (Prompt)</div>
+            </button>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-black uppercase tracking-wider text-[#ffd54f]">Animation &amp; Turn Pace</div>
+              <div id="paceSubtitle" class="text-[11px] text-slate-300 font-semibold">Normal (1.3s bot turns)</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-pace="relaxed" class="pace-btn gold-ctrl px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-900 text-slate-200 border border-slate-700">Relaxed</button>
+              <button type="button" data-pace="normal" class="pace-btn gold-ctrl is-active px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-900 text-slate-200 border border-slate-700">Normal</button>
+              <button type="button" data-pace="quick" class="pace-btn gold-ctrl px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-900 text-slate-200 border border-slate-700">Quick</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: 2–10 Seats Manager & START MATCH -->
+      <div class="lg:col-span-6 bg-slate-900/90 border border-amber-400/25 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-4">
+        <div class="flex items-end justify-between gap-2">
+          <div>
+            <div class="text-[10px] font-black uppercase tracking-wider text-[#ffd54f]">Seats &amp; Robots (2 to 10)</div>
+            <h2 class="text-base sm:text-xl font-black text-white">Configure Table Players</h2>
+          </div>
+          <div class="px-3 py-1 rounded-xl bg-slate-950 border border-[#ffd54f]/60 text-xs font-black text-[#ffd54f]">
+            <span id="lobbySeatCountNum">4</span> Players
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <input id="lobbySeatSlider" type="range" min="2" max="10" value="4" class="w-full accent-[#ffd54f] cursor-pointer" />
+          <div class="flex items-center justify-between gap-1.5 flex-wrap">
+            <button id="btnSetAllRobots" type="button" data-action="fill-robots" class="gold-ctrl px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-200 border border-slate-700">
+              Fill Robot AI
+            </button>
+            <div class="flex gap-1 flex-wrap">
+              <button type="button" data-seats="2" class="pcount-btn gold-ctrl px-2 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-200 border border-slate-700">2P</button>
+              <button type="button" data-seats="3" class="pcount-btn gold-ctrl px-2 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-200 border border-slate-700">3P</button>
+              <button type="button" data-seats="4" class="pcount-btn gold-ctrl is-active px-2 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-200 border border-slate-700">4P</button>
+              <button type="button" data-seats="5" class="pcount-btn gold-ctrl px-2 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-200 border border-slate-700">5P</button>
+              <button type="button" data-seats="6" class="pcount-btn gold-ctrl px-2 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-200 border border-slate-700">6P</button>
+              <button type="button" data-seats="8" class="pcount-btn gold-ctrl px-2 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-200 border border-slate-700">8P</button>
+              <button type="button" data-seats="10" class="pcount-btn gold-ctrl px-2 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-200 border border-slate-700">10P</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="lobbySeatsList" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+          <!-- Populated via JS -->
+        </div>
+
+        <button id="btnStartLoungeGame" type="button" data-action="start-match" class="gold-ctrl w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-[#ffd54f] via-[#ffb300] to-[#f59e0b] text-slate-950 font-black text-sm sm:text-base uppercase tracking-wider shadow-xl shadow-amber-500/25 border border-amber-100">
+          START MATCH (7 CARDS DEAL)
+        </button>
+      </div>
+    </div>
+
+    <div class="max-w-6xl w-full mx-auto text-center text-[11px] text-slate-400">
+      Rotate your phone sideways into Landscape mode when starting for the full lounge table view.
+    </div>
+  </section>
+
+  <!-- ==================== 2. LANDSCAPE ROTATION PROMPT OVERLAY ==================== -->
+  <div id="landscapeRotatePrompt" class="rotate-overlay hidden fixed inset-0 z-[68] bg-slate-950/96 items-center justify-center p-5 text-center">
+    <div class="max-w-sm w-full bg-slate-900 border-2 border-[#ffd54f] rounded-3xl p-6 shadow-2xl space-y-5 animate-cardPop">
+      <div class="w-20 h-20 mx-auto rounded-2xl bg-amber-400/15 border border-[#ffd54f]/70 flex items-center justify-center text-4xl animate-phoneTiltHint">
+        📱
+      </div>
+      <div class="space-y-1.5">
+        <div class="text-[11px] font-black uppercase tracking-widest text-[#ffd54f]">Tabletop View</div>
+        <h3 class="text-xl font-black text-white">Rotate Your Phone Sideways</h3>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          Turn your phone horizontally in Landscape mode so the green felt lounge table, turn arrows, and your 7 cards display at full scale.
+        </p>
+      </div>
+      <div class="flex flex-col gap-2.5">
+        <button id="btnTryLandscapeLock" type="button" data-action="lock-landscape" class="gold-ctrl is-active w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#ffd54f] to-[#ffb300] text-slate-950 font-black text-xs uppercase tracking-wider">
+          Lock Landscape
+        </button>
+        <button id="btnContinuePortraitNow" type="button" data-action="continue-portrait" class="gold-ctrl w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-[#ffd54f] border border-slate-700 font-bold text-xs uppercase">
+          Play Now Anyway
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2B. VS FACE-OFF INTRO OVERLAY ==================== -->
+  <div id="vsIntroOverlay" class="vs-overlay hidden fixed inset-0 z-[64] vs-split-bg flex-col items-center justify-between p-5 sm:p-8 transition-opacity duration-300">
+    <div class="w-full flex items-center justify-between gap-2">
+      <span id="vsIntroModePill" class="px-3.5 py-1 rounded-full bg-black/60 text-[#ffd54f] border border-[#ffd54f]/70 text-xs font-black uppercase tracking-wider">
+        Classic International
+      </span>
+      <button id="btnSkipVsIntro" type="button" data-action="skip-vs" class="gold-ctrl is-active px-4 py-1.5 rounded-full bg-slate-950/95 text-[#ffd54f] border border-[#ffd54f] text-xs font-black uppercase tracking-wider shadow-lg">
+        Skip / Start Table &rarr;
+      </button>
+    </div>
+
+    <div class="w-full max-w-4xl grid grid-cols-3 items-center gap-2 sm:gap-6 my-auto">
+      <div id="vsLeftRoster" class="flex flex-col items-center gap-3"></div>
+      <div class="flex flex-col items-center justify-center">
+        <div class="w-20 h-20 sm:w-28 sm:h-28 rounded-full bg-slate-950/90 border-4 border-[#ffd54f] shadow-2xl flex items-center justify-center animate-cardPop">
+          <span class="text-3xl sm:text-5xl font-black italic bg-gradient-to-b from-[#ffd54f] via-amber-400 to-rose-500 bg-clip-text text-transparent">
+            VS
+          </span>
+        </div>
+      </div>
+      <div id="vsRightRoster" class="flex flex-col items-center gap-3"></div>
+    </div>
+
+    <div class="text-xs font-extrabold uppercase tracking-widest text-white/95 drop-shadow">
+      Dealing 7 Cards • Entering Lounge Table
+    </div>
+  </div>
+
+  <!-- ==================== 3. FULL-BLEED GREEN FELT LOUNGE TABLE ==================== -->
+  <section id="loungeGameStage" class="hidden lounge-stage flex-col justify-between p-2 sm:p-4 select-none">
+
+    <!-- Decorative Lounge Armchairs (pointer-events: none) -->
+    <div class="lounge-chair hidden sm:block w-24 h-24 top-[14%] left-[12%] -rotate-12"></div>
+    <div class="lounge-chair hidden sm:block w-24 h-24 top-[14%] right-[12%] rotate-12"></div>
+    <div class="lounge-chair hidden sm:block w-28 h-24 bottom-[14%] left-[8%] rotate-12"></div>
+    <div class="lounge-chair hidden sm:block w-28 h-24 bottom-[14%] right-[8%] -rotate-12"></div>
+
+    <!-- FX Layer: Star Particles & Flying Card Proxies (pointer-events: none) -->
+    <div id="fx-layer" class="pointer-events-none fixed inset-0 overflow-hidden z-[55]">
+      <div id="loungeStarLayer" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
+      <div id="flyingCardLayer" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
+    </div>
+
+    <!-- Top Edge: Match Clock (03:00), 15s Turn Countdown, YOUR TURN Badge & Settings Gear -->
+    <div class="relative z-40 flex items-center justify-between w-full px-1 sm:px-3 gap-2 flex-wrap">
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btnLoungeClock" type="button" data-action="toggle-clock" class="gold-ctrl px-3 py-1 rounded-lg bg-black/45 hover:bg-black/65 text-[#ffd54f] font-mono text-base sm:text-xl font-black tracking-wider border border-[#ffd54f]/45" title="Toggle Countdown / Elapsed Time">
+          <span id="loungeClockText">03:00</span>
+        </button>
+
+        <div id="turnTimerPill" class="px-3 py-1 rounded-full bg-slate-950/90 text-[#ffd54f] font-mono text-xs sm:text-sm font-black tracking-wider border-2 border-[#ffd54f]/80 shadow-lg flex items-center gap-1.5">
+          <span class="text-[10px] uppercase tracking-wider text-amber-200">Turn</span>
+          <span id="turnCountdownText">00:15</span>
+        </div>
+
+        <div id="yourTurnBannerPill" class="hidden px-3.5 py-1 rounded-full bg-gradient-to-r from-[#ffd54f] via-[#ffb300] to-amber-500 text-slate-950 text-xs sm:text-sm font-black uppercase tracking-wider border-2 border-amber-100 shadow-xl animate-yourTurnPulse">
+          ★ YOUR TURN
+        </div>
+
+        <span id="tableModeBadge" class="hidden sm:inline-block px-2.5 py-1 rounded-full bg-black/50 text-[#ffd54f] border border-[#ffd54f]/45 text-[11px] font-extrabold uppercase tracking-wider">
+          Classic International
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btnTablePauseSpeed" type="button" data-action="cycle-pace" class="gold-ctrl px-3 py-1.5 rounded-full bg-black/50 text-[#ffd54f] border border-[#ffd54f]/50 text-[11px] font-extrabold uppercase tracking-wider" title="Cycle Game Pace">
+          <span id="tablePaceLabel">Normal</span>
+        </button>
+        <button id="btnLoungeGear" type="button" data-action="open-settings" class="gold-ctrl w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-b from-amber-300 via-amber-500 to-orange-600 text-slate-950 font-black text-xl flex items-center justify-center border-2 border-amber-100 shadow-xl" title="Game Modes, Rules &amp; Controls">
+          ⚙
+        </button>
+      </div>
+    </div>
+
+    <!-- Center Green Felt Table -->
+    <div id="loungeFeltTable" class="green-felt-oval relative z-20 w-full max-w-6xl mx-auto my-auto h-[72dvh] sm:h-[76dvh] rounded-[3.2rem] sm:rounded-[9999px] border-[6px] border-[#5b3818] flex flex-col justify-between px-3 sm:px-8 py-3 sm:py-5 transition-colors duration-500">
+      <div id="feltWatermarkText" class="felt-watermark">UNO</div>
+
+      <!-- Top / Side Opponent Seats Strip -->
+      <div id="topSeatsStrip" class="relative z-30 flex items-start justify-center gap-2 sm:gap-5 flex-wrap pt-0.5">
+        <!-- Populated via JS -->
+      </div>
+
+      <!-- Center Arena: Draw Deck, Curved Turn Arrows, Discard Card & Active Color / Stack Pills -->
+      <div class="relative z-30 flex items-center justify-center gap-4 sm:gap-10 my-auto">
+        <!-- Draw Pile Button -->
+        <button id="btnFeltDrawDeck" type="button" data-action="draw-card" class="gold-ctrl uno-card card-back-uno w-14 h-20 sm:w-20 sm:h-28 flex flex-col items-center justify-center shadow-2xl" title="Draw Card">
+          <span class="px-1.5 py-0.5 rounded bg-slate-950/85 text-[#ffd54f] font-black text-[10px] sm:text-xs tracking-wider border border-[#ffd54f]/50 pointer-events-none">
+            UNO
+          </span>
+          <span id="feltDrawBadge" class="mt-1 px-1.5 py-0.5 rounded bg-black/80 text-[9px] font-extrabold text-white pointer-events-none">
+            DRAW
+          </span>
+        </button>
+
+        <!-- Center Discard Card Surrounded by Curved Turn Direction Arrows -->
+        <div class="relative flex items-center justify-center w-24 h-28 sm:w-32 sm:h-36">
+          <svg id="turn-arrows" viewBox="0 0 140 140" class="w-28 h-28 sm:w-36 sm:h-36 absolute pointer-events-none text-lime-300 drop-shadow-[0_2px_6px_rgba(0,0,0,0.55)] transition-transform duration-300">
+            <path d="M 70 12 A 58 58 0 0 1 124 80" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" />
+            <polygon points="124,88 116,74 131,75" fill="currentColor" />
+            <path d="M 70 128 A 58 58 0 0 1 16 60" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" />
+            <polygon points="16,52 24,66 9,65" fill="currentColor" />
+          </svg>
+
+          <div id="feltDiscardCenter" class="relative z-20 w-16 h-24 sm:w-20 sm:h-28 flex items-center justify-center">
+            <!-- Top discard card rendered via JS -->
+          </div>
+        </div>
+
+        <!-- Active Color, Draw Stack & Quick Turn Actions -->
+        <div class="flex flex-col items-center gap-1.5 z-30">
+          <div id="feltStackBadge" class="hidden px-3 py-1 rounded-full bg-rose-700 text-white border-2 border-[#ffd54f] text-[11px] font-black uppercase tracking-wider shadow-lg">
+            STACK: +0
+          </div>
+          <div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/85 border border-[#ffd54f]/70 shadow-lg">
+            <span id="feltColorDot" class="w-3.5 h-3.5 rounded-full bg-rose-500 border border-white"></span>
+            <span id="feltColorName" class="text-[11px] font-black uppercase text-white">RED</span>
+          </div>
+          <button id="btnFeltPassTurn" type="button" data-action="pass-turn" class="gold-ctrl hidden px-3 py-1 rounded-full bg-slate-950/90 text-[#ffd54f] border border-[#ffd54f] text-[10px] font-black uppercase">
+            Pass
+          </button>
+          <button id="btnFeltCatchUno" type="button" data-action="catch-uno" class="gold-ctrl hidden px-3 py-1 rounded-full bg-rose-700 text-white border border-[#ffd54f] text-[10px] font-black uppercase animate-pulse">
+            Catch UNO
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Seat & Fanned Private Human Hand -->
+      <div class="relative z-50 flex flex-col items-center justify-end gap-1">
+        <div id="feltPrivacyCurtain" class="privacy-curtain hidden px-4 py-2 rounded-2xl bg-slate-950/95 border border-[#ffd54f] items-center gap-3 shadow-xl">
+          <span id="feltPrivacyLabel" class="text-xs font-extrabold text-white">Private Hand Hidden</span>
+          <button id="btnFeltRevealHand" type="button" data-action="reveal-hand" class="gold-ctrl is-active px-3 py-1 rounded-lg bg-[#ffd54f] text-slate-950 text-[11px] font-black uppercase">
+            Reveal Hand
+          </button>
+        </div>
+
+        <div id="my-hand" class="flex items-end justify-center -space-x-2.5 sm:-space-x-1.5 max-w-full overflow-x-auto px-4 pt-3 pb-1 min-h-[104px] sm:min-h-[126px]">
+          <!-- Populated via JS -->
+        </div>
+
+        <div id="bottomHumanSeatBadge" class="flex items-center gap-2">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Edge: Chat Button (Bottom-Left) & CALL UNO 3D Dome Button (Bottom-Right) -->
+    <div class="relative z-50 flex items-end justify-between w-full px-1 sm:px-4 -mt-1">
+      <button id="btnFeltChat" type="button" data-action="open-chat" class="gold-ctrl flex flex-col items-center justify-center px-2.5 py-1.5 rounded-2xl bg-black/45 hover:bg-black/65 border border-transparent" title="Quick Chat &amp; Match Log">
+        <span class="w-9 h-9 rounded-full bg-gradient-to-b from-yellow-300 to-amber-500 text-slate-950 text-xl font-black flex items-center justify-center shadow-lg border-2 border-amber-100 pointer-events-none">
+          ☺
+        </span>
+        <span class="text-[11px] font-extrabold text-white mt-0.5 drop-shadow pointer-events-none">Chat</span>
+      </button>
+
+      <div class="flex items-end gap-3">
+        <button id="btnFeltSoundBadge" type="button" data-action="toggle-sound" class="gold-ctrl is-active mb-2 w-10 h-10 rounded-xl bg-gradient-to-b from-amber-300 to-amber-500 text-slate-950 font-black text-base flex items-center justify-center border-2 border-amber-100 shadow-lg" title="Toggle Sound">
+          <span id="feltSoundGlyph" class="pointer-events-none">🔊</span>
+        </button>
+
+        <button id="btnFeltCallUno" type="button" data-action="call-uno" class="gold-ctrl call-uno-dome w-16 h-16 sm:w-20 sm:h-20 rounded-full flex flex-col items-center justify-center text-white font-black uppercase" title="Call UNO!">
+          <span class="text-[10px] sm:text-xs leading-none text-amber-100 drop-shadow pointer-events-none">CALL</span>
+          <span class="text-base sm:text-xl leading-none tracking-tight text-white drop-shadow pointer-events-none">UNO</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. MODALS ==================== -->
+
+  <!-- Chat & Match Log Drawer Modal -->
+  <div id="chatLogModal" class="modal-backdrop hidden fixed inset-0 z-[70] bg-black/75 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-[#ffd54f]/70 rounded-2xl max-w-md w-full max-h-[82vh] flex flex-col shadow-2xl overflow-hidden animate-cardPop">
+      <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <div class="text-[10px] font-black uppercase tracking-wider text-[#ffd54f]">Table Chat &amp; Feed</div>
+          <h3 id="chatModalTitle" class="text-sm sm:text-base font-black text-white">Round 1 • Match Log</h3>
+        </div>
+        <button id="btnCloseChatModal" type="button" data-action="close-chat" class="gold-ctrl px-3 py-1.5 rounded-lg bg-slate-800 text-xs font-bold text-[#ffd54f] border border-slate-700">
+          Close
+        </button>
+      </div>
+      <div class="p-4 space-y-3 overflow-y-auto flex-1 text-xs">
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-chat="UNO! Watch out!" class="chat-phrase-btn gold-ctrl px-2.5 py-1 rounded-lg bg-slate-800 text-[#ffd54f] font-bold border border-slate-700">UNO! Watch out!</button>
+          <button type="button" data-chat="No mercy!" class="chat-phrase-btn gold-ctrl px-2.5 py-1 rounded-lg bg-slate-800 text-rose-300 font-bold border border-slate-700">No mercy!</button>
+          <button type="button" data-chat="Table flip!" class="chat-phrase-btn gold-ctrl px-2.5 py-1 rounded-lg bg-slate-800 text-purple-300 font-bold border border-slate-700">Table flip!</button>
+          <button type="button" data-chat="Good move!" class="chat-phrase-btn gold-ctrl px-2.5 py-1 rounded-lg bg-slate-800 text-emerald-300 font-bold border border-slate-700">Good move!</button>
+        </div>
+        <div id="chatModalLogList" class="space-y-1.5 max-h-60 overflow-y-auto pr-1">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gear Settings & Tabbed Rulebook Modal -->
+  <div id="gearMenuModal" class="modal-backdrop hidden fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-[#ffd54f]/70 rounded-2xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden animate-cardPop">
+      <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between gap-2">
+        <div>
+          <div class="text-[10px] font-black uppercase tracking-wider text-[#ffd54f]">Table Controls &amp; Rulebook</div>
+          <h3 class="text-base sm:text-lg font-black text-white">International, Flip, No Mercy &amp; Controls</h3>
+        </div>
+        <button id="btnCloseGearModal" type="button" data-action="close-settings" class="gold-ctrl is-active px-3.5 py-1.5 rounded-lg bg-slate-800 text-xs font-black text-[#ffd54f] border border-[#ffd54f]">
+          Close
+        </button>
+      </div>
+
+      <!-- Rulebook Sub-Tabs -->
+      <div class="px-5 pt-3 flex gap-1.5 flex-wrap border-b border-slate-800 pb-3">
+        <button type="button" data-rule-tab="controls" class="rule-tab-btn gold-ctrl is-active px-3 py-1.5 rounded-lg text-xs font-extrabold bg-slate-800 text-slate-200 border border-slate-700">Controls &amp; Pace</button>
+        <button type="button" data-rule-tab="international" class="rule-tab-btn gold-ctrl px-3 py-1.5 rounded-lg text-xs font-extrabold bg-slate-800 text-slate-200 border border-slate-700">Classic International</button>
+        <button type="button" data-rule-tab="flip" class="rule-tab-btn gold-ctrl px-3 py-1.5 rounded-lg text-xs font-extrabold bg-slate-800 text-slate-200 border border-slate-700">UNO Flip</button>
+        <button type="button" data-rule-tab="nomercy" class="rule-tab-btn gold-ctrl px-3 py-1.5 rounded-lg text-xs font-extrabold bg-slate-800 text-slate-200 border border-slate-700">No Mercy &amp; Hybrid</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-300 leading-relaxed">
+        <div id="rulePanelControls" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button id="btnGearRestartMatch" type="button" data-action="restart-match" class="gold-ctrl py-2.5 px-4 rounded-xl bg-amber-400/20 text-[#ffd54f] border border-[#ffd54f] font-black text-xs uppercase">
+              Restart Match (Deal 7)
+            </button>
+            <button id="btnGearReturnLobby" type="button" data-action="return-lobby" class="gold-ctrl py-2.5 px-4 rounded-xl bg-slate-800 text-white border border-slate-700 font-black text-xs uppercase">
+              Back to Lobby
+            </button>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-950/85 border border-slate-800 space-y-2">
+            <div class="text-[10px] font-black uppercase tracking-wider text-[#ffd54f]">Tabletop Pace</div>
+            <div class="flex gap-2 flex-wrap">
+              <button type="button" data-pace="relaxed" class="pace-btn gold-ctrl flex-1 py-2 px-3 rounded-xl text-xs font-extrabold bg-slate-900 text-slate-300 border border-slate-800">Relaxed (1.8s)</button>
+              <button type="button" data-pace="normal" class="pace-btn gold-ctrl is-active flex-1 py-2 px-3 rounded-xl text-xs font-extrabold bg-slate-900 text-slate-300 border border-slate-800">Normal (1.3s)</button>
+              <button type="button" data-pace="quick" class="pace-btn gold-ctrl flex-1 py-2 px-3 rounded-xl text-xs font-extrabold bg-slate-900 text-slate-300 border border-slate-800">Quick (0.85s)</button>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 space-y-1.5">
+            <h4 class="font-black text-[#ffd54f]">Turn Timer, Auto-Draw &amp; Winning</h4>
+            <p>Each turn has a <strong>15-second countdown</strong> (`00:15`). If you have no valid playable or stacking card on your turn, the table automatically draws for you after a brief beat. Empty your hand (or be the last player standing under 25-card No Mercy knockouts) to win!</p>
+          </div>
+        </div>
+
+        <div id="rulePanelInternational" class="hidden space-y-3">
+          <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800">
+            <h4 class="font-black text-[#ffd54f] mb-1">Classic International Rules</h4>
+            <p>Each player starts with <strong>7 cards</strong>. Match the top discard card by color, number, or symbol, or play a Wild card. Standard action cards include <strong>Skip</strong>, <strong>Reverse</strong> (acts as Skip in 2-player games), <strong>Draw +2</strong>, <strong>Wild</strong>, and <strong>Wild Draw +4</strong>. Press <strong>CALL UNO</strong> when down to 1 or 2 cards—opponents can catch uncalled 1-card players for a <strong>+2 card penalty</strong>.</p>
+          </div>
+        </div>
+
+        <div id="rulePanelFlip" class="hidden space-y-3">
+          <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800">
+            <h4 class="font-black text-purple-300 mb-1">UNO Flip (Light Side &amp; Dark Side)</h4>
+            <p>Every card has a <strong>Light Side</strong> (Red, Yellow, Green, Blue) and a <strong>Dark Side</strong> (Pink, Teal, Orange, Purple). Playing a <strong>FLIP</strong> card rotates the entire table—all hands, the draw deck, and the discard pile—to the opposite side, unlocking <strong>Draw +5</strong>, <strong>Skip Everyone</strong>, and <strong>Wild Draw Color</strong>.</p>
+          </div>
+        </div>
+
+        <div id="rulePanelNomercy" class="hidden space-y-3">
+          <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800">
+            <h4 class="font-black text-rose-400 mb-1">No Mercy &amp; Mega Hybrid Rules</h4>
+            <p><strong>Draw Stacking</strong> escalates penalties (`+2` &le; `+4` &le; `+5`/`+6` &le; `+10`) until a player counters with an equal or stronger draw card or accepts the total stack. <strong>7-0 Rules</strong> swap hands with a chosen player on a <strong>7</strong> and rotate all hands on a <strong>0</strong>. <strong>Discard All</strong> dumps all cards of the active color, and reaching <strong>25 or more cards</strong> knocks a player out.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wild Color Picker Modal -->
+  <div id="wildColorModal" class="modal-backdrop hidden fixed inset-0 z-[72] bg-black/80 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-[#ffd54f] rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4 animate-cardPop">
+      <div>
+        <div class="text-[10px] font-black uppercase tracking-wider text-[#ffd54f]">Wild Card</div>
+        <h3 class="text-lg font-black text-white">Choose Active Color</h3>
+      </div>
+      <div id="wildColorChoices" class="grid grid-cols-2 gap-2.5">
+        <!-- Populated via JS with data-color -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Target Player Picker Modal (7 Swap) -->
+  <div id="swapTargetModal" class="modal-backdrop hidden fixed inset-0 z-[72] bg-black/80 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-[#ffd54f] rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4 animate-cardPop">
+      <div>
+        <div class="text-[10px] font-black uppercase tracking-wider text-[#ffd54f]">7 Swap Rule</div>
+        <h3 class="text-lg font-black text-white">Swap Hands With</h3>
+      </div>
+      <div id="swapTargetChoices" class="space-y-2 max-h-60 overflow-y-auto">
+        <!-- Populated via JS with data-swap-target -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Match Victory Modal -->
+  <div id="victoryModal" class="modal-backdrop hidden fixed inset-0 z-[72] bg-black/85 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-[#ffd54f] rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 text-center animate-cardPop">
+      <div class="text-4xl">🏆</div>
+      <div>
+        <div id="victoryModeTag" class="text-[10px] font-black uppercase tracking-wider text-[#ffd54f]">Match Complete</div>
+        <h3 id="victoryWinnerName" class="text-2xl font-black text-white mt-0.5">Winner!</h3>
+        <p id="victoryReasonText" class="text-xs sm:text-sm text-slate-300 mt-1"></p>
+      </div>
+      <div id="victoryStandings" class="text-left space-y-1.5 max-h-48 overflow-y-auto bg-slate-950/80 p-3 rounded-xl border border-slate-800">
+        <!-- Populated via JS -->
+      </div>
+      <div class="flex gap-2.5">
+        <button id="btnVictoryRematch" type="button" data-action="restart-match" class="gold-ctrl is-active flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-[#ffd54f] to-[#ffb300] text-slate-950 font-black text-xs uppercase">
+          Play Again
+        </button>
+        <button id="btnVictoryLobby" type="button" data-action="return-lobby" class="gold-ctrl flex-1 py-3 px-4 rounded-xl bg-slate-800 text-[#ffd54f] border border-slate-700 font-bold text-xs uppercase">
+          Back to Lobby
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== COMPLETE SELF-CONTAINED ENGINE ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Synthesized Web Audio Sound Effects
+      const SoundFX = (() => {
+        let ctx = null;
+        let enabled = true;
+
+        function ensureCtx() {
+          if (!enabled) return null;
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) ctx = new AudioCtx();
+          }
+          if (ctx && ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+          }
+          return ctx;
+        }
+
+        function tone(freq, dur, type = 'triangle', peak = 0.08, delay = 0) {
+          const c = ensureCtx();
+          if (!c) return;
+          const t = c.currentTime + delay;
+          const osc = c.createOscillator();
+          const g = c.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(peak, t + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          osc.connect(g);
+          g.connect(c.destination);
+          osc.start(t);
+          osc.stop(t + dur + 0.02);
+        }
+
+        return {
+          setEnabled(v) { enabled = !!v; },
+          isEnabled() { return enabled; },
+          click() { tone(580, 0.045, 'sine', 0.055); },
+          card() {
+            tone(410, 0.07, 'triangle', 0.08, 0);
+            tone(615, 0.08, 'sine', 0.06, 0.04);
+          },
+          draw() { tone(290, 0.08, 'sine', 0.07); },
+          flip(dark) {
+            if (dark) {
+              tone(430, 0.1, 'sawtooth', 0.06, 0);
+              tone(285, 0.15, 'sawtooth', 0.06, 0.07);
+            } else {
+              tone(340, 0.1, 'triangle', 0.08, 0);
+              tone(540, 0.15, 'triangle', 0.08, 0.07);
+            }
+          },
+          uno() {
+            tone(660, 0.1, 'triangle', 0.1, 0);
+            tone(880, 0.18, 'triangle', 0.1, 0.09);
+          },
+          buzz() {
+            tone(200, 0.13, 'sawtooth', 0.08, 0);
+            tone(150, 0.18, 'sawtooth', 0.08, 0.1);
+          },
+          win() {
+            tone(523, 0.11, 'triangle', 0.1, 0);
+            tone(659, 0.11, 'triangle', 0.1, 0.1);
+            tone(784, 0.11, 'triangle', 0.1, 0.2);
+            tone(1046, 0.25, 'triangle', 0.11, 0.3);
+          },
+          yourTurn() {
+            tone(659, 0.08, 'triangle', 0.085, 0);
+            tone(987, 0.14, 'sine', 0.09, 0.07);
+          }
+        };
+      })();
+
+      // Rulebook Modes & Color Palettes
+      const MODES = {
+        international: {
+          id: 'international',
+          name: 'Classic International',
+          tag: '108-Card Classic',
+          desc: 'Official rules: Draw-2, Skip, Reverse, Wild, Wild +4, UNO callout & 2-card catch.',
+          usesFlip: false,
+          usesNoMercy: false,
+          knockoutAt: null
+        },
+        flip: {
+          id: 'flip',
+          name: 'UNO Flip',
+          tag: 'Light / Dark',
+          desc: 'Dual-sided deck: FLIP switches table sides with Draw +5, Skip Everyone & Wild Draw Color.',
+          usesFlip: true,
+          usesNoMercy: false,
+          knockoutAt: null
+        },
+        nomercy: {
+          id: 'nomercy',
+          name: 'No Mercy Mode',
+          tag: '25+ Knockout',
+          desc: 'Stacking +2/+4/+6/+10, 7-0 swaps/rotations, Discard All & 25-card Mercy Knockout.',
+          usesFlip: false,
+          usesNoMercy: true,
+          knockoutAt: 25
+        },
+        hybrid: {
+          id: 'hybrid',
+          name: 'Mega Hybrid',
+          tag: 'Flip + No Mercy',
+          desc: 'Combines International + Flip Light/Dark + No Mercy stacking, 7-0 & 25-card knockout.',
+          usesFlip: true,
+          usesNoMercy: true,
+          knockoutAt: 25
+        }
+      };
+
+      const LIGHT_COLS = ['red', 'yellow', 'green', 'blue'];
+      const DARK_COLS = ['pink', 'teal', 'orange', 'purple'];
+
+      const COL_THEME = {
+        red: { label: 'Red', dot: 'bg-rose-500', card: 'bg-gradient-to-br from-rose-500 to-red-700 border-rose-200/80 text-white' },
+        yellow: { label: 'Yellow', dot: 'bg-amber-400', card: 'bg-gradient-to-br from-amber-300 to-yellow-500 border-yellow-100 text-slate-950' },
+        green: { label: 'Green', dot: 'bg-emerald-500', card: 'bg-gradient-to-br from-emerald-500 to-green-700 border-emerald-200/80 text-white' },
+        blue: { label: 'Blue', dot: 'bg-sky-500', card: 'bg-gradient-to-br from-sky-500 to-blue-700 border-sky-200/80 text-white' },
+        pink: { label: 'Pink', dot: 'bg-pink-500', card: 'bg-gradient-to-br from-pink-500 to-rose-700 border-pink-200/80 text-white' },
+        teal: { label: 'Teal', dot: 'bg-teal-400', card: 'bg-gradient-to-br from-teal-400 to-cyan-700 border-teal-100 text-slate-950' },
+        orange: { label: 'Orange', dot: 'bg-orange-500', card: 'bg-gradient-to-br from-orange-500 to-amber-700 border-orange-200/80 text-white' },
+        purple: { label: 'Purple', dot: 'bg-purple-600', card: 'bg-gradient-to-br from-purple-500 to-indigo-800 border-purple-200/80 text-white' },
+        wild: { label: 'Wild', dot: 'bg-slate-900', card: 'bg-gradient-to-br from-slate-900 via-zinc-900 to-neutral-950 border-[#ffd54f] text-[#ffd54f]' }
+      };
+
+      const BOT_POOL = [
+        'Seba Bot', 'Maya AI', 'Rex Bot', 'Zara AI',
+        'Leo Bot', 'Nadia AI', 'Kael Bot', 'Luna AI', 'Max Bot'
+      ];
+
+      const AVATAR_EMOJIS = ['😎', '🤖', '👧', '🦊', '🦁', '🐼', '⚡', '👑', '🐯', '🦅'];
+
+      const PACE_ORDER = ['relaxed', 'normal', 'quick'];
+      const PACE_CONFIG = {
+        relaxed: {
+          id: 'relaxed',
+          shortName: 'Relaxed',
+          label: 'Relaxed (1.8s bot turns)',
+          botThinkMs: 1750,
+          botPostDrawMs: 950,
+          effectPauseMs: 1100,
+          vsIntroMs: 1850,
+          flightMs: 420
+        },
+        normal: {
+          id: 'normal',
+          shortName: 'Normal',
+          label: 'Normal (1.3s bot turns)',
+          botThinkMs: 1300,
+          botPostDrawMs: 750,
+          effectPauseMs: 950,
+          vsIntroMs: 1550,
+          flightMs: 360
+        },
+        quick: {
+          id: 'quick',
+          shortName: 'Quick',
+          label: 'Quick (0.85s bot turns)',
+          botThinkMs: 850,
+          botPostDrawMs: 520,
+          effectPauseMs: 650,
+          vsIntroMs: 1150,
+          flightMs: 280
+        }
+      };
+
+      const TURN_SECONDS_LIMIT = 15;
+      const MAX_STAR_NODES = 14;
+
+      const clientId = `c_${Math.random().toString(36).slice(2, 9)}`;
+      const syncChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('uno_lounge_sync_v5') : null;
+
+      const state = {
+        lobbyTab: 'offline',
+        roomKey: 'OFFLINE-AI',
+        landscapePromptEnabled: true,
+        landscapeDismissedForMatch: false,
+        timerCountdown: true,
+        selectedCardUid: null,
+        handRevealed: true,
+        turnLocked: false,
+        activeRuleTab: 'controls',
+        setup: {
+          playerName: 'Player 1',
+          playerAvatar: '😎',
+          modeId: 'international',
+          paceId: 'normal',
+          seatCount: 4,
+          stacking: true,
+          sevenZero: true,
+          seats: [
+            { name: 'Player 1', role: 'human', avatar: '😎' },
+            { name: 'Seba Bot', role: 'bot', avatar: '🤖' },
+            { name: 'Maya AI', role: 'bot', avatar: '👧' },
+            { name: 'Rex Bot', role: 'bot', avatar: '🦊' }
+          ]
+        },
+        match: null
+      };
+
+      let toastTimer = null;
+      let botTimer = null;
+      let autoDrawTimer = null;
+      let effectTimer = null;
+      let vsIntroTimer = null;
+      let clockInterval = null;
+      let turnTimerInterval = null;
+      let cardUidSeq = 1;
+
+      const dom = {};
+
+      function cacheDom() {
+        const ids = [
+          'toastBanner', 'toastText', 'setupLobbyView', 'lobbyRoomKeyPill',
+          'lobbyPlayerNameInput', 'lobbyAvatarGrid',
+          'btnLobbyRules', 'btnLobbySound', 'btnCreateRoomKey', 'btnCopyRoomKey', 'btnJoinRoomKey',
+          'btnTabOfflineRobots', 'btnTabOnlineRoom', 'lobbyKeyPreview',
+          'panelOfflineRobots', 'panelOnlineRoom', 'lobbyRoomKeyInput',
+          'lobbyModesGrid', 'btnModStack', 'modStackState',
+          'btnModSevenZero', 'modSevenZeroState', 'btnModLandscapePrompt', 'modLandscapeState',
+          'paceSubtitle', 'lobbySeatSlider', 'lobbySeatCountNum', 'lobbySeatsList',
+          'btnSetAllRobots', 'btnStartLoungeGame',
+          'landscapeRotatePrompt', 'btnTryLandscapeLock', 'btnContinuePortraitNow',
+          'vsIntroOverlay', 'vsIntroModePill', 'vsLeftRoster', 'vsRightRoster', 'btnSkipVsIntro',
+          'loungeGameStage', 'loungeStarLayer', 'flyingCardLayer',
+          'btnLoungeClock', 'loungeClockText', 'turnTimerPill', 'turnCountdownText', 'yourTurnBannerPill',
+          'tableModeBadge', 'btnTablePauseSpeed', 'tablePaceLabel', 'btnLoungeGear',
+          'loungeFeltTable', 'feltWatermarkText',
+          'topSeatsStrip', 'btnFeltDrawDeck', 'feltDrawBadge', 'turn-arrows', 'feltDiscardCenter',
+          'feltStackBadge', 'feltColorDot', 'feltColorName', 'btnFeltPassTurn', 'btnFeltCatchUno',
+          'feltPrivacyCurtain', 'feltPrivacyLabel', 'btnFeltRevealHand', 'my-hand', 'bottomHumanSeatBadge',
+          'btnFeltChat', 'feltSoundGlyph', 'lobbySoundIcon', 'lobbySoundText', 'btnFeltSoundBadge',
+          'btnFeltCallUno', 'chatLogModal', 'chatModalTitle', 'chatModalLogList', 'btnCloseChatModal',
+          'gearMenuModal', 'btnCloseGearModal', 'btnGearRestartMatch', 'btnGearReturnLobby',
+          'rulePanelControls', 'rulePanelInternational', 'rulePanelFlip', 'rulePanelNomercy',
+          'wildColorModal', 'wildColorChoices', 'swapTargetModal', 'swapTargetChoices',
+          'victoryModal', 'victoryModeTag', 'victoryWinnerName', 'victoryReasonText', 'victoryStandings',
+          'btnVictoryRematch', 'btnVictoryLobby'
+        ];
+        ids.forEach((id) => {
+          dom[id] = document.getElementById(id);
+        });
+      }
+
+      function getPace() {
+        return PACE_CONFIG[state.setup.paceId] || PACE_CONFIG.normal;
+      }
+
+      function shuffle(list) {
+        const arr = list.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      function makeRoomKey() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let k = '';
+        for (let i = 0; i < 6; i++) {
+          k += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return k;
+      }
+
+      function copyTextSafe(text, okMsg) {
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            navigator.clipboard.writeText(text).catch(() => {});
+          }
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(okMsg);
+        } catch (_) {
+          showToast(text);
+        }
+      }
+
+      function showToast(msg) {
+        if (!dom.toastBanner || !dom.toastText) return;
+        dom.toastText.textContent = msg;
+        dom.toastBanner.classList.remove('opacity-0', '-translate-y-2');
+        dom.toastBanner.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          dom.toastBanner.classList.remove('opacity-100', 'translate-y-0');
+          dom.toastBanner.classList.add('opacity-0', '-translate-y-2');
+        }, 2100);
+      }
+
+      function setOverlayOpen(el, open) {
+        if (!el) return;
+        if (open) {
+          el.classList.remove('hidden');
+          el.classList.add('active');
+        } else {
+          el.classList.add('hidden');
+          el.classList.remove('active');
+        }
+      }
+
+      function burstStars(count = 5) {
+        if (!dom.loungeStarLayer) return;
+        const existing = dom.loungeStarLayer.childElementCount;
+        const allowed = Math.max(0, Math.min(count, MAX_STAR_NODES - existing));
+        if (allowed <= 0) return;
+
+        const glyphs = ['⭐', '🌟', '✨'];
+        for (let i = 0; i < allowed; i++) {
+          const el = document.createElement('span');
+          el.textContent = glyphs[i % glyphs.length];
+          el.className = 'absolute text-xl sm:text-2xl animate-starBurst pointer-events-none';
+          el.style.left = `${24 + Math.random() * 52}%`;
+          el.style.top = `${24 + Math.random() * 40}%`;
+          el.style.animationDelay = `${i * 0.06}s`;
+          dom.loungeStarLayer.appendChild(el);
+          setTimeout(() => el.remove(), 1400);
+        }
+      }
+
+      function animateCardFlight(fromEl, toEl, cardOrNull, side, onDone) {
+        if (!fromEl || !toEl || !dom.flyingCardLayer) {
+          if (typeof onDone === 'function') onDone();
+          return;
+        }
+        const fromRect = fromEl.getBoundingClientRect();
+        const toRect = toEl.getBoundingClientRect();
+        if (fromRect.width === 0 || toRect.width === 0) {
+          if (typeof onDone === 'function') onDone();
+          return;
+        }
+
+        const proxy = cardOrNull
+          ? buildCardNode(cardOrNull, side, { small: true, disabled: true })
+          : (() => {
+              const back = document.createElement('div');
+              back.className = 'uno-card card-back-uno w-12 h-18 sm:w-14 sm:h-20 flex items-center justify-center shadow-2xl pointer-events-none';
+              back.innerHTML = '<span class="px-1.5 py-0.5 rounded bg-slate-950/85 text-[#ffd54f] font-black text-[9px]">UNO</span>';
+              return back;
+            })();
+
+        proxy.classList.add('flying-card-proxy');
+        proxy.classList.remove('animate-cardPop');
+        dom.flyingCardLayer.appendChild(proxy);
+
+        const startX = fromRect.left + fromRect.width / 2 - 28;
+        const startY = fromRect.top + fromRect.height / 2 - 40;
+        const endX = toRect.left + toRect.width / 2 - 28;
+        const endY = toRect.top + toRect.height / 2 - 40;
+        const duration = getPace().flightMs;
+        const startTime = performance.now();
+
+        function step(now) {
+          const rawT = Math.min(1, (now - startTime) / duration);
+          const ease = 1 - Math.pow(1 - rawT, 3);
+          const curX = startX + (endX - startX) * ease;
+          const curY = startY + (endY - startY) * ease - Math.sin(rawT * Math.PI) * 20;
+          const rot = (1 - ease) * -12;
+          const sc = 0.92 + 0.08 * Math.sin(rawT * Math.PI);
+
+          proxy.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg) scale3d(${sc.toFixed(3)}, ${sc.toFixed(3)}, 1)`;
+
+          if (rawT < 1) {
+            requestAnimationFrame(step);
+          } else {
+            proxy.remove();
+            if (typeof onDone === 'function') onDone();
+          }
+        }
+
+        requestAnimationFrame(step);
+      }
+
+      function formatClock(sec) {
+        const s = Math.max(0, Number(sec) || 0);
+        const m = String(Math.floor(s / 60)).padStart(2, '0');
+        const r = String(s % 60).padStart(2, '0');
+        return `${m}:${r}`;
+      }
+
+      function startMatchClock() {
+        clearInterval(clockInterval);
+        if (!state.match) return;
+        const paint = () => {
+          if (!state.match || !dom.loungeClockText) return;
+          const val = state.timerCountdown ? state.match.secondsLeft : state.match.secondsElapsed;
+          dom.loungeClockText.textContent = formatClock(val);
+        };
+        paint();
+        clockInterval = setInterval(() => {
+          if (!state.match || state.match.winner) {
+            clearInterval(clockInterval);
+            return;
+          }
+          state.match.secondsElapsed++;
+          if (state.match.secondsLeft > 0) state.match.secondsLeft--;
+          paint();
+        }, 1000);
+      }
+
+      function paintTurnCountdown() {
+        if (!dom.turnCountdownText || !dom.turnTimerPill) return;
+        const sec = state.match ? Math.max(0, state.match.turnSecondsLeft) : TURN_SECONDS_LIMIT;
+        dom.turnCountdownText.textContent = `00:${String(sec).padStart(2, '0')}`;
+        const urgent = sec <= 5 && state.match && !state.match.winner;
+        dom.turnTimerPill.className = urgent
+          ? 'px-3 py-1 rounded-full bg-rose-700/95 text-white font-mono text-xs sm:text-sm font-black tracking-wider border-2 border-[#ffd54f] shadow-lg animate-pulse flex items-center gap-1.5'
+          : 'px-3 py-1 rounded-full bg-slate-950/90 text-[#ffd54f] font-mono text-xs sm:text-sm font-black tracking-wider border-2 border-[#ffd54f]/80 shadow-lg flex items-center gap-1.5';
+      }
+
+      function handleTurnTimerExpired() {
+        const m = state.match;
+        if (!m || m.winner || state.turnLocked) return;
+        clearTimeout(autoDrawTimer);
+        setOverlayOpen(dom.wildColorModal, false);
+        setOverlayOpen(dom.swapTargetModal, false);
+        m.pendingWild = null;
+        m.pendingSwapActor = null;
+
+        const cur = currentTurnPlayer();
+        if (!cur || cur.eliminated) {
+          advanceTurn(1);
+          return;
+        }
+
+        if (cur.isHuman) {
+          if (m.pendingDraw > 0) {
+            const amt = m.pendingDraw;
+            m.pendingDraw = 0;
+            m.pendingDrawRank = 0;
+            showToast(`15s time up! Auto-drew +${amt} stack cards.`);
+            drawMany(cur, amt, '15s timer draw stack');
+            renderLounge();
+            if (!m.winner) advanceTurn(1);
+            return;
+          }
+
+          if (m.hasDrawn) {
+            showToast('15s time up! Turn passed automatically.');
+            pushLog(`${cur.name}'s 15s turn timer ended — passed.`, 'text-amber-300');
+            advanceTurn(1);
+            return;
+          }
+
+          const drawn = drawCardInto(cur);
+          if (drawn) {
+            SoundFX.draw();
+            showToast('15s time up! Auto-drew 1 card.');
+            pushLog(`${cur.name}'s 15s timer ended — auto-drew 1 card.`, 'text-amber-300');
+            check25CardKnockout(cur);
+          }
+          if (!m.winner) advanceTurn(1);
+        } else {
+          runBotMove(cur);
+        }
+      }
+
+      function startTurnTimer() {
+        clearInterval(turnTimerInterval);
+        if (!state.match || state.match.winner) {
+          paintTurnCountdown();
+          return;
+        }
+        state.match.turnSecondsLeft = TURN_SECONDS_LIMIT;
+        paintTurnCountdown();
+
+        turnTimerInterval = setInterval(() => {
+          if (!state.match || state.match.winner) {
+            clearInterval(turnTimerInterval);
+            return;
+          }
+          const modalBlocking =
+            (dom.wildColorModal && !dom.wildColorModal.classList.contains('hidden')) ||
+            (dom.swapTargetModal && !dom.swapTargetModal.classList.contains('hidden')) ||
+            (dom.vsIntroOverlay && !dom.vsIntroOverlay.classList.contains('hidden'));
+          if (modalBlocking || state.turnLocked) return;
+
+          state.match.turnSecondsLeft = Math.max(0, state.match.turnSecondsLeft - 1);
+          paintTurnCountdown();
+          if (state.match.turnSecondsLeft <= 0) {
+            clearInterval(turnTimerInterval);
+            handleTurnTimerExpired();
+          }
+        }, 1000);
+      }
+
+      function announceCurrentTurnChange() {
+        const m = state.match;
+        if (!m || m.winner) return;
+        const cur = currentTurnPlayer();
+        if (!cur || cur.eliminated) return;
+
+        startTurnTimer();
+
+        if (cur.isHuman) {
+          SoundFX.yourTurn();
+          const hasPlayable = cur.hand.some((c) => isPlayableCard(c));
+          if (m.pendingDraw > 0 && !hasPlayable) {
+            showToast(`YOUR TURN! No stack card — auto-drawing +${m.pendingDraw}...`);
+            scheduleAutoDrawIfNoMoves(cur);
+          } else if (m.pendingDraw > 0) {
+            showToast(`YOUR TURN! Stack +${m.pendingDraw} or draw.`);
+          } else if (!hasPlayable && !m.hasDrawn) {
+            showToast('YOUR TURN! No playable card — auto-drawing...');
+            scheduleAutoDrawIfNoMoves(cur);
+          } else {
+            showToast(`YOUR TURN, ${cur.name}!`);
+          }
+        }
+      }
+
+      function scheduleAutoDrawIfNoMoves(humanPlayer) {
+        clearTimeout(autoDrawTimer);
+        const m = state.match;
+        if (!m || m.winner || !humanPlayer || !humanPlayer.isHuman || humanPlayer.eliminated) return;
+        const cur = currentTurnPlayer();
+        if (!cur || cur.id !== humanPlayer.id) return;
+
+        const hasPlayable = humanPlayer.hand.some((c) => isPlayableCard(c));
+        if (hasPlayable) return;
+
+        if (m.pendingDraw > 0 || !m.hasDrawn) {
+          autoDrawTimer = setTimeout(() => {
+            const latest = state.match;
+            const activeCur = currentTurnPlayer();
+            if (!latest || latest.winner || state.turnLocked) return;
+            if (!activeCur || activeCur.id !== humanPlayer.id || !activeCur.isHuman) return;
+            if (activeCur.hand.some((c) => isPlayableCard(c))) return;
+            handleDrawClick();
+          }, 720);
+        }
+      }
+
+      function pushLog(text, cls = 'text-slate-300') {
+        if (!state.match) return;
+        const stamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        state.match.logs.unshift({ text, cls, stamp });
+        if (state.match.logs.length > 70) state.match.logs.pop();
+        if (dom.chatLogModal && !dom.chatLogModal.classList.contains('hidden')) {
+          renderChatLogModal();
+        }
+      }
+
+      function sendRoomSync(type) {
+        if (!syncChannel || state.lobbyTab !== 'online' || state.roomKey === 'OFFLINE-AI') return;
+        try {
+          syncChannel.postMessage({
+            senderId: clientId,
+            roomKey: state.roomKey,
+            type,
+            modeId: state.setup.modeId,
+            seats: state.setup.seats
+          });
+        } catch (_) {}
+      }
+
+      function isPortraitPhoneViewport() {
+        return window.innerHeight > window.innerWidth && window.innerWidth <= 900;
+      }
+
+      function syncLandscapePromptVisibility() {
+        const gameOpen = state.match && !state.match.winner && dom.loungeGameStage && !dom.loungeGameStage.classList.contains('hidden');
+        if (!gameOpen || !state.landscapePromptEnabled || state.landscapeDismissedForMatch) {
+          setOverlayOpen(dom.landscapeRotatePrompt, false);
+          return;
+        }
+        setOverlayOpen(dom.landscapeRotatePrompt, isPortraitPhoneViewport());
+      }
+
+      async function requestLandscapeLock() {
+        try {
+          if (screen.orientation && typeof screen.orientation.lock === 'function') {
+            await screen.orientation.lock('landscape');
+            showToast('Locked to Landscape mode!');
+          }
+        } catch (_) {}
+        state.landscapeDismissedForMatch = true;
+        setOverlayOpen(dom.landscapeRotatePrompt, false);
+      }
+
+      // Lobby UI Renderers
+      function setSeatCount(count) {
+        const clamped = Math.max(2, Math.min(10, Number(count) || 4));
+        state.setup.seatCount = clamped;
+        const list = state.setup.seats;
+        if (list.length < clamped) {
+          for (let i = list.length; i < clamped; i++) {
+            list.push({
+              name: i === 0 ? state.setup.playerName : BOT_POOL[(i - 1) % BOT_POOL.length],
+              role: i === 0 ? 'human' : 'bot',
+              avatar: i === 0 ? state.setup.playerAvatar : AVATAR_EMOJIS[i % AVATAR_EMOJIS.length]
+            });
+          }
+        } else if (list.length > clamped) {
+          state.setup.seats = list.slice(0, clamped);
+        }
+      }
+
+      function switchLobbyTab(tab) {
+        state.lobbyTab = tab === 'online' ? 'online' : 'offline';
+        const isOnline = state.lobbyTab === 'online';
+        dom.btnTabOfflineRobots.classList.toggle('is-active', !isOnline);
+        dom.btnTabOnlineRoom.classList.toggle('is-active', isOnline);
+        dom.panelOfflineRobots.classList.toggle('hidden', isOnline);
+        dom.panelOnlineRoom.classList.toggle('hidden', !isOnline);
+
+        if (!isOnline) {
+          state.roomKey = 'OFFLINE-AI';
+          dom.lobbyRoomKeyPill.textContent = 'KEY: OFFLINE-AI';
+        } else {
+          if (state.roomKey === 'OFFLINE-AI') {
+            state.roomKey = makeRoomKey();
+          }
+          dom.lobbyRoomKeyInput.value = state.roomKey;
+          dom.lobbyKeyPreview.textContent = `Key: ${state.roomKey}`;
+          dom.lobbyRoomKeyPill.textContent = `KEY: ${state.roomKey}`;
+        }
+      }
+
+      function renderLobbyAvatars() {
+        if (!dom.lobbyAvatarGrid) return;
+        dom.lobbyAvatarGrid.innerHTML = '';
+        AVATAR_EMOJIS.forEach((emoji) => {
+          const active = state.setup.playerAvatar === emoji;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('data-avatar', emoji);
+          btn.className = `gold-ctrl w-8 h-8 rounded-lg text-base flex items-center justify-center border ${
+            active ? 'is-active bg-amber-400/20 border-[#ffd54f]' : 'bg-slate-900 border-slate-800'
+          }`;
+          btn.textContent = emoji;
+          btn.addEventListener('click', () => {
+            SoundFX.click();
+            state.setup.playerAvatar = emoji;
+            if (state.setup.seats[0]) state.setup.seats[0].avatar = emoji;
+            renderLobbyAvatars();
+            showToast(`Avatar: ${emoji}`);
+          });
+          dom.lobbyAvatarGrid.appendChild(btn);
+        });
+      }
+
+      function renderLobbyModes() {
+        if (!dom.lobbyModesGrid) return;
+        dom.lobbyModesGrid.innerHTML = '';
+        Object.values(MODES).forEach((m) => {
+          const active = state.setup.modeId === m.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('data-mode', m.id);
+          btn.className = `gold-ctrl text-left p-3 rounded-xl border ${
+            active ? 'is-active bg-slate-900 border-[#ffd54f]' : 'bg-slate-950/80 border-slate-800 hover:border-slate-700'
+          }`;
+          btn.innerHTML = `
+            <div class="text-xs sm:text-sm font-black text-white pointer-events-none">${m.name}</div>
+            <span class="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-extrabold uppercase pointer-events-none ${
+              active ? 'bg-[#ffd54f] text-slate-950' : 'bg-slate-800 text-slate-300'
+            }">${m.tag}</span>
+            <p class="text-[11px] text-slate-400 mt-1.5 leading-snug pointer-events-none">${m.desc}</p>
+          `;
+          btn.addEventListener('click', () => {
+            SoundFX.click();
+            state.setup.modeId = m.id;
+            if (m.usesNoMercy) {
+              state.setup.stacking = true;
+              state.setup.sevenZero = true;
+              renderLobbyModifiers();
+            }
+            renderLobbyModes();
+            sendRoomSync('mode_sync');
+            showToast(`Mode: ${m.name}`);
+          });
+          dom.lobbyModesGrid.appendChild(btn);
+        });
+      }
+
+      function renderLobbyModifiers() {
+        const applyState = (btn, labelEl, on, onText, offText) => {
+          if (!btn || !labelEl) return;
+          btn.classList.toggle('is-active', on);
+          labelEl.textContent = on ? onText : offText;
+          labelEl.className = on
+            ? 'text-[10px] font-extrabold text-[#ffd54f] mt-0.5 pointer-events-none'
+            : 'text-[10px] font-bold text-slate-400 mt-0.5 pointer-events-none';
+        };
+        applyState(dom.btnModStack, dom.modStackState, state.setup.stacking, 'ON (Stacking)', 'OFF (Single)');
+        applyState(dom.btnModSevenZero, dom.modSevenZeroState, state.setup.sevenZero, 'ON (Swap/Pass)', 'OFF (Standard)');
+        applyState(dom.btnModLandscapePrompt, dom.modLandscapeState, state.landscapePromptEnabled, 'ON (Prompt)', 'OFF (Manual)');
+
+        const pace = getPace();
+        if (dom.paceSubtitle) dom.paceSubtitle.textContent = pace.label;
+        if (dom.tablePaceLabel) dom.tablePaceLabel.textContent = pace.shortName;
+        document.querySelectorAll('.pace-btn').forEach((btn) => {
+          btn.classList.toggle('is-active', btn.getAttribute('data-pace') === state.setup.paceId);
+        });
+      }
+
+      function renderLobbySeats() {
+        if (!dom.lobbySeatsList) return;
+        dom.lobbySeatSlider.value = String(state.setup.seatCount);
+        dom.lobbySeatCountNum.textContent = String(state.setup.seatCount);
+
+        document.querySelectorAll('.pcount-btn').forEach((b) => {
+          b.classList.toggle('is-active', Number(b.getAttribute('data-seats')) === state.setup.seatCount);
+        });
+
+        dom.lobbySeatsList.innerHTML = '';
+        state.setup.seats.forEach((seat, idx) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-950/85 border border-slate-800';
+
+          const num = document.createElement('span');
+          num.className = 'w-7 h-7 rounded-lg bg-slate-800 text-[#ffd54f] font-black text-xs flex items-center justify-center shrink-0';
+          num.textContent = `${idx + 1}`;
+
+          const inp = document.createElement('input');
+          inp.type = 'text';
+          inp.maxLength = 15;
+          inp.value = seat.name;
+          inp.setAttribute('data-seat-name-idx', String(idx));
+          inp.className = 'flex-1 min-w-0 bg-slate-900 border border-slate-700 focus:border-[#ffd54f] rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-white outline-none';
+          inp.addEventListener('input', (e) => {
+            seat.name = e.target.value.trim() || `Player ${idx + 1}`;
+            if (idx === 0 && dom.lobbyPlayerNameInput) {
+              state.setup.playerName = seat.name;
+              dom.lobbyPlayerNameInput.value = seat.name;
+            }
+          });
+
+          const roleBtn = document.createElement('button');
+          roleBtn.type = 'button';
+          roleBtn.setAttribute('data-toggle-seat-role', String(idx));
+          const isHuman = seat.role === 'human';
+          roleBtn.className = `gold-ctrl px-3 py-1.5 rounded-lg text-xs font-extrabold shrink-0 ${
+            isHuman ? 'is-active bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-sky-500/15 text-sky-300 border border-sky-500/40'
+          }`;
+          roleBtn.textContent = isHuman ? 'Human' : 'Robot AI';
+          roleBtn.addEventListener('click', () => {
+            SoundFX.click();
+            seat.role = seat.role === 'human' ? 'bot' : 'human';
+            if (seat.role === 'bot' && seat.name.startsWith('Player ')) {
+              seat.name = BOT_POOL[idx % BOT_POOL.length];
+            } else if (seat.role === 'human' && BOT_POOL.includes(seat.name)) {
+              seat.name = idx === 0 ? state.setup.playerName : `Player ${idx + 1}`;
+            }
+            renderLobbySeats();
+            sendRoomSync('seats_sync');
+            showToast(`Seat ${idx + 1}: ${seat.role === 'human' ? 'Human' : 'Robot AI'}`);
+          });
+
+          row.appendChild(num);
+          row.appendChild(inp);
+          row.appendChild(roleBtn);
+          dom.lobbySeatsList.appendChild(row);
+        });
+      }
+
+      function switchRuleTab(tabName) {
+        state.activeRuleTab = tabName;
+        document.querySelectorAll('.rule-tab-btn').forEach((b) => {
+          b.classList.toggle('is-active', b.getAttribute('data-rule-tab') === tabName);
+        });
+        if (dom.rulePanelControls) dom.rulePanelControls.classList.toggle('hidden', tabName !== 'controls');
+        if (dom.rulePanelInternational) dom.rulePanelInternational.classList.toggle('hidden', tabName !== 'international');
+        if (dom.rulePanelFlip) dom.rulePanelFlip.classList.toggle('hidden', tabName !== 'flip');
+        if (dom.rulePanelNomercy) dom.rulePanelNomercy.classList.toggle('hidden', tabName !== 'nomercy');
+      }
+
+      // Deck & Card Builder
+      function faceObj(color, type, value, drawCount = 0) {
+        let label = '';
+        let code = '';
+        if (type === 'number') { label = String(value); code = String(value); }
+        else if (type === 'skip') { label = 'Skip'; code = '⊘'; }
+        else if (type === 'reverse') { label = 'Reverse'; code = '⇄'; }
+        else if (type === 'draw') { label = `Draw +${drawCount}`; code = `+${drawCount}`; }
+        else if (type === 'skip_all') { label = 'Skip All'; code = '⊘⊘'; }
+        else if (type === 'discard_color') { label = 'Discard All'; code = '⌘'; }
+        else if (type === 'flip') { label = 'FLIP'; code = '⟳'; }
+        else if (type === 'wild') { label = 'Wild'; code = 'W'; }
+        else if (type === 'wild_draw') { label = `Wild +${drawCount}`; code = `+${drawCount}`; }
+        else if (type === 'wild_draw_color') { label = 'Wild Draw Color'; code = '+WC'; }
+        return { color, type, value, drawCount, label, code };
+      }
+
+      function buildCard(light, dark = null) {
+        return { uid: `u_${cardUidSeq++}`, light, dark: dark || { ...light } };
+      }
+
+      function faceOf(card, side) {
+        return side === 'dark' ? card.dark : card.light;
+      }
+
+      function createDeck(cfg) {
+        const cards = [];
+        const flipMode = cfg.usesFlip;
+        const mercyMode = cfg.usesNoMercy;
+
+        LIGHT_COLS.forEach((lCol, i) => {
+          const dCol = DARK_COLS[i % DARK_COLS.length];
+          for (let n = 1; n <= 9; n++) {
+            const dNum = flipMode ? ((n + 3) % 9) + 1 : n;
+            cards.push(buildCard(faceObj(lCol, 'number', n), faceObj(dCol, 'number', dNum)));
+            cards.push(buildCard(faceObj(lCol, 'number', n), faceObj(dCol, 'number', dNum)));
+          }
+          cards.push(buildCard(faceObj(lCol, 'number', 0), flipMode ? faceObj(dCol, 'discard_color', 'discard_color') : faceObj(dCol, 'number', 0)));
+          cards.push(buildCard(faceObj(lCol, 'skip', 'skip'), flipMode ? faceObj(dCol, 'skip_all', 'skip_all') : faceObj(dCol, 'skip', 'skip')));
+          cards.push(buildCard(faceObj(lCol, 'skip', 'skip'), faceObj(dCol, 'skip', 'skip')));
+          cards.push(buildCard(faceObj(lCol, 'reverse', 'reverse'), faceObj(dCol, 'reverse', 'reverse')));
+          cards.push(buildCard(faceObj(lCol, 'reverse', 'reverse'), faceObj(dCol, 'reverse', 'reverse')));
+
+          const darkDraw = flipMode ? 5 : (mercyMode ? 4 : 2);
+          cards.push(buildCard(faceObj(lCol, 'draw', 'draw', 2), faceObj(dCol, 'draw', 'draw', darkDraw)));
+          cards.push(buildCard(faceObj(lCol, 'draw', 'draw', 2), faceObj(dCol, 'draw', 'draw', darkDraw)));
+
+          if (flipMode) {
+            cards.push(buildCard(faceObj(lCol, 'flip', 'flip'), faceObj(dCol, 'flip', 'flip')));
+            cards.push(buildCard(faceObj(lCol, 'flip', 'flip'), faceObj(dCol, 'flip', 'flip')));
+          }
+          if (mercyMode) {
+            cards.push(buildCard(faceObj(lCol, 'discard_color', 'discard_color'), faceObj(dCol, 'discard_color', 'discard_color')));
+          }
+        });
+
+        for (let w = 0; w < 4; w++) {
+          cards.push(buildCard(faceObj('wild', 'wild', 'wild'), flipMode ? faceObj('wild', 'wild_draw_color', 'wild_draw_color') : faceObj('wild', 'wild', 'wild')));
+          const lWildDraw = mercyMode ? (w < 2 ? 6 : 4) : 4;
+          const dWildDraw = mercyMode ? 10 : 5;
+          cards.push(buildCard(faceObj('wild', 'wild_draw', 'wild_draw', lWildDraw), faceObj('wild', 'wild_draw', 'wild_draw', dWildDraw)));
+        }
+
+        if (state.setup.seatCount >= 7) {
+          const extra = [];
+          LIGHT_COLS.forEach((lCol, i) => {
+            const dCol = DARK_COLS[i % DARK_COLS.length];
+            for (let n = 1; n <= 9; n++) {
+              extra.push(buildCard(faceObj(lCol, 'number', n), faceObj(dCol, 'number', n)));
+            }
+            extra.push(buildCard(faceObj(lCol, 'skip', 'skip'), faceObj(dCol, flipMode ? 'skip_all' : 'skip', flipMode ? 'skip_all' : 'skip')));
+            extra.push(buildCard(faceObj(lCol, 'draw', 'draw', 2), faceObj(dCol, 'draw', 'draw', flipMode ? 5 : 2)));
+          });
+          return shuffle(cards.concat(extra));
+        }
+
+        return shuffle(cards);
+      }
+
+      // Match Start & Turn Engine
+      function launchGame() {
+        clearTimeout(botTimer);
+        clearTimeout(autoDrawTimer);
+        clearTimeout(effectTimer);
+        clearTimeout(vsIntroTimer);
+        clearInterval(clockInterval);
+        clearInterval(turnTimerInterval);
+        setOverlayOpen(dom.wildColorModal, false);
+        setOverlayOpen(dom.swapTargetModal, false);
+        setOverlayOpen(dom.chatLogModal, false);
+        setOverlayOpen(dom.gearMenuModal, false);
+        setOverlayOpen(dom.victoryModal, false);
+
+        state.selectedCardUid = null;
+        state.landscapeDismissedForMatch = false;
+        state.turnLocked = false;
+
+        const cfg = MODES[state.setup.modeId] || MODES.international;
+        const deck = createDeck(cfg);
+
+        const players = state.setup.seats.slice(0, state.setup.seatCount).map((s, idx) => ({
+          id: idx,
+          name: idx === 0 ? (state.setup.playerName || s.name || 'Player 1') : (s.name || `Player ${idx + 1}`),
+          isHuman: s.role === 'human',
+          avatar: idx === 0 ? state.setup.playerAvatar : (s.avatar || AVATAR_EMOJIS[idx % AVATAR_EMOJIS.length]),
+          hand: [],
+          calledUno: false,
+          eliminated: false
+        }));
+
+        for (let c = 0; c < 7; c++) {
+          for (let p = 0; p < players.length; p++) {
+            const card = deck.pop();
+            if (card) players[p].hand.push(card);
+          }
+        }
+
+        let starter = null;
+        const rest = [];
+        while (deck.length > 0) {
+          const cand = deck.pop();
+          if (cand.light.type === 'number') {
+            starter = cand;
+            break;
+          }
+          rest.push(cand);
+        }
+        if (!starter && rest.length > 0) starter = rest.pop();
+        deck.push(...shuffle(rest));
+
+        state.match = {
+          modeId: cfg.id,
+          cfg,
+          stacking: !!state.setup.stacking,
+          sevenZero: !!state.setup.sevenZero,
+          side: 'light',
+          direction: 1,
+          turnIndex: 0,
+          round: 1,
+          secondsLeft: 180,
+          secondsElapsed: 0,
+          turnSecondsLeft: TURN_SECONDS_LIMIT,
+          activeColor: starter ? starter.light.color : 'red',
+          drawPile: deck,
+          discardPile: starter ? [starter] : [],
+          pendingDraw: 0,
+          pendingDrawRank: 0,
+          hasDrawn: false,
+          players,
+          logs: [],
+          winner: null,
+          endReason: '',
+          pendingWild: null,
+          pendingSwapActor: null
+        };
+
+        const humanCount = players.filter((p) => p.isHuman).length;
+        state.handRevealed = !(humanCount > 1);
+
+        dom.setupLobbyView.classList.add('hidden');
+        dom.loungeGameStage.classList.remove('hidden');
+
+        if (dom.tableModeBadge) dom.tableModeBadge.textContent = cfg.name;
+        if (dom.tablePaceLabel) dom.tablePaceLabel.textContent = getPace().shortName;
+
+        pushLog(`${cfg.name} started (${players.length} players, 7 cards each).`, 'text-[#ffd54f] font-bold');
+        startMatchClock();
+        renderLounge();
+        sendRoomSync('match_started');
+
+        playVsFaceOffIntro(players, cfg, () => {
+          burstStars(6);
+          syncLandscapePromptVisibility();
+          announceCurrentTurnChange();
+          scheduleBotIfNeeded();
+        });
+      }
+
+      function playVsFaceOffIntro(players, cfg, onComplete) {
+        if (!dom.vsIntroOverlay) {
+          if (typeof onComplete === 'function') onComplete();
+          return;
+        }
+        dom.vsIntroModePill.textContent = `${cfg.name} • ${players.length} Players`;
+        dom.vsLeftRoster.innerHTML = '';
+        dom.vsRightRoster.innerHTML = '';
+
+        const half = Math.ceil(players.length / 2);
+        players.forEach((p, idx) => {
+          const card = document.createElement('div');
+          card.className = 'flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-slate-950/85 border-2 border-[#ffd54f]/80 shadow-xl animate-cardPop';
+          card.style.animationDelay = `${idx * 0.05}s`;
+          card.innerHTML = `
+            <span class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-amber-300/20 border border-[#ffd54f]/60 flex items-center justify-center text-lg sm:text-xl">${p.avatar}</span>
+            <div class="text-left">
+              <div class="text-xs sm:text-sm font-black text-white leading-tight">${p.name}</div>
+              <div class="text-[10px] font-bold text-[#ffd54f]">${p.isHuman ? 'Human' : 'Robot AI'}</div>
+            </div>
+          `;
+          if (idx < half) dom.vsLeftRoster.appendChild(card);
+          else dom.vsRightRoster.appendChild(card);
+        });
+
+        dom.vsIntroOverlay.style.opacity = '1';
+        setOverlayOpen(dom.vsIntroOverlay, true);
+
+        let finished = false;
+        const dismiss = () => {
+          if (finished) return;
+          finished = true;
+          clearTimeout(vsIntroTimer);
+          dom.vsIntroOverlay.style.opacity = '0';
+          setTimeout(() => {
+            setOverlayOpen(dom.vsIntroOverlay, false);
+            dom.vsIntroOverlay.style.opacity = '1';
+            if (typeof onComplete === 'function') onComplete();
+          }, 220);
+        };
+
+        dom.vsIntroOverlay.onclick = (e) => {
+          if (e.target.closest('button')) return;
+          dismiss();
+        };
+        vsIntroTimer = setTimeout(dismiss, getPace().vsIntroMs);
+        dom._dismissVsIntro = dismiss;
+      }
+
+      function exitToLobby() {
+        clearTimeout(botTimer);
+        clearTimeout(autoDrawTimer);
+        clearTimeout(effectTimer);
+        clearTimeout(vsIntroTimer);
+        clearInterval(clockInterval);
+        clearInterval(turnTimerInterval);
+        state.match = null;
+        state.turnLocked = false;
+        setOverlayOpen(dom.vsIntroOverlay, false);
+        setOverlayOpen(dom.landscapeRotatePrompt, false);
+        setOverlayOpen(dom.gearMenuModal, false);
+        setOverlayOpen(dom.victoryModal, false);
+        dom.loungeGameStage.classList.add('hidden');
+        dom.setupLobbyView.classList.remove('hidden');
+      }
+
+      function alivePlayers() {
+        return state.match ? state.match.players.filter((p) => !p.eliminated) : [];
+      }
+
+      function currentTurnPlayer() {
+        if (!state.match) return null;
+        return state.match.players[state.match.turnIndex] || null;
+      }
+
+      function stepSeatIndex(fromIdx, steps = 1) {
+        const m = state.match;
+        const n = m.players.length;
+        let idx = fromIdx;
+        let moved = 0;
+        let guard = 0;
+        while (moved < steps && guard < n * 16) {
+          idx = (idx + m.direction + n) % n;
+          if (!m.players[idx].eliminated) moved++;
+          guard++;
+        }
+        return idx;
+      }
+
+      function advanceTurn(steps = 1) {
+        const m = state.match;
+        if (!m || m.winner) return;
+        clearTimeout(autoDrawTimer);
+        const prev = m.turnIndex;
+        const next = stepSeatIndex(prev, steps);
+        if (next <= prev && m.direction === 1) m.round++;
+        m.turnIndex = next;
+        m.hasDrawn = false;
+        state.selectedCardUid = null;
+        state.turnLocked = false;
+
+        const cur = m.players[m.turnIndex];
+        if (cur && cur.hand.length !== 1) cur.calledUno = false;
+
+        const activeHumans = m.players.filter((p) => !p.eliminated && p.isHuman).length;
+        if (activeHumans > 1 && cur && cur.isHuman) {
+          state.handRevealed = false;
+        }
+
+        checkWinCondition();
+        if (!m.winner) {
+          renderLounge();
+          announceCurrentTurnChange();
+          scheduleBotIfNeeded();
+        }
+      }
+
+      function ensureDrawDeck() {
+        const m = state.match;
+        if (m.drawPile.length > 0 || m.discardPile.length <= 1) return;
+        const top = m.discardPile.pop();
+        m.drawPile = shuffle(m.discardPile);
+        m.discardPile = [top];
+        pushLog('Reshuffled discard pile into draw deck.', 'text-sky-300');
+      }
+
+      function drawCardInto(player) {
+        const m = state.match;
+        ensureDrawDeck();
+        if (m.drawPile.length === 0) return null;
+        const c = m.drawPile.pop();
+        player.hand.push(c);
+        if (player.hand.length > 1) player.calledUno = false;
+        return c;
+      }
+
+      function drawMany(player, count, reason = '') {
+        let taken = 0;
+        for (let i = 0; i < count; i++) {
+          if (!drawCardInto(player)) break;
+          taken++;
+        }
+        if (taken > 0) {
+          SoundFX.draw();
+          pushLog(
+            reason ? `${player.name} drew ${taken} (${reason}).` : `${player.name} drew ${taken}.`,
+            taken >= 4 ? 'text-rose-300 font-bold' : 'text-slate-300'
+          );
+        }
+        check25CardKnockout(player);
+        return taken;
+      }
+
+      function check25CardKnockout(player) {
+        const m = state.match;
+        if (!m || !m.cfg.usesNoMercy || player.eliminated) return;
+        const limit = m.cfg.knockoutAt || 25;
+        if (player.hand.length >= limit) {
+          player.eliminated = true;
+          while (player.hand.length > 0) m.drawPile.push(player.hand.pop());
+          m.drawPile = shuffle(m.drawPile);
+          SoundFX.buzz();
+          showToast(`☠️ ${player.name} reached ${limit}+ cards — Knocked Out!`);
+          pushLog(`☠️ ${player.name} knocked out at ${limit}+ cards!`, 'text-rose-400 font-black');
+        }
+      }
+
+      function checkWinCondition() {
+        const m = state.match;
+        if (!m || m.winner) return;
+
+        const winnerByEmpty = m.players.find((p) => !p.eliminated && p.hand.length === 0);
+        if (winnerByEmpty) {
+          m.winner = winnerByEmpty;
+          m.endReason = `${winnerByEmpty.name} played their last card and won!`;
+          showVictoryModal();
+          return;
+        }
+
+        const alive = alivePlayers();
+        if (alive.length === 1) {
+          m.winner = alive[0];
+          m.endReason = `${alive[0].name} is the last player standing!`;
+          showVictoryModal();
+        }
+      }
+
+      function showVictoryModal() {
+        const m = state.match;
+        clearTimeout(botTimer);
+        clearTimeout(autoDrawTimer);
+        clearInterval(clockInterval);
+        clearInterval(turnTimerInterval);
+        SoundFX.win();
+        burstStars(12);
+        renderLounge();
+
+        dom.victoryModeTag.textContent = `${m.cfg.name} • Round ${m.round}`;
+        dom.victoryWinnerName.textContent = `${m.winner.name} Wins!`;
+        dom.victoryReasonText.textContent = m.endReason;
+
+        const ordered = m.players.slice().sort((a, b) => {
+          if (a.id === m.winner.id) return -1;
+          if (b.id === m.winner.id) return 1;
+          if (!a.eliminated && b.eliminated) return -1;
+          if (a.eliminated && !b.eliminated) return 1;
+          return a.hand.length - b.hand.length;
+        });
+
+        dom.victoryStandings.innerHTML = '';
+        ordered.forEach((p, idx) => {
+          const line = document.createElement('div');
+          line.className = 'flex items-center justify-between text-xs py-1.5 px-2.5 rounded-lg bg-slate-900';
+          const badge = p.id === m.winner.id
+            ? '<span class="text-[#ffd54f] font-black">🏆 Champion</span>'
+            : p.eliminated
+              ? '<span class="text-rose-400 font-bold">☠️ Knocked Out</span>'
+              : `<span class="text-slate-300 font-semibold">${p.hand.length} cards</span>`;
+          line.innerHTML = `<span class="font-bold text-white">${idx + 1}. ${p.avatar} ${p.name}</span>${badge}`;
+          dom.victoryStandings.appendChild(line);
+        });
+
+        setOverlayOpen(dom.victoryModal, true);
+      }
+
+      function isDrawFace(f) {
+        return f.type === 'draw' || f.type === 'wild_draw' || f.type === 'wild_draw_color';
+      }
+
+      function drawPower(f) {
+        if (!f) return 0;
+        if (f.type === 'draw' || f.type === 'wild_draw') return f.drawCount || 2;
+        if (f.type === 'wild_draw_color') return 5;
+        return 0;
+      }
+
+      // Official draw stacking escalation (+2 <= +4 <= +5/+6 <= +10)
+      function isPlayableCard(card) {
+        const m = state.match;
+        if (!m || m.winner) return false;
+        const f = faceOf(card, m.side);
+        const top = m.discardPile[m.discardPile.length - 1];
+        const tf = top ? faceOf(top, m.side) : null;
+
+        if (m.pendingDraw > 0) {
+          if (!m.stacking || !isDrawFace(f)) return false;
+          const incomingRank = drawPower(f);
+          const requiredRank = m.pendingDrawRank || drawPower(tf || {});
+
+          if (m.cfg.usesNoMercy) {
+            return incomingRank >= requiredRank;
+          }
+
+          if (tf && tf.type === 'draw' && f.type === 'draw') {
+            return incomingRank >= requiredRank && (f.color === m.activeColor || f.drawCount >= tf.drawCount);
+          }
+          if (tf && isDrawFace(tf) && f.type === 'wild_draw') {
+            return incomingRank >= requiredRank;
+          }
+          return false;
+        }
+
+        if (f.color === 'wild' || f.color === m.activeColor) return true;
+        if (!tf) return true;
+        if (f.type === 'number' && tf.type === 'number') return f.value === tf.value;
+        if (f.type !== 'number' && f.type === tf.type) return true;
+        return false;
+      }
+
+      function playPlayerCard(playerIdx, uid) {
+        const m = state.match;
+        if (!m || m.winner || state.turnLocked || playerIdx !== m.turnIndex) return;
+        const player = m.players[playerIdx];
+        if (!player || player.eliminated) return;
+
+        const card = player.hand.find((c) => c.uid === uid);
+        if (!card || !isPlayableCard(card)) {
+          showToast('Card cannot be played right now.');
+          return;
+        }
+
+        clearTimeout(autoDrawTimer);
+        state.selectedCardUid = uid;
+        renderLounge();
+
+        const f = faceOf(card, m.side);
+        if (f.color === 'wild') {
+          if (player.isHuman) {
+            m.pendingWild = { playerIdx, uid };
+            openWildColorModal();
+            return;
+          } else {
+            finishPlay(playerIdx, uid, pickBotColor(player));
+            return;
+          }
+        }
+
+        finishPlay(playerIdx, uid, f.color);
+      }
+
+      function finishPlay(playerIdx, uid, chosenCol) {
+        const m = state.match;
+        const player = m.players[playerIdx];
+        const idx = player.hand.findIndex((c) => c.uid === uid);
+        if (idx === -1) return;
+
+        state.turnLocked = true;
+        const [played] = player.hand.splice(idx, 1);
+        const f = faceOf(played, m.side);
+
+        const sourceEl = player.isHuman
+          ? dom['my-hand']
+          : (dom.topSeatsStrip.querySelector(`[data-seat-id="${player.id}"]`) || dom.topSeatsStrip);
+
+        SoundFX.card();
+        animateCardFlight(sourceEl, dom.feltDiscardCenter, played, m.side, () => {
+          if (!state.match) return;
+          m.discardPile.push(played);
+          m.activeColor = chosenCol || (f.color !== 'wild' ? f.color : (m.side === 'dark' ? 'pink' : 'red'));
+          state.selectedCardUid = null;
+
+          pushLog(`${player.name} played ${f.label} (${COL_THEME[m.activeColor].label}).`, 'text-white font-semibold');
+
+          if (player.hand.length === 1) {
+            if (!player.isHuman) {
+              player.calledUno = Math.random() < 0.72;
+              if (player.calledUno) {
+                SoundFX.uno();
+                burstStars(5);
+                showToast(`🔔 ${player.name} called UNO!`);
+              }
+            } else if (player.calledUno) {
+              SoundFX.uno();
+              burstStars(5);
+              showToast(`🔔 ${player.name} called UNO!`);
+            }
+          } else {
+            player.calledUno = false;
+          }
+
+          if (player.hand.length === 0) {
+            state.turnLocked = false;
+            checkWinCondition();
+            return;
+          }
+
+          runCardEffect(playerIdx, f);
+        });
+      }
+
+      function runCardEffect(actorIdx, f) {
+        const m = state.match;
+        const actor = m.players[actorIdx];
+        const aliveCount = alivePlayers().length;
+        const effectDelay = getPace().effectPauseMs;
+
+        if (f.type === 'draw' || f.type === 'wild_draw') {
+          const amt = f.drawCount || 2;
+          if (m.stacking) {
+            m.pendingDraw += amt;
+            m.pendingDrawRank = Math.max(m.pendingDrawRank || 0, amt);
+            burstStars(4);
+            showToast(`Draw penalty stacked: +${m.pendingDraw} (min +${m.pendingDrawRank})!`);
+            pushLog(`${actor.name} stacked +${amt} -> total +${m.pendingDraw}.`, 'text-rose-300 font-bold');
+            renderLounge();
+            effectTimer = setTimeout(() => advanceTurn(1), effectDelay * 0.65);
+          } else {
+            const victim = m.players[stepSeatIndex(actorIdx, 1)];
+            drawMany(victim, amt, f.label);
+            renderLounge();
+            effectTimer = setTimeout(() => advanceTurn(2), effectDelay);
+          }
+          return;
+        }
+
+        if (f.type === 'wild_draw_color') {
+          const victim = m.players[stepSeatIndex(actorIdx, 1)];
+          const targetCol = m.activeColor;
+          let count = 0;
+          let guard = 0;
+          while (guard < 40) {
+            const c = drawCardInto(victim);
+            if (!c) break;
+            count++;
+            if (faceOf(c, m.side).color === targetCol) break;
+            guard++;
+          }
+          SoundFX.buzz();
+          showToast(`${victim.name} drew ${count} for ${COL_THEME[targetCol].label}!`);
+          pushLog(`${victim.name} drew ${count} for ${COL_THEME[targetCol].label}.`, 'text-purple-300 font-semibold');
+          check25CardKnockout(victim);
+          renderLounge();
+          effectTimer = setTimeout(() => advanceTurn(2), effectDelay);
+          return;
+        }
+
+        if (f.type === 'flip' && m.cfg.usesFlip) {
+          m.side = m.side === 'light' ? 'dark' : 'light';
+          const pal = m.side === 'dark' ? DARK_COLS : LIGHT_COLS;
+          m.activeColor = pal[Math.floor(Math.random() * pal.length)];
+          SoundFX.flip(m.side === 'dark');
+          dom.loungeFeltTable.classList.add('flip-transition-flash');
+          setTimeout(() => dom.loungeFeltTable.classList.remove('flip-transition-flash'), 650);
+          showToast(m.side === 'dark' ? '⟳ DARK SIDE ACTIVE!' : '⟳ LIGHT SIDE ACTIVE!');
+          pushLog(`⟳ Flipped to ${m.side === 'dark' ? 'Dark Side' : 'Light Side'}.`, 'text-fuchsia-300 font-bold');
+          renderLounge();
+          effectTimer = setTimeout(() => advanceTurn(1), effectDelay);
+          return;
+        }
+
+        if (f.type === 'skip_all') {
+          burstStars(5);
+          showToast(`⊘⊘ Skip Everyone! ${actor.name} plays again!`);
+          m.hasDrawn = false;
+          renderLounge();
+          effectTimer = setTimeout(() => {
+            state.turnLocked = false;
+            renderLounge();
+            announceCurrentTurnChange();
+            scheduleBotIfNeeded();
+          }, effectDelay);
+          return;
+        }
+
+        if (f.type === 'discard_color') {
+          const dumped = [];
+          const kept = [];
+          actor.hand.forEach((c) => {
+            if (faceOf(c, m.side).color === m.activeColor) dumped.push(c);
+            else kept.push(c);
+          });
+          if (dumped.length > 0) {
+            actor.hand = kept;
+            m.discardPile.push(...dumped);
+            burstStars(5);
+            showToast(`⌘ ${actor.name} discarded ${dumped.length} ${COL_THEME[m.activeColor].label}!`);
+            pushLog(`${actor.name} discarded ${dumped.length} extra ${COL_THEME[m.activeColor].label}.`, 'text-emerald-300 font-semibold');
+            if (actor.hand.length === 0) {
+              state.turnLocked = false;
+              checkWinCondition();
+              return;
+            }
+          }
+          renderLounge();
+          effectTimer = setTimeout(() => advanceTurn(1), effectDelay * 0.7);
+          return;
+        }
+
+        if (f.type === 'reverse') {
+          if (aliveCount === 2) {
+            showToast('⇄ Reverse acts as Skip (2P)!');
+            renderLounge();
+            effectTimer = setTimeout(() => advanceTurn(2), effectDelay * 0.75);
+          } else {
+            m.direction *= -1;
+            showToast(m.direction === 1 ? '⇄ Clockwise' : '⇄ Counter-Clockwise');
+            renderLounge();
+            effectTimer = setTimeout(() => advanceTurn(1), effectDelay * 0.65);
+          }
+          return;
+        }
+
+        if (f.type === 'skip') {
+          const skipped = m.players[stepSeatIndex(actorIdx, 1)];
+          showToast(`⊘ ${skipped.name} skipped!`);
+          renderLounge();
+          effectTimer = setTimeout(() => advanceTurn(2), effectDelay * 0.75);
+          return;
+        }
+
+        if (m.sevenZero && f.type === 'number' && (f.value === 7 || f.value === 0)) {
+          if (f.value === 7) {
+            const targets = m.players.filter((p) => p.id !== actor.id && !p.eliminated);
+            if (targets.length > 0) {
+              if (actor.isHuman) {
+                state.turnLocked = false;
+                m.pendingSwapActor = actorIdx;
+                openSwapTargetModal(targets);
+                return;
+              } else {
+                targets.sort((a, b) => a.hand.length - b.hand.length);
+                applySwapHands(actorIdx, targets[0].id);
+                return;
+              }
+            }
+          } else if (f.value === 0) {
+            applyRotateHands(actorIdx);
+            return;
+          }
+        }
+
+        advanceTurn(1);
+      }
+
+      function applySwapHands(actorIdx, targetId) {
+        const m = state.match;
+        const actor = m.players[actorIdx];
+        const target = m.players[targetId];
+        if (!actor || !target || target.eliminated) {
+          advanceTurn(1);
+          return;
+        }
+        const tmp = actor.hand;
+        actor.hand = target.hand;
+        target.hand = tmp;
+        actor.calledUno = false;
+        target.calledUno = false;
+        SoundFX.flip(false);
+        burstStars(5);
+        showToast(`🔄 ${actor.name} swapped hands with ${target.name}!`);
+        pushLog(`🔄 ${actor.name} swapped hands with ${target.name}.`, 'text-sky-300 font-semibold');
+        check25CardKnockout(actor);
+        check25CardKnockout(target);
+        renderLounge();
+        checkWinCondition();
+        if (!m.winner) {
+          effectTimer = setTimeout(() => advanceTurn(1), getPace().effectPauseMs * 0.8);
+        }
+      }
+
+      function applyRotateHands(actorIdx) {
+        const m = state.match;
+        const ring = [];
+        let c = actorIdx;
+        for (let i = 0; i < m.players.length; i++) {
+          if (!m.players[c].eliminated) ring.push(m.players[c]);
+          c = (c + m.direction + m.players.length) % m.players.length;
+        }
+        if (ring.length < 2) {
+          advanceTurn(1);
+          return;
+        }
+        const snapshot = ring.map((p) => p.hand);
+        for (let i = 0; i < ring.length; i++) {
+          ring[(i + 1) % ring.length].hand = snapshot[i];
+          ring[(i + 1) % ring.length].calledUno = false;
+        }
+        SoundFX.flip(false);
+        burstStars(5);
+        showToast('🔃 All hands rotated!');
+        pushLog('🔃 All hands rotated on 0 card.', 'text-[#ffd54f] font-semibold');
+        ring.forEach(check25CardKnockout);
+        renderLounge();
+        checkWinCondition();
+        if (!m.winner) {
+          effectTimer = setTimeout(() => advanceTurn(1), getPace().effectPauseMs * 0.8);
+        }
+      }
+
+      function handleDrawClick() {
+        const m = state.match;
+        if (!m || m.winner || state.turnLocked) return;
+        const cur = currentTurnPlayer();
+        if (!cur || !cur.isHuman) {
+          showToast('Wait for your turn to draw.');
+          return;
+        }
+
+        clearTimeout(autoDrawTimer);
+
+        if (m.pendingDraw > 0) {
+          state.turnLocked = true;
+          const amt = m.pendingDraw;
+          m.pendingDraw = 0;
+          m.pendingDrawRank = 0;
+          animateCardFlight(dom.btnFeltDrawDeck, dom['my-hand'], null, m.side, () => {
+            if (!state.match) return;
+            drawMany(cur, amt, 'draw stack');
+            renderLounge();
+            if (!m.winner) {
+              effectTimer = setTimeout(() => advanceTurn(1), getPace().effectPauseMs * 0.65);
+            }
+          });
+          return;
+        }
+
+        if (m.hasDrawn) {
+          showToast('Already drew this turn. Play or Pass.');
+          return;
+        }
+
+        state.turnLocked = true;
+        animateCardFlight(dom.btnFeltDrawDeck, dom['my-hand'], null, m.side, () => {
+          if (!state.match) return;
+          const drawn = drawCardInto(cur);
+          if (!drawn) {
+            advanceTurn(1);
+            return;
+          }
+          SoundFX.draw();
+          pushLog(`${cur.name} drew 1 card.`);
+          check25CardKnockout(cur);
+          if (m.winner) {
+            state.turnLocked = false;
+            return;
+          }
+
+          m.hasDrawn = true;
+          state.turnLocked = false;
+          if (isPlayableCard(drawn)) {
+            showToast('Drawn card is playable! Play or Pass.');
+            renderLounge();
+          } else {
+            renderLounge();
+            effectTimer = setTimeout(() => advanceTurn(1), 520);
+          }
+        });
+      }
+
+      function handlePassClick() {
+        const m = state.match;
+        if (!m || m.winner || state.turnLocked) return;
+        const cur = currentTurnPlayer();
+        if (!cur || !cur.isHuman || !m.hasDrawn) return;
+        pushLog(`${cur.name} passed turn.`);
+        advanceTurn(1);
+      }
+
+      function handleCallUno() {
+        const m = state.match;
+        if (!m || m.winner) return;
+        const human = m.players.find((p) => p.isHuman && !p.eliminated);
+        if (!human) return;
+        if (human.hand.length <= 2) {
+          human.calledUno = true;
+          SoundFX.uno();
+          burstStars(6);
+          showToast(`🔔 ${human.name} called UNO!`);
+          pushLog(`🔔 ${human.name} called UNO!`, 'text-[#ffd54f] font-bold');
+          renderLounge();
+        } else {
+          showToast('Press CALL UNO when you have 1 or 2 cards!');
+        }
+      }
+
+      function handleCatchUno() {
+        const m = state.match;
+        if (!m || m.winner) return;
+        const target = m.players.find((p) => !p.eliminated && !p.isHuman && p.hand.length === 1 && !p.calledUno);
+        if (!target) return;
+        target.calledUno = true;
+        SoundFX.buzz();
+        drawMany(target, 2, 'caught without UNO');
+        showToast(`🎯 Caught ${target.name}! +2 cards!`);
+        if (!m.winner) renderLounge();
+      }
+
+      // Robot AI
+      function pickBotColor(bot) {
+        const pal = state.match.side === 'dark' ? DARK_COLS : LIGHT_COLS;
+        const freq = {};
+        pal.forEach((c) => { freq[c] = 0; });
+        bot.hand.forEach((c) => {
+          const col = faceOf(c, state.match.side).color;
+          if (freq[col] !== undefined) freq[col]++;
+        });
+        let best = pal[0];
+        let max = -1;
+        pal.forEach((c) => {
+          if (freq[c] > max) { max = freq[c]; best = c; }
+        });
+        return best;
+      }
+
+      function scheduleBotIfNeeded() {
+        clearTimeout(botTimer);
+        const m = state.match;
+        if (!m || m.winner) return;
+        const cur = currentTurnPlayer();
+        if (!cur || cur.eliminated || cur.isHuman) return;
+        botTimer = setTimeout(() => runBotMove(cur), getPace().botThinkMs);
+      }
+
+      function runBotMove(bot) {
+        const m = state.match;
+        if (!m || m.winner || bot.eliminated || state.turnLocked) return;
+
+        const uncalled = m.players.find((p) => !p.eliminated && !p.isHuman && p.id !== bot.id && p.hand.length === 1 && !p.calledUno);
+        if (uncalled && Math.random() < 0.35) {
+          uncalled.calledUno = true;
+          drawMany(uncalled, 2, 'caught without UNO');
+          if (m.winner) return;
+        }
+
+        const playable = bot.hand.filter((c) => isPlayableCard(c));
+        if (playable.length > 0) {
+          playable.sort((a, b) => (faceOf(a, m.side).color === 'wild' ? 1 : 0) - (faceOf(b, m.side).color === 'wild' ? 1 : 0));
+          playPlayerCard(bot.id, playable[0].uid);
+          return;
+        }
+
+        const targetSeatEl = dom.topSeatsStrip.querySelector(`[data-seat-id="${bot.id}"]`) || dom.topSeatsStrip;
+
+        if (m.pendingDraw > 0) {
+          state.turnLocked = true;
+          const amt = m.pendingDraw;
+          m.pendingDraw = 0;
+          m.pendingDrawRank = 0;
+          animateCardFlight(dom.btnFeltDrawDeck, targetSeatEl, null, m.side, () => {
+            if (!state.match) return;
+            drawMany(bot, amt, 'draw stack');
+            renderLounge();
+            if (!m.winner) {
+              effectTimer = setTimeout(() => advanceTurn(1), getPace().effectPauseMs * 0.65);
+            }
+          });
+          return;
+        }
+
+        state.turnLocked = true;
+        animateCardFlight(dom.btnFeltDrawDeck, targetSeatEl, null, m.side, () => {
+          if (!state.match) return;
+          const drawn = drawCardInto(bot);
+          if (!drawn) {
+            advanceTurn(1);
+            return;
+          }
+          SoundFX.draw();
+          pushLog(`${bot.name} drew 1 card.`);
+          check25CardKnockout(bot);
+          if (m.winner) {
+            state.turnLocked = false;
+            return;
+          }
+
+          renderLounge();
+          if (isPlayableCard(drawn)) {
+            botTimer = setTimeout(() => {
+              state.turnLocked = false;
+              if (state.match && !state.match.winner && !bot.eliminated) {
+                playPlayerCard(bot.id, drawn.uid);
+              }
+            }, getPace().botPostDrawMs);
+          } else {
+            botTimer = setTimeout(() => advanceTurn(1), getPace().botPostDrawMs * 0.75);
+          }
+        });
+      }
+
+      // Modals: Wild Color, Swap Target, Chat Log
+      function openWildColorModal() {
+        const pal = state.match.side === 'dark' ? DARK_COLS : LIGHT_COLS;
+        dom.wildColorChoices.innerHTML = '';
+        pal.forEach((colKey) => {
+          const th = COL_THEME[colKey];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('data-color', colKey);
+          btn.className = `gold-ctrl py-3 px-4 rounded-xl border font-black text-xs sm:text-sm uppercase flex items-center justify-center gap-2 ${th.card}`;
+          btn.innerHTML = `<span class="w-4 h-4 rounded-full bg-white/35 border border-white pointer-events-none"></span><span class="pointer-events-none">${th.label}</span>`;
+          btn.addEventListener('click', () => {
+            SoundFX.click();
+            btn.classList.add('selected', 'is-active');
+            setOverlayOpen(dom.wildColorModal, false);
+            const pending = state.match.pendingWild;
+            state.match.pendingWild = null;
+            if (pending) {
+              finishPlay(pending.playerIdx, pending.uid, colKey);
+            }
+          });
+          dom.wildColorChoices.appendChild(btn);
+        });
+        setOverlayOpen(dom.wildColorModal, true);
+      }
+
+      function openSwapTargetModal(candidates) {
+        dom.swapTargetChoices.innerHTML = '';
+        candidates.forEach((t) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('data-swap-target', String(t.id));
+          btn.className = 'gold-ctrl w-full flex items-center justify-between p-3 rounded-xl bg-slate-800 border border-slate-700 text-left';
+          btn.innerHTML = `
+            <span class="font-extrabold text-white text-xs sm:text-sm pointer-events-none">${t.avatar} ${t.name}</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-950 text-[#ffd54f] font-black text-xs pointer-events-none">${t.hand.length} cards</span>
+          `;
+          btn.addEventListener('click', () => {
+            SoundFX.click();
+            btn.classList.add('selected', 'is-active');
+            setOverlayOpen(dom.swapTargetModal, false);
+            const actorIdx = state.match.pendingSwapActor;
+            state.match.pendingSwapActor = null;
+            if (typeof actorIdx === 'number') {
+              applySwapHands(actorIdx, t.id);
+            }
+          });
+          dom.swapTargetChoices.appendChild(btn);
+        });
+        setOverlayOpen(dom.swapTargetModal, true);
+      }
+
+      function renderChatLogModal() {
+        if (!state.match) return;
+        dom.chatModalTitle.textContent = `Round ${state.match.round} • ${state.match.cfg.name}`;
+        dom.chatModalLogList.innerHTML = '';
+        state.match.logs.forEach((l) => {
+          const item = document.createElement('div');
+          item.className = `p-2 rounded-lg bg-slate-950/80 border border-slate-800 ${l.cls}`;
+          item.innerHTML = `<span class="text-[10px] text-slate-500 mr-1.5">[${l.stamp}]</span><span>${l.text}</span>`;
+          dom.chatModalLogList.appendChild(item);
+        });
+      }
+
+      function buildCardNode(card, side, opts = {}) {
+        const f = faceOf(card, side);
+        const th = COL_THEME[f.color] || COL_THEME.wild;
+        const sizeCls = opts.small ? 'w-12 h-18 sm:w-14 sm:h-20 text-xs' : 'w-16 h-24 sm:w-20 sm:h-28 text-sm';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        if (card && card.uid) btn.setAttribute('data-card-uid', card.uid);
+        btn.className = `hand-card uno-card ${sizeCls} ${th.card} border-2 shrink-0 flex flex-col justify-between p-1.5 animate-cardPop ${
+          opts.playable ? 'uno-card-playable is-active' : ''
+        } ${opts.selected ? 'is-selected-gold selected' : ''} ${opts.dimmed ? 'opacity-55' : ''}`;
+
+        if (opts.disabled) {
+          btn.disabled = true;
+        }
+
+        btn.innerHTML = `
+          <span class="relative z-10 font-black leading-none self-start drop-shadow pointer-events-none">${f.code}</span>
+          <div class="uno-card-oval"></div>
+          <div class="relative z-10 flex flex-col items-center justify-center text-center my-auto leading-tight pointer-events-none">
+            <span class="font-black drop-shadow ${opts.small ? 'text-base sm:text-lg' : 'text-lg sm:text-2xl'}">${f.code}</span>
+            <span class="font-bold uppercase tracking-tight opacity-95 drop-shadow text-[8px] sm:text-[9px]">${f.label}</span>
+          </div>
+          <span class="relative z-10 font-black leading-none self-end rotate-180 drop-shadow pointer-events-none">${f.code}</span>
+        `;
+
+        if (!opts.disabled && card && card.uid) {
+          btn.addEventListener('click', () => {
+            if (!state.match) return;
+            const cur = currentTurnPlayer();
+            if (cur && cur.isHuman) {
+              playPlayerCard(cur.id, card.uid);
+            }
+          });
+        }
+
+        return btn;
+      }
+
+      function renderLounge() {
+        const m = state.match;
+        if (!m) return;
+
+        const isDark = m.side === 'dark';
+        dom.loungeFeltTable.className = `${
+          isDark ? 'green-felt-dark-oval' : 'green-felt-oval'
+        } relative z-20 w-full max-w-6xl mx-auto my-auto h-[72dvh] sm:h-[76dvh] rounded-[3.2rem] sm:rounded-[9999px] border-[6px] border-[#5b3818] flex flex-col justify-between px-3 sm:px-8 py-3 sm:py-5 transition-colors duration-500`;
+        dom.feltWatermarkText.textContent = isDark ? 'FLIP' : 'UNO';
+
+        if (dom['turn-arrows']) {
+          dom['turn-arrows'].style.transform = m.direction === 1 ? 'scaleX(1)' : 'scaleX(-1)';
+        }
+
+        if (m.pendingDraw > 0) {
+          dom.feltDrawBadge.textContent = `+${m.pendingDraw}`;
+          dom.feltDrawBadge.className = 'mt-1 px-2 py-0.5 rounded bg-rose-600 text-[10px] font-black text-white border border-[#ffd54f] pointer-events-none';
+          if (dom.feltStackBadge) {
+            dom.feltStackBadge.classList.remove('hidden');
+            dom.feltStackBadge.textContent = `STACK +${m.pendingDraw} (≥+${m.pendingDrawRank || 2})`;
+          }
+        } else {
+          dom.feltDrawBadge.textContent = `${m.drawPile.length}`;
+          dom.feltDrawBadge.className = 'mt-1 px-1.5 py-0.5 rounded bg-black/80 text-[9px] font-extrabold text-[#ffd54f] pointer-events-none';
+          if (dom.feltStackBadge) {
+            dom.feltStackBadge.classList.add('hidden');
+          }
+        }
+
+        const cTh = COL_THEME[m.activeColor] || COL_THEME.red;
+        dom.feltColorDot.className = `w-3.5 h-3.5 rounded-full ${cTh.dot} border border-white`;
+        dom.feltColorName.textContent = cTh.label.toUpperCase();
+
+        dom.feltDiscardCenter.innerHTML = '';
+        const topCard = m.discardPile[m.discardPile.length - 1];
+        if (topCard) {
+          dom.feltDiscardCenter.appendChild(buildCardNode(topCard, m.side, { disabled: true }));
+        }
+
+        const cur = currentTurnPlayer();
+        const humanSeat = m.players.find((p) => p.isHuman && !p.eliminated);
+        const focusPlayer = cur && cur.isHuman ? cur : (humanSeat || cur);
+
+        dom.topSeatsStrip.innerHTML = '';
+        m.players.forEach((p, idx) => {
+          if (focusPlayer && p.id === focusPlayer.id) return;
+          const isTurn = cur && cur.id === p.id && !p.eliminated;
+          const seatBox = document.createElement('div');
+          seatBox.setAttribute('data-seat-id', String(p.id));
+          seatBox.className = `flex items-center gap-1.5 sm:gap-2 px-2 py-1 rounded-2xl transition-all duration-300 ${
+            p.eliminated ? 'opacity-45' : isTurn ? 'ring-2 ring-[#ffd54f] bg-black/45 shadow-lg animate-turnRingSweep' : ''
+          }`;
+
+          const miniFan = !p.eliminated
+            ? Array.from({ length: Math.min(p.hand.length, 6) })
+                .map((_, k) => {
+                  const rot = (k - 2.5) * 8;
+                  return `<span class="inline-block w-5 h-7 sm:w-6 sm:h-9 rounded card-back-uno -ml-2 first:ml-0 shadow" style="transform: rotate(${rot}deg)"></span>`;
+                })
+                .join('')
+            : '';
+
+          const pillCls = idx % 2 === 0 ? 'nameplate-red' : 'nameplate-blue';
+          const unoPill = !p.eliminated && p.hand.length === 1
+            ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase ${
+                p.calledUno ? 'bg-emerald-400 text-slate-950' : 'bg-rose-600 text-white animate-pulse'
+              }">${p.calledUno ? 'UNO' : '!UNO'}</span>`
+            : '';
+
+          seatBox.innerHTML = `
+            <div class="flex flex-col items-center">
+              <div class="relative w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-amber-200 to-emerald-700 border-2 ${
+                isTurn ? 'border-[#ffd54f]' : 'border-white/80'
+              } flex items-center justify-center text-lg sm:text-xl shadow-lg">
+                ${p.avatar}
+                ${idx === 0 ? '<span class="absolute -top-2 -right-1.5 text-xs">🏆</span>' : ''}
+              </div>
+              <div class="mt-1 flex items-center gap-1 px-2 py-0.5 rounded-full border border-white/50 ${pillCls}">
+                <span class="w-3.5 h-3.5 rounded-full bg-emerald-400 text-slate-950 font-black text-[9px] flex items-center justify-center">U</span>
+                <span class="text-[10px] sm:text-xs font-extrabold text-white max-w-[74px] truncate">${p.name}</span>
+                ${unoPill}
+              </div>
+            </div>
+            <div class="flex items-center pl-1">
+              <div class="flex items-center">${miniFan}</div>
+              <span class="ml-1.5 px-1.5 py-0.5 rounded-full bg-black/65 text-[#ffd54f] font-black text-[10px] border border-[#ffd54f]/40">
+                ${p.eliminated ? 'OUT' : p.hand.length}
+              </span>
+            </div>
+          `;
+          dom.topSeatsStrip.appendChild(seatBox);
+        });
+
+        const canPass = !!(cur && cur.isHuman && m.hasDrawn && m.pendingDraw === 0);
+        dom.btnFeltPassTurn.classList.toggle('hidden', !canPass);
+
+        const canCatch = m.players.some((p) => !p.eliminated && !p.isHuman && p.hand.length === 1 && !p.calledUno);
+        dom.btnFeltCatchUno.classList.toggle('hidden', !canCatch);
+
+        const canCall = !!(humanSeat && humanSeat.hand.length <= 2 && !humanSeat.calledUno);
+        dom.btnFeltCallUno.classList.toggle('animate-goldPulse', canCall);
+
+        const handRow = dom['my-hand'];
+        handRow.innerHTML = '';
+        dom.bottomHumanSeatBadge.innerHTML = '';
+
+        if (!focusPlayer) return;
+
+        const isMyTurn = !!(cur && cur.id === focusPlayer.id && focusPlayer.isHuman && !m.winner);
+        if (dom.yourTurnBannerPill) {
+          dom.yourTurnBannerPill.classList.toggle('hidden', !isMyTurn);
+        }
+        handRow.classList.toggle('your-turn-hand-ring', isMyTurn);
+
+        const activeHumans = m.players.filter((p) => !p.eliminated && p.isHuman).length;
+        const showCurtain = activeHumans > 1 && focusPlayer.isHuman && !state.handRevealed;
+
+        setOverlayOpen(dom.feltPrivacyCurtain, showCurtain);
+        dom.feltPrivacyLabel.textContent = `${focusPlayer.name}'s Private Hand`;
+
+        if (!showCurtain) {
+          const totalCards = focusPlayer.hand.length;
+          focusPlayer.hand.forEach((card, i) => {
+            const playable = isMyTurn && isPlayableCard(card);
+            const node = buildCardNode(card, m.side, {
+              small: true,
+              playable,
+              selected: state.selectedCardUid === card.uid,
+              dimmed: isMyTurn && !playable,
+              disabled: !playable
+            });
+
+            const centerOffset = i - (totalCards - 1) / 2;
+            const deg = Math.max(-14, Math.min(14, centerOffset * 2.4));
+            node.style.transform = `rotate(${deg.toFixed(1)}deg)`;
+            handRow.appendChild(node);
+          });
+        }
+
+        const bPillCls = focusPlayer.id % 2 === 0 ? 'nameplate-red' : 'nameplate-blue';
+        dom.bottomHumanSeatBadge.innerHTML = `
+          <div class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-amber-200 to-emerald-700 border-2 ${
+            isMyTurn ? 'border-[#ffd54f] animate-yourTurnPulse' : 'border-white/80'
+          } flex items-center justify-center text-xl shadow-lg">
+            ${focusPlayer.avatar}
+            ${focusPlayer.id === 0 ? '<span class="absolute -top-2 -right-1.5 text-xs">🏆</span>' : ''}
+          </div>
+          <div class="flex items-center gap-1.5 px-3 py-1 rounded-full border ${
+            isMyTurn ? 'border-[#ffd54f] ring-2 ring-[#ffd54f]/70' : 'border-white/50'
+          } ${bPillCls}">
+            <span class="w-4 h-4 rounded-full bg-emerald-400 text-slate-950 font-black text-[10px] flex items-center justify-center">U</span>
+            <span class="text-xs font-extrabold text-white">${focusPlayer.name}</span>
+            <span class="text-[10px] font-black text-[#ffd54f]">(${focusPlayer.hand.length})</span>
+            ${isMyTurn ? '<span class="px-1.5 py-0.5 rounded bg-[#ffd54f] text-slate-950 text-[9px] font-black uppercase">YOUR TURN</span>' : ''}
+          </div>
+        `;
+        paintTurnCountdown();
+      }
+
+      function toggleSound() {
+        const next = !SoundFX.isEnabled();
+        SoundFX.setEnabled(next);
+        if (dom.lobbySoundIcon) dom.lobbySoundIcon.textContent = next ? '🔊' : '🔇';
+        if (dom.lobbySoundText) dom.lobbySoundText.textContent = next ? 'Sound On' : 'Muted';
+        if (dom.feltSoundGlyph) dom.feltSoundGlyph.textContent = next ? '🔊' : '🔇';
+        if (dom.btnLobbySound) dom.btnLobbySound.classList.toggle('is-active', next);
+        if (dom.btnFeltSoundBadge) dom.btnFeltSoundBadge.classList.toggle('is-active', next);
+        showToast(next ? 'Sound On' : 'Muted');
+      }
+
+      function executeNamedAction(action) {
+        switch (action) {
+          case 'toggle-sound':
+            toggleSound();
+            break;
+          case 'open-rules':
+            SoundFX.click();
+            switchRuleTab('international');
+            setOverlayOpen(dom.gearMenuModal, true);
+            break;
+          case 'open-settings':
+            SoundFX.click();
+            switchRuleTab('controls');
+            setOverlayOpen(dom.gearMenuModal, true);
+            break;
+          case 'close-settings':
+            SoundFX.click();
+            setOverlayOpen(dom.gearMenuModal, false);
+            break;
+          case 'create-room-key': {
+            SoundFX.click();
+            const newKey = makeRoomKey();
+            state.roomKey = newKey;
+            if (dom.lobbyRoomKeyInput) dom.lobbyRoomKeyInput.value = newKey;
+            if (dom.lobbyKeyPreview) dom.lobbyKeyPreview.textContent = `Key: ${newKey}`;
+            if (dom.lobbyRoomKeyPill) dom.lobbyRoomKeyPill.textContent = `KEY: ${newKey}`;
+            showToast(`Room Key ${newKey} created!`);
+            sendRoomSync('key_sync');
+            break;
+          }
+          case 'copy-room-key':
+            SoundFX.click();
+            copyTextSafe(state.roomKey, `Copied Room Key: ${state.roomKey}`);
+            break;
+          case 'join-room-key': {
+            SoundFX.click();
+            const entered = String(dom.lobbyRoomKeyInput?.value || '').trim().toUpperCase();
+            if (!entered || entered.length < 3) {
+              showToast('Enter a valid Room Key first.');
+              return;
+            }
+            state.roomKey = entered;
+            if (dom.lobbyKeyPreview) dom.lobbyKeyPreview.textContent = `Key: ${entered}`;
+            if (dom.lobbyRoomKeyPill) dom.lobbyRoomKeyPill.textContent = `KEY: ${entered}`;
+            showToast(`Joined Room Key ${entered}!`);
+            sendRoomSync('key_sync');
+            break;
+          }
+          case 'toggle-stack':
+            SoundFX.click();
+            state.setup.stacking = !state.setup.stacking;
+            renderLobbyModifiers();
+            showToast(`Draw Stacking: ${state.setup.stacking ? 'ON' : 'OFF'}`);
+            break;
+          case 'toggle-seven-zero':
+            SoundFX.click();
+            state.setup.sevenZero = !state.setup.sevenZero;
+            renderLobbyModifiers();
+            showToast(`7-0 Swap/Pass: ${state.setup.sevenZero ? 'ON' : 'OFF'}`);
+            break;
+          case 'toggle-landscape':
+            SoundFX.click();
+            state.landscapePromptEnabled = !state.landscapePromptEnabled;
+            renderLobbyModifiers();
+            showToast(`Phone Tilt Prompt: ${state.landscapePromptEnabled ? 'ON' : 'OFF'}`);
+            break;
+          case 'fill-robots':
+            SoundFX.click();
+            state.setup.seats.forEach((s, idx) => {
+              if (idx === 0) return;
+              s.role = 'bot';
+              s.name = BOT_POOL[(idx - 1) % BOT_POOL.length];
+            });
+            renderLobbySeats();
+            showToast('Filled rival seats with Robot AI!');
+            break;
+          case 'start-match':
+          case 'restart-match':
+            SoundFX.click();
+            launchGame();
+            break;
+          case 'return-lobby':
+            SoundFX.click();
+            exitToLobby();
+            break;
+          case 'lock-landscape':
+            SoundFX.click();
+            requestLandscapeLock();
+            break;
+          case 'continue-portrait':
+            SoundFX.click();
+            state.landscapeDismissedForMatch = true;
+            setOverlayOpen(dom.landscapeRotatePrompt, false);
+            break;
+          case 'skip-vs':
+            SoundFX.click();
+            if (typeof dom._dismissVsIntro === 'function') dom._dismissVsIntro();
+            break;
+          case 'toggle-clock':
+            SoundFX.click();
+            state.timerCountdown = !state.timerCountdown;
+            if (state.match && dom.loungeClockText) {
+              dom.loungeClockText.textContent = formatClock(
+                state.timerCountdown ? state.match.secondsLeft : state.match.secondsElapsed
+              );
+            }
+            break;
+          case 'cycle-pace': {
+            SoundFX.click();
+            const nextIdx = (PACE_ORDER.indexOf(state.setup.paceId) + 1) % PACE_ORDER.length;
+            state.setup.paceId = PACE_ORDER[nextIdx];
+            renderLobbyModifiers();
+            showToast(`Pace: ${getPace().label}`);
+            break;
+          }
+          case 'draw-card':
+            handleDrawClick();
+            break;
+          case 'pass-turn':
+            handlePassClick();
+            break;
+          case 'call-uno':
+            handleCallUno();
+            break;
+          case 'catch-uno':
+            handleCatchUno();
+            break;
+          case 'reveal-hand':
+            SoundFX.click();
+            state.handRevealed = true;
+            renderLounge();
+            break;
+          case 'open-chat':
+            SoundFX.click();
+            renderChatLogModal();
+            setOverlayOpen(dom.chatLogModal, true);
+            break;
+          case 'close-chat':
+            SoundFX.click();
+            setOverlayOpen(dom.chatLogModal, false);
+            break;
+        }
+      }
+
+      // Direct + PointerUp + Keyboard + Delegated Binding so NO button can fail
+      function bindAllEvents() {
+        document.addEventListener('pointerdown', (e) => {
+          const ctrl = e.target.closest('.gold-ctrl, button, [role="button"], .hand-card');
+          if (ctrl && !ctrl.disabled) ctrl.classList.add('is-pressed');
+        }, { passive: true });
+
+        const clearPress = () => {
+          document.querySelectorAll('.gold-ctrl.is-pressed, .is-pressed').forEach((el) => el.classList.remove('is-pressed'));
+        };
+        document.addEventListener('pointerup', clearPress, { passive: true });
+        document.addEventListener('pointercancel', clearPress, { passive: true });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          const el = document.activeElement;
+          if (!el || el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') return;
+          const target = el.closest('[data-action], [data-card-uid], [data-mode], [data-seats], [data-pace], [data-lobby-tab], [data-rule-tab], [data-chat], [data-color], [data-swap-target], [data-avatar], button');
+          if (target) {
+            e.preventDefault();
+            target.click();
+          }
+        });
+
+        window.addEventListener('resize', syncLandscapePromptVisibility);
+        window.addEventListener('orientationchange', syncLandscapePromptVisibility);
+
+        if (dom.lobbyPlayerNameInput) {
+          dom.lobbyPlayerNameInput.addEventListener('input', (e) => {
+            const val = e.target.value.trim() || 'Player 1';
+            state.setup.playerName = val;
+            if (state.setup.seats[0]) {
+              state.setup.seats[0].name = val;
+              const firstSeatInput = dom.lobbySeatsList?.querySelector('[data-seat-name-idx="0"]');
+              if (firstSeatInput) firstSeatInput.value = val;
+            }
+          });
+          dom.lobbyPlayerNameInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              executeNamedAction('start-match');
+            }
+          });
+        }
+
+        if (dom.lobbyRoomKeyInput) {
+          dom.lobbyRoomKeyInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              executeNamedAction('join-room-key');
+            }
+          });
+        }
+
+        if (dom.lobbySeatSlider) {
+          dom.lobbySeatSlider.addEventListener('input', (e) => {
+            setSeatCount(Number(e.target.value));
+            renderLobbySeats();
+            sendRoomSync('seat_count');
+          });
+        }
+
+        // Direct click listeners on every named button ID
+        const directActions = [
+          [dom.btnLobbyRules, 'open-rules'],
+          [dom.btnLobbySound, 'toggle-sound'],
+          [dom.btnCreateRoomKey, 'create-room-key'],
+          [dom.btnCopyRoomKey, 'copy-room-key'],
+          [dom.btnJoinRoomKey, 'join-room-key'],
+          [dom.btnModStack, 'toggle-stack'],
+          [dom.btnModSevenZero, 'toggle-seven-zero'],
+          [dom.btnModLandscapePrompt, 'toggle-landscape'],
+          [dom.btnSetAllRobots, 'fill-robots'],
+          [dom.btnStartLoungeGame, 'start-match'],
+          [dom.btnTryLandscapeLock, 'lock-landscape'],
+          [dom.btnContinuePortraitNow, 'continue-portrait'],
+          [dom.btnSkipVsIntro, 'skip-vs'],
+          [dom.btnLoungeClock, 'toggle-clock'],
+          [dom.btnTablePauseSpeed, 'cycle-pace'],
+          [dom.btnLoungeGear, 'open-settings'],
+          [dom.btnFeltDrawDeck, 'draw-card'],
+          [dom.btnFeltPassTurn, 'pass-turn'],
+          [dom.btnFeltCatchUno, 'catch-uno'],
+          [dom.btnFeltRevealHand, 'reveal-hand'],
+          [dom.btnFeltChat, 'open-chat'],
+          [dom.btnFeltSoundBadge, 'toggle-sound'],
+          [dom.btnFeltCallUno, 'call-uno'],
+          [dom.btnCloseChatModal, 'close-chat'],
+          [dom.btnCloseGearModal, 'close-settings'],
+          [dom.btnGearRestartMatch, 'restart-match'],
+          [dom.btnGearReturnLobby, 'return-lobby'],
+          [dom.btnVictoryRematch, 'restart-match'],
+          [dom.btnVictoryLobby, 'return-lobby']
+        ];
+
+        directActions.forEach(([btn, act]) => {
+          if (btn) {
+            btn.addEventListener('click', () => {
+              executeNamedAction(act);
+            });
+          }
+        });
+
+        if (dom.btnTabOfflineRobots) {
+          dom.btnTabOfflineRobots.addEventListener('click', () => {
+            SoundFX.click();
+            switchLobbyTab('offline');
+            showToast('Offline Robot Arena selected');
+          });
+        }
+
+        if (dom.btnTabOnlineRoom) {
+          dom.btnTabOnlineRoom.addEventListener('click', () => {
+            SoundFX.click();
+            switchLobbyTab('online');
+            showToast('Online Room Key selected');
+          });
+        }
+
+        document.querySelectorAll('.pcount-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            SoundFX.click();
+            const count = Number(btn.getAttribute('data-seats'));
+            setSeatCount(count);
+            renderLobbySeats();
+            sendRoomSync('seat_count');
+            showToast(`${count} Seats Selected`);
+          });
+        });
+
+        document.querySelectorAll('.pace-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            SoundFX.click();
+            const paceId = btn.getAttribute('data-pace');
+            if (PACE_CONFIG[paceId]) {
+              state.setup.paceId = paceId;
+              renderLobbyModifiers();
+              showToast(`Pace: ${PACE_CONFIG[paceId].label}`);
+            }
+          });
+        });
+
+        document.querySelectorAll('.rule-tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            SoundFX.click();
+            switchRuleTab(btn.getAttribute('data-rule-tab'));
+          });
+        });
+
+        document.querySelectorAll('.chat-phrase-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            SoundFX.click();
+            const phrase = btn.getAttribute('data-chat');
+            const who = state.match?.players.find((p) => p.isHuman)?.name || state.setup.playerName;
+            pushLog(`💬 ${who}: "${phrase}"`, 'text-[#ffd54f] font-semibold');
+            showToast(`"${phrase}"`);
+            renderChatLogModal();
+          });
+        });
+
+        // Delegated fallback for dynamic elements
+        document.addEventListener('click', (e) => {
+          if (e.target.closest('button, [data-action], [data-card-uid], [data-mode], [data-seats], [data-pace], [data-lobby-tab], [data-rule-tab], [data-chat], [data-color], [data-swap-target], [data-avatar]')) {
+            // Direct listeners handle standard buttons; fallback handles any newly created element
+            const dynAction = e.target.closest('[data-action]');
+            if (dynAction && !dynAction.id) {
+              executeNamedAction(dynAction.getAttribute('data-action'));
+            }
+          }
+        });
+
+        if (syncChannel) {
+          syncChannel.onmessage = (ev) => {
+            const msg = ev.data;
+            if (!msg || msg.senderId === clientId) return;
+            if (state.lobbyTab !== 'online' || msg.roomKey !== state.roomKey) return;
+            if (Array.isArray(msg.seats)) {
+              state.setup.seats = msg.seats;
+              state.setup.seatCount = msg.seats.length;
+              renderLobbySeats();
+            }
+            if (msg.modeId && MODES[msg.modeId]) {
+              state.setup.modeId = msg.modeId;
+              renderLobbyModes();
+            }
+            if (msg.type === 'match_started') {
+              launchGame();
+            }
+          };
+        }
+      }
+
+      function init() {
+        cacheDom();
+        setSeatCount(state.setup.seatCount);
+        renderLobbyAvatars();
+        renderLobbyModes();
+        renderLobbyModifiers();
+        renderLobbySeats();
+        switchLobbyTab('offline');
+        bindAllEvents();
+        window.__UNO_READY__ = true;
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
