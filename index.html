@@ -822,7 +822,6 @@
             animation: fadeIn 0.3s;
         }
 
-        /* ==================== UPGRADED CRAB AI & FULLSCREEN GAME ZONE ==================== */
         #crab-ai-launcher {
             position: fixed;
             right: 18px;
@@ -1126,7 +1125,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getDatabase, ref, set, push, onValue, update, remove, get, child, onDisconnect } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+        import { getDatabase, ref, set, push, onValue, update, remove, get, child, onDisconnect, query, orderByChild, equalTo } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
         import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
         const firebaseConfig = {
@@ -1142,6 +1141,7 @@
         const app = initializeApp(firebaseConfig);
         window.db = getDatabase(app);
         const auth = getAuth(app);
+        window.firebaseAuth = auth;
 
         Object.assign(window, {
             rtdbRef: ref,
@@ -1152,7 +1152,10 @@
             rtdbRemove: remove,
             rtdbGet: get,
             rtdbChild: child,
-            rtdbOnDisconnect: onDisconnect
+            rtdbOnDisconnect: onDisconnect,
+            rtdbQuery: query,
+            rtdbOrderByChild: orderByChild,
+            rtdbEqualTo: equalTo
         });
 
         let authReadyPromise = null;
@@ -1385,7 +1388,6 @@
         </div>
     </div>
 
-    <!-- ==================== UPGRADED CRAB AI & FULLSCREEN GAME ZONE ==================== -->
     <div id="crab-ai-launcher" title="Drag to move • Tap to open Crab AI & Game Hub">
         <svg viewBox="0 0 260 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
             <defs>
@@ -1518,6 +1520,37 @@
         const BED_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
         const FIXED_BED_CODES = {};
         let bedKeyRevisions = {};
+        let isVerifiedAdminUid = false;
+        let userFilteredComplaintsUnsub = null;
+        let userFilteredOutpassesUnsub = null;
+
+        function getCurrentAuthUid() {
+            return (window.firebaseAuth && window.firebaseAuth.currentUser && window.firebaseAuth.currentUser.uid) || "";
+        }
+
+        async function refreshAdminStatus() {
+            const uid = getCurrentAuthUid();
+            if (!uid || !isFirebaseReady()) {
+                isVerifiedAdminUid = false;
+                return false;
+            }
+            try {
+                const snap = await window.rtdbGet(window.rtdbRef(window.db, `admins/${uid}`));
+                isVerifiedAdminUid = snap.exists() && snap.val() === true;
+            } catch (e) {
+                isVerifiedAdminUid = false;
+            }
+            return isVerifiedAdminUid;
+        }
+
+        function ensureAdminWriteAllowed(actionLabel = "this action") {
+            if (!isVerifiedAdminUid) {
+                const uid = getCurrentAuthUid() || "unknown";
+                alert(`Admin permission required for ${actionLabel}. Please set "admins/${uid}": true in Firebase Realtime Database.`);
+                return false;
+            }
+            return true;
+        }
 
         function isFirebaseReady() {
             return !!(
@@ -1650,7 +1683,7 @@
                 updatedAt: Date.now()
             };
 
-            if (isFirebaseReady()) {
+            if (isFirebaseReady() && isVerifiedAdminUid) {
                 try {
                     await prepareDbOperation();
                     await window.rtdbSet(window.rtdbRef(window.db, `bed_key_revisions/${rm}/${b}`), {
@@ -1770,7 +1803,6 @@
         let unreadStudentOutpassAlerts = 0;
         let unreadStudentFeeAlerts = 0;
 
-        /* ==================== UPGRADED CRAB AI & FULLSCREEN GAME ZONE ENGINE ==================== */
         const GAMES_LIST = [
             {
                 title: "Chrono Vault Overload",
@@ -2250,7 +2282,7 @@
         }
 
         async function sanitizeRoom101Entries() {
-            if (room101CleanupDone || !registeredStudentsLoaded || !allocationsLoaded || !isFirebaseReady()) return;
+            if (room101CleanupDone || !registeredStudentsLoaded || !allocationsLoaded || !isFirebaseReady() || !isVerifiedAdminUid) return;
             room101CleanupDone = true;
 
             try {
@@ -2302,9 +2334,7 @@
                         delete registeredStudents[rk];
                         if (pk) {
                             await window.rtdbRemove(window.rtdbRef(window.db, `login_locks/${pk}`)).catch(() => {});
-                            await window.rtdbRemove(window.rtdbRef(window.db, `presence/${pk}`)).catch(() => {});
                             delete loginLocks[pk];
-                            delete presence[pk];
                         }
                     }
                 }
@@ -2315,7 +2345,7 @@
         }
 
         async function replaceBedLoginWithNewNumber(room, bed, newPhoneKey) {
-            if (!isFirebaseReady()) return;
+            if (!isFirebaseReady() || !isVerifiedAdminUid) return;
             await prepareDbOperation();
 
             const rm = String(room || "").trim();
@@ -2337,10 +2367,6 @@
                     }
                     await window.rtdbRemove(window.rtdbRef(window.db, `registered_students/${rk}`)).catch(() => {});
                     delete registeredStudents[rk];
-                    if (rkPhone) {
-                        await window.rtdbRemove(window.rtdbRef(window.db, `presence/${rkPhone}`)).catch(() => {});
-                        delete presence[rkPhone];
-                    }
                 }
             }
 
@@ -2353,7 +2379,7 @@
         }
 
         async function upsertSingleBedStudentRecord(k, payload) {
-            if (!isFirebaseReady() || !k) return;
+            if (!isFirebaseReady() || !k || !isVerifiedAdminUid) return;
             await prepareDbOperation();
 
             const rm = String(payload.room || "").trim();
@@ -2398,7 +2424,7 @@
         }
 
         async function cleanupBedLocksAndResidents(room, bedsList = ["1", "2", "3"], phoneHint = "") {
-            if (!isFirebaseReady()) return;
+            if (!isFirebaseReady() || !isVerifiedAdminUid) return;
             await prepareDbOperation();
             const rm = String(room || "").trim();
             const targetBeds = new Set((bedsList || []).map(b => String(b).trim()));
@@ -2423,18 +2449,12 @@
                     }
                     await window.rtdbRemove(window.rtdbRef(window.db, `registered_students/${rk}`)).catch(() => {});
                     delete registeredStudents[rk];
-                    if (stPhoneKey) {
-                        await window.rtdbRemove(window.rtdbRef(window.db, `presence/${stPhoneKey}`)).catch(() => {});
-                        delete presence[stPhoneKey];
-                    }
                 }
             }
 
             for (const pk of phoneKeysToUnlock) {
                 await window.rtdbRemove(window.rtdbRef(window.db, `login_locks/${pk}`)).catch(() => {});
-                await window.rtdbRemove(window.rtdbRef(window.db, `presence/${pk}`)).catch(() => {});
                 delete loginLocks[pk];
-                delete presence[pk];
             }
         }
 
@@ -2562,8 +2582,10 @@
         });
 
         window.addEventListener('pagehide', () => {
-            if (currentUser && currentUser.role === 'student' && presenceKey && isFirebaseReady()) {
-                window.rtdbUpdate(window.rtdbRef(window.db, 'presence/' + presenceKey), {
+            const uid = getCurrentAuthUid();
+            if (currentUser && uid && isFirebaseReady()) {
+                window.rtdbUpdate(window.rtdbRef(window.db, `presence/${uid}`), {
+                    online: false,
                     lastSeen: Date.now()
                 }).catch(() => {});
             }
@@ -2607,6 +2629,8 @@
         }
 
         function isMine(x) {
+            const uid = getCurrentAuthUid();
+            if (uid && x.uid) return x.uid === uid;
             const sk = keyOf(currentUser.phone);
             return x.studentKey ? x.studentKey === sk : (String(x.room) === String(currentUser.room) && x.name === currentUser.name);
         }
@@ -2707,7 +2731,7 @@
         }
 
         function checkDeletedAccountLogoutNow() {
-            if (!currentUser || currentUser.role !== 'student' || studentLoginInFlight || !registeredStudentsLoaded) return;
+            if (!currentUser || currentUser.role !== 'student' || studentLoginInFlight || !registeredStudentsLoaded || !isVerifiedAdminUid) return;
             if (isProtectedVipPhone(currentUser.phone)) return;
 
             const myKey = keyOf(currentUser.phone);
@@ -2738,7 +2762,7 @@
         }
 
         function checkReplacedBedLoginNow() {
-            if (!currentUser || currentUser.role !== 'student' || studentLoginInFlight || !registeredStudentsLoaded) return;
+            if (!currentUser || currentUser.role !== 'student' || studentLoginInFlight || !registeredStudentsLoaded || !isVerifiedAdminUid) return;
             if (isProtectedVipPhone(currentUser.phone)) return;
 
             const myKey = keyOf(currentUser.phone);
@@ -2768,18 +2792,19 @@
             if (sessionHeartbeatTimer) clearInterval(sessionHeartbeatTimer);
             sessionHeartbeatTimer = setInterval(() => {
                 if (!currentUser || !isFirebaseReady()) return;
+                const uid = getCurrentAuthUid();
                 const pk = keyOf(currentUser.phone);
-                if (!pk) return;
                 const nowTs = Date.now();
-                if (!isProtectedVipPhone(pk) && currentUser.sessionId) {
+                if (pk && !isProtectedVipPhone(pk) && currentUser.sessionId && isVerifiedAdminUid) {
                     window.rtdbUpdate(window.rtdbRef(window.db, `login_locks/${pk}`), {
                         heartbeatAt: nowTs,
                         sessionId: currentUser.sessionId
                     }).catch(() => {});
                 }
-                if (currentUser.role === 'student') {
-                    window.rtdbUpdate(window.rtdbRef(window.db, `presence/${pk}`), {
-                        ts: nowTs,
+                if (uid) {
+                    window.rtdbUpdate(window.rtdbRef(window.db, `presence/${uid}`), {
+                        online: true,
+                        lastSeen: nowTs,
                         sessionId: currentUser.sessionId || ""
                     }).catch(() => {});
                 }
@@ -2790,50 +2815,143 @@
             if (presenceStarted || !isFirebaseReady() || typeof window.rtdbOnDisconnect !== "function") return;
             presenceStarted = true;
             window.rtdbOnValue(window.rtdbRef(window.db, '.info/connected'), snap => {
-                if (snap.val() !== true || !currentUser || currentUser.role !== 'student') return;
-                const k = keyOf(currentUser.phone);
-                if (!k) return;
-                presenceKey = k;
-                const r = window.rtdbRef(window.db, 'presence/' + k);
-                try { window.rtdbOnDisconnect(r).remove(); } catch (e) {}
+                const uid = getCurrentAuthUid();
+                if (snap.val() !== true || !currentUser || !uid) return;
+                presenceKey = uid;
+                const r = window.rtdbRef(window.db, `presence/${uid}`);
+                try {
+                    window.rtdbOnDisconnect(r).update({
+                        online: false,
+                        lastSeen: Date.now()
+                    });
+                } catch (e) {}
                 window.rtdbSet(r, {
+                    online: true,
+                    role: currentUser.role || 'student',
                     name: currentUser.name,
-                    room: String(currentUser.room),
+                    room: String(currentUser.room || ''),
                     bed: String(currentUser.bed || ''),
                     sessionId: currentUser.sessionId || '',
-                    ts: Date.now()
+                    lastSeen: Date.now()
                 }).catch(() => {});
             });
         }
 
         async function announcePresenceNow() {
-            if (!currentUser || currentUser.role !== 'student' || !isFirebaseReady()) return;
+            if (!currentUser || !isFirebaseReady()) return;
             await prepareDbOperation();
-            const k = keyOf(currentUser.phone);
-            presenceKey = k;
-            const r = window.rtdbRef(window.db, 'presence/' + k);
+            const uid = getCurrentAuthUid();
+            if (!uid) return;
+            presenceKey = uid;
+            const r = window.rtdbRef(window.db, `presence/${uid}`);
             if (typeof window.rtdbOnDisconnect === "function") {
-                try { window.rtdbOnDisconnect(r).remove(); } catch (e) {}
+                try {
+                    window.rtdbOnDisconnect(r).update({
+                        online: false,
+                        lastSeen: Date.now()
+                    });
+                } catch (e) {}
             }
             window.rtdbSet(r, {
+                online: true,
+                role: currentUser.role || 'student',
                 name: currentUser.name,
-                room: String(currentUser.room),
+                room: String(currentUser.room || ''),
                 bed: String(currentUser.bed || ''),
                 sessionId: currentUser.sessionId || '',
-                ts: Date.now()
+                lastSeen: Date.now()
             }).catch(() => {});
         }
 
-        window.initAppAfterFirebase = function () {
+        function bindUserScopedComplaintsAndOutpasses() {
+            if (typeof userFilteredComplaintsUnsub === "function") {
+                try { userFilteredComplaintsUnsub(); } catch (_) {}
+                userFilteredComplaintsUnsub = null;
+            }
+            if (typeof userFilteredOutpassesUnsub === "function") {
+                try { userFilteredOutpassesUnsub(); } catch (_) {}
+                userFilteredOutpassesUnsub = null;
+            }
+
+            const uid = getCurrentAuthUid();
+            const R = p => window.rtdbRef(window.db, p);
+
+            const handleComplaintsSnap = s => {
+                complaints = toList(s.val());
+                const p = complaints.filter(c => c.status === 'Pending').length;
+                if (lastComplaintCount !== -1 && p > lastComplaintCount && currentUser && currentUser.role === 'staff') {
+                    const newestPending = [...complaints]
+                        .filter(c => c.status === 'Pending')
+                        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))[0];
+                    const sender = newestPending
+                        ? `${newestPending.name} (Room ${newestPending.room})`
+                        : "a student";
+                    triggerSystemNotification("🚨 New Pending Complaint", "A student submitted a new complaint issue!", true, {
+                        deskEn: "Complaint Box",
+                        deskHi: "शिकायत बॉक्स",
+                        sender
+                    });
+                }
+                lastComplaintCount = p;
+                if (p < lastReadPendingComplaints) {
+                    lastReadPendingComplaints = p;
+                    saveReadCounts();
+                }
+                checkStudentNotifs();
+                cleanupExpiredComplaints();
+                updateNotificationBadges();
+                refreshActiveModuleByName('Complaint');
+            };
+
+            const handleOutpassesSnap = s => {
+                outPasses = toList(s.val());
+                const p = outPasses.filter(o => o.status === 'Pending').length;
+                if (lastOutpassCount !== -1 && p > lastOutpassCount && currentUser && currentUser.role === 'staff') {
+                    const newestLeave = [...outPasses]
+                        .filter(o => o.status === 'Pending')
+                        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))[0];
+                    const sender = newestLeave
+                        ? `${newestLeave.name} (Room ${newestLeave.room})`
+                        : "a student";
+                    triggerSystemNotification("📝 New Pending Leave Request", "A student applied for a new leave pass!", true, {
+                        deskEn: "Out-Pass & Leave",
+                        deskHi: "आउट-पास और छुट्टी",
+                        sender
+                    });
+                }
+                lastOutpassCount = p;
+                if (p < lastReadPendingOutpasses) {
+                    lastReadPendingOutpasses = p;
+                    saveReadCounts();
+                }
+                checkStudentNotifs();
+                updateNotificationBadges();
+                refreshActiveModuleByName('Out-Pass');
+            };
+
+            if (isVerifiedAdminUid) {
+                userFilteredComplaintsUnsub = window.rtdbOnValue(R("complaints"), handleComplaintsSnap, () => {});
+                userFilteredOutpassesUnsub = window.rtdbOnValue(R("outpasses"), handleOutpassesSnap, () => {});
+            } else if (uid && typeof window.rtdbQuery === "function" && typeof window.rtdbOrderByChild === "function" && typeof window.rtdbEqualTo === "function") {
+                const cq = window.rtdbQuery(R("complaints"), window.rtdbOrderByChild("uid"), window.rtdbEqualTo(uid));
+                const oq = window.rtdbQuery(R("outpasses"), window.rtdbOrderByChild("uid"), window.rtdbEqualTo(uid));
+                userFilteredComplaintsUnsub = window.rtdbOnValue(cq, handleComplaintsSnap, () => {});
+                userFilteredOutpassesUnsub = window.rtdbOnValue(oq, handleOutpassesSnap, () => {});
+            }
+        }
+
+        window.initAppAfterFirebase = async function () {
             resetRefreshState();
             initCrabAiAndGameZone();
             lastStaffSlotKey = getMealContext().slotKey;
+            await refreshAdminStatus();
             if (!rtdbListenersStarted && isFirebaseReady() && typeof window.rtdbOnValue === "function") {
                 rtdbListenersStarted = true;
                 startRTDBListeners();
                 startPresence();
                 startSessionHeartbeat();
             }
+            bindUserScopedComplaintsAndOutpasses();
             requestNotificationPermission();
             const saved = ls('myhostel_active_user', null);
             if (saved) {
@@ -2871,17 +2989,98 @@
 
         function startRTDBListeners() {
             const R = p => window.rtdbRef(window.db, p);
-            const L = (p, cb) => window.rtdbOnValue(R(p), cb);
+            const L = (p, cb) => window.rtdbOnValue(R(p), cb, () => {});
 
-            L("bed_key_revisions", s => {
-                bedKeyRevisions = s.val() || {};
-                syncBedDotsAndDetailsAfterChange();
-            });
+            if (isVerifiedAdminUid) {
+                L("bed_key_revisions", s => {
+                    bedKeyRevisions = s.val() || {};
+                    syncBedDotsAndDetailsAfterChange();
+                });
 
-            L("admission_documents", s => {
-                admissionDocsMap = s.val() || {};
-                syncBedDotsAndDetailsAfterChange();
-            });
+                L("admission_documents", s => {
+                    admissionDocsMap = s.val() || {};
+                    syncBedDotsAndDetailsAfterChange();
+                });
+
+                L("allocations", s => {
+                    roomAllocations = toList(s.val());
+                    allocationsLoaded = true;
+                    sanitizeRoom101Entries();
+                    syncBedDotsAndDetailsAfterChange();
+                });
+
+                L("fees", s => {
+                    feeRecords = s.val() || {};
+                    checkStudentNotifs();
+                    refreshActiveModuleByName('Fee');
+                });
+
+                L("registered_students", s => {
+                    registeredStudents = s.val() || {};
+                    registeredStudentsLoaded = true;
+                    sanitizeRoom101Entries();
+                    checkReplacedBedLoginNow();
+                    checkDeletedAccountLogoutNow();
+                    syncBedDotsAndDetailsAfterChange();
+                    updateNotificationBadges();
+                });
+
+                L("login_locks", s => {
+                    loginLocks = s.val() || {};
+                    refreshActiveModuleByName('MH Live');
+                });
+
+                L("blocked_users", s => {
+                    const rawBlocked = s.val() || {};
+                    if (rawBlocked[PROTECTED_VIP_PHONE_KEY] && rawBlocked[PROTECTED_VIP_PHONE_KEY].blocked) {
+                        window.rtdbRemove(R(`blocked_users/${PROTECTED_VIP_PHONE_KEY}`)).catch(() => {});
+                    }
+                    const cleaned = Object.assign({}, rawBlocked);
+                    delete cleaned[PROTECTED_VIP_PHONE_KEY];
+                    blockedUsers = cleaned;
+                    checkBlockedNow();
+                    refreshActiveModuleByName('MH Live');
+                });
+
+                L("presence", s => {
+                    presence = s.val() || {};
+                    refreshActiveModuleByName('MH Live');
+                });
+
+                let first = false;
+                L("mess_attendance", s => {
+                    messAttendance = s.val() || {};
+                    const ctx = getMealContext();
+                    let fresh = false;
+                    let latestVoter = "";
+                    Object.keys(messAttendance).forEach(k => {
+                        const i = messAttendance[k];
+                        if (i.dateKey !== ctx.targetDateKey) return;
+                        const sig = `${i.updatedAt || 0}_${i.eat || ''}_${i.type || ''}_${i.dateKey || ''}`;
+                        if (first && seenAttendanceSignatures[k] !== sig && currentUser && currentUser.role === 'staff') {
+                            fresh = true;
+                            latestVoter = i.name ? `${i.name} (Room ${i.room || '--'})` : "";
+                        }
+                        seenAttendanceSignatures[k] = sig;
+                    });
+                    if (first && fresh) {
+                        triggerSystemNotification("🍽️ Meal Count Updated", `Live count refreshed for ${ctx.targetDayName} (${ctx.targetDateDisplay})`, false, {
+                            deskEn: "Mess Menu & Attendance",
+                            deskHi: "मेस और अटेंडेंस",
+                            sender: latestVoter
+                        });
+                    }
+                    first = true;
+                    refreshActiveModuleByName('Mess');
+                });
+            } else {
+                const uid = getCurrentAuthUid();
+                if (uid) {
+                    L(`presence/${uid}`, s => {
+                        presence = s.val() ? { [uid]: s.val() } : {};
+                    });
+                }
+            }
 
             L("notices", s => {
                 notices = toList(s.val());
@@ -2903,149 +3102,24 @@
                 refreshActiveModuleByName('Notice');
             });
 
-            L("complaints", s => {
-                complaints = toList(s.val());
-                const p = complaints.filter(c => c.status === 'Pending').length;
-                if (lastComplaintCount !== -1 && p > lastComplaintCount && currentUser && currentUser.role === 'staff') {
-                    const newestPending = [...complaints]
-                        .filter(c => c.status === 'Pending')
-                        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))[0];
-                    const sender = newestPending
-                        ? `${newestPending.name} (Room ${newestPending.room})`
-                        : "a student";
-                    triggerSystemNotification("🚨 New Pending Complaint", "A student submitted a new complaint issue!", true, {
-                        deskEn: "Complaint Box",
-                        deskHi: "शिकायत बॉक्स",
-                        sender
-                    });
-                }
-                lastComplaintCount = p;
-                if (p < lastReadPendingComplaints) {
-                    lastReadPendingComplaints = p;
-                    saveReadCounts();
-                }
-                checkStudentNotifs();
-                cleanupExpiredComplaints();
-                updateNotificationBadges();
-                refreshActiveModuleByName('Complaint');
-            });
-
-            L("outpasses", s => {
-                outPasses = toList(s.val());
-                const p = outPasses.filter(o => o.status === 'Pending').length;
-                if (lastOutpassCount !== -1 && p > lastOutpassCount && currentUser && currentUser.role === 'staff') {
-                    const newestLeave = [...outPasses]
-                        .filter(o => o.status === 'Pending')
-                        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))[0];
-                    const sender = newestLeave
-                        ? `${newestLeave.name} (Room ${newestLeave.room})`
-                        : "a student";
-                    triggerSystemNotification("📝 New Pending Leave Request", "A student applied for a new leave pass!", true, {
-                        deskEn: "Out-Pass & Leave",
-                        deskHi: "आउट-पास और छुट्टी",
-                        sender
-                    });
-                }
-                lastOutpassCount = p;
-                if (p < lastReadPendingOutpasses) {
-                    lastReadPendingOutpasses = p;
-                    saveReadCounts();
-                }
-                checkStudentNotifs();
-                updateNotificationBadges();
-                refreshActiveModuleByName('Out-Pass');
-            });
-
-            L("allocations", s => {
-                roomAllocations = toList(s.val());
-                allocationsLoaded = true;
-                sanitizeRoom101Entries();
-                syncBedDotsAndDetailsAfterChange();
-            });
-
             L("rules", s => {
                 const d = s.val();
                 if (d) hostelRules = toList(d);
-                else initializeDefaultRules();
+                else if (isVerifiedAdminUid) initializeDefaultRules();
                 refreshActiveModuleByName('Hostel Rules');
             });
 
             L("staff", s => {
                 const d = s.val();
                 if (d) staffMembers = toList(d);
-                else initializeDefaultStaff();
+                else if (isVerifiedAdminUid) initializeDefaultStaff();
                 refreshActiveModuleByName('Staff Directory');
-            });
-
-            L("fees", s => {
-                feeRecords = s.val() || {};
-                checkStudentNotifs();
-                refreshActiveModuleByName('Fee');
-            });
-
-            L("registered_students", s => {
-                registeredStudents = s.val() || {};
-                registeredStudentsLoaded = true;
-                sanitizeRoom101Entries();
-                checkReplacedBedLoginNow();
-                checkDeletedAccountLogoutNow();
-                syncBedDotsAndDetailsAfterChange();
-                updateNotificationBadges();
-            });
-
-            L("login_locks", s => {
-                loginLocks = s.val() || {};
-                refreshActiveModuleByName('MH Live');
-            });
-
-            L("blocked_users", s => {
-                const rawBlocked = s.val() || {};
-                if (rawBlocked[PROTECTED_VIP_PHONE_KEY] && rawBlocked[PROTECTED_VIP_PHONE_KEY].blocked) {
-                    window.rtdbRemove(R(`blocked_users/${PROTECTED_VIP_PHONE_KEY}`)).catch(() => {});
-                }
-                const cleaned = Object.assign({}, rawBlocked);
-                delete cleaned[PROTECTED_VIP_PHONE_KEY];
-                blockedUsers = cleaned;
-                checkBlockedNow();
-                refreshActiveModuleByName('MH Live');
-            });
-
-            L("presence", s => {
-                presence = s.val() || {};
-                refreshActiveModuleByName('MH Live');
             });
 
             L("settings/messMenu", s => {
                 const d = s.val();
                 if (d) messSchedule = { Lunch: d.Lunch || {}, Dinner: d.Dinner || {} };
-                else initializeDefaultMess();
-                refreshActiveModuleByName('Mess');
-            });
-
-            let first = false;
-            L("mess_attendance", s => {
-                messAttendance = s.val() || {};
-                const ctx = getMealContext();
-                let fresh = false;
-                let latestVoter = "";
-                Object.keys(messAttendance).forEach(k => {
-                    const i = messAttendance[k];
-                    if (i.dateKey !== ctx.targetDateKey) return;
-                    const sig = `${i.updatedAt || 0}_${i.eat || ''}_${i.type || ''}_${i.dateKey || ''}`;
-                    if (first && seenAttendanceSignatures[k] !== sig && currentUser && currentUser.role === 'staff') {
-                        fresh = true;
-                        latestVoter = i.name ? `${i.name} (Room ${i.room || '--'})` : "";
-                    }
-                    seenAttendanceSignatures[k] = sig;
-                });
-                if (first && fresh) {
-                    triggerSystemNotification("🍽️ Meal Count Updated", `Live count refreshed for ${ctx.targetDayName} (${ctx.targetDateDisplay})`, false, {
-                        deskEn: "Mess Menu & Attendance",
-                        deskHi: "मेस और अटेंडेंस",
-                        sender: latestVoter
-                    });
-                }
-                first = true;
+                else if (isVerifiedAdminUid) initializeDefaultMess();
                 refreshActiveModuleByName('Mess');
             });
         }
@@ -3107,7 +3181,7 @@
         }
 
         async function initializeDefaultRules() {
-            if (!isFirebaseReady()) return;
+            if (!isFirebaseReady() || !isVerifiedAdminUid) return;
             await prepareDbOperation();
             for (const r of [
                 { id: 1, title: "Gate Closing Time", content: "Gate entry closing time is 9:00 PM sharp for all residents." },
@@ -3120,7 +3194,7 @@
         }
 
         async function initializeDefaultStaff() {
-            if (!isFirebaseReady()) return;
+            if (!isFirebaseReady() || !isVerifiedAdminUid) return;
             await prepareDbOperation();
             for (const s of [
                 { id: 1, role: "Chief Warden", name: "Dr. Rajesh Kumar", phone: "+919876543210" },
@@ -3134,7 +3208,7 @@
         }
 
         async function initializeDefaultMess() {
-            if (!isFirebaseReady()) return;
+            if (!isFirebaseReady() || !isVerifiedAdminUid) return;
             await prepareDbOperation();
             await window.rtdbSet(window.rtdbRef(window.db, "settings/messMenu"), {
                 Lunch: {
@@ -3159,7 +3233,7 @@
         }
 
         function cleanupExpiredComplaints() {
-            if (!currentUser || currentUser.role !== 'staff' || !isFirebaseReady()) return;
+            if (!currentUser || currentUser.role !== 'staff' || !isFirebaseReady() || !isVerifiedAdminUid) return;
             const now = Date.now();
             const day = 864e5;
             complaints.forEach(c => {
@@ -3191,7 +3265,7 @@
                 if (dashStuLogout) dashStuLogout.style.display = 'none';
                 $('user-display-name').innerText = currentUser.name;
                 $('user-display-role').innerText = "Staff: " + currentUser.position;
-                $('user-tag').innerText = "Admin Access";
+                $('user-tag').innerText = isVerifiedAdminUid ? "Admin Access" : "Staff (Verify UID)";
             }
             speakLoginGreetingOnce(currentUser);
             updateNotificationBadges();
@@ -3417,51 +3491,53 @@
             const sessionId = generateSessionId();
             const nowTs = Date.now();
 
-            if (isProtectedVipPhone(phoneKey)) {
+            if (!isVerifiedAdminUid || isProtectedVipPhone(phoneKey)) {
                 return { allowed: true, sessionId };
             }
 
-            const lockRef = window.rtdbRef(window.db, `login_locks/${phoneKey}`);
-            const snap = await window.rtdbGet(lockRef);
-            const existing = snap.val();
+            try {
+                const lockRef = window.rtdbRef(window.db, `login_locks/${phoneKey}`);
+                const snap = await window.rtdbGet(lockRef);
+                const existing = snap.val();
 
-            if (existing && existing.locked) {
-                if (!isSameLoginIdentity(existing, candidate)) {
-                    const holderInfo = existing.role === 'student'
-                        ? `${existing.name || 'Student'} (Room ${existing.room || '--'}, Bed ${existing.bed || '--'})`
-                        : `${existing.name || 'Staff'} (${existing.position || 'Staff'})`;
-                    return {
-                        allowed: false,
-                        sessionId: "",
-                        message: `This phone number (${formatPhoneDisplay(phoneKey)}) is already logged in with another ID (${holderInfo}). Only one active login is allowed per phone number at a time.`
-                    };
+                if (existing && existing.locked) {
+                    if (!isSameLoginIdentity(existing, candidate)) {
+                        const holderInfo = existing.role === 'student'
+                            ? `${existing.name || 'Student'} (Room ${existing.room || '--'}, Bed ${existing.bed || '--'})`
+                            : `${existing.name || 'Staff'} (${existing.position || 'Staff'})`;
+                        return {
+                            allowed: false,
+                            sessionId: "",
+                            message: `This phone number (${formatPhoneDisplay(phoneKey)}) is already logged in with another ID (${holderInfo}). Only one active login is allowed per phone number at a time.`
+                        };
+                    }
+
+                    await window.rtdbUpdate(lockRef, {
+                        name: candidate.name,
+                        room: candidate.role === 'student' ? String(candidate.room) : null,
+                        bed: candidate.role === 'student' ? String(candidate.bed) : null,
+                        position: candidate.role === 'staff' ? String(candidate.position) : null,
+                        sessionId,
+                        lastLoginAt: nowTs,
+                        heartbeatAt: nowTs
+                    });
+                    return { allowed: true, sessionId };
                 }
 
-                await window.rtdbUpdate(lockRef, {
+                await window.rtdbSet(lockRef, {
+                    locked: true,
+                    role: candidate.role,
                     name: candidate.name,
                     room: candidate.role === 'student' ? String(candidate.room) : null,
                     bed: candidate.role === 'student' ? String(candidate.bed) : null,
                     position: candidate.role === 'staff' ? String(candidate.position) : null,
+                    phone: "+91" + phoneKey.slice(2),
                     sessionId,
+                    firstLoginAt: nowTs,
                     lastLoginAt: nowTs,
                     heartbeatAt: nowTs
                 });
-                return { allowed: true, sessionId };
-            }
-
-            await window.rtdbSet(lockRef, {
-                locked: true,
-                role: candidate.role,
-                name: candidate.name,
-                room: candidate.role === 'student' ? String(candidate.room) : null,
-                bed: candidate.role === 'student' ? String(candidate.bed) : null,
-                position: candidate.role === 'staff' ? String(candidate.position) : null,
-                phone: "+91" + phoneKey.slice(2),
-                sessionId,
-                firstLoginAt: nowTs,
-                lastLoginAt: nowTs,
-                heartbeatAt: nowTs
-            });
+            } catch (_) {}
             return { allowed: true, sessionId };
         }
 
@@ -3509,17 +3585,20 @@
 
             try {
                 await prepareDbOperation();
+                await refreshAdminStatus();
 
-                if (isVip) {
-                    await window.rtdbRemove(window.rtdbRef(window.db, `blocked_users/${k}`)).catch(() => {});
-                } else {
-                    const snap = await window.rtdbGet(window.rtdbRef(window.db, `blocked_users/${k}`));
-                    const b = snap.val();
-                    if (b && b.blocked) {
-                        studentLoginInFlight = false;
-                        btn.disabled = false;
-                        btn.innerText = "Login";
-                        return alert("Access Denied: Your account has been blocked by the hostel admin.");
+                if (isVerifiedAdminUid) {
+                    if (isVip) {
+                        await window.rtdbRemove(window.rtdbRef(window.db, `blocked_users/${k}`)).catch(() => {});
+                    } else {
+                        const snap = await window.rtdbGet(window.rtdbRef(window.db, `blocked_users/${k}`));
+                        const b = snap.val();
+                        if (b && b.blocked) {
+                            studentLoginInFlight = false;
+                            btn.disabled = false;
+                            btn.innerText = "Login";
+                            return alert("Access Denied: Your account has been blocked by the hostel admin.");
+                        }
                     }
                 }
 
@@ -3556,19 +3635,21 @@
                 unreadStudentFeeAlerts = 0;
                 try { localStorage.setItem('myhostel_active_user', JSON.stringify(currentUser)); } catch (e) {}
 
-                await replaceBedLoginWithNewNumber(room, bed, k);
+                if (isVerifiedAdminUid) {
+                    await replaceBedLoginWithNewNumber(room, bed, k);
+                    const prevReg = registeredStudents[k] || {};
+                    await upsertSingleBedStudentRecord(k, {
+                        name,
+                        phone: phoneCheck.formatted,
+                        room: String(room),
+                        bed: String(bed),
+                        activeResident: true,
+                        loginCount: (parseInt(prevReg.loginCount, 10) || 0) + 1,
+                        lastLogin: Date.now()
+                    });
+                }
 
-                const prevReg = registeredStudents[k] || {};
-                await upsertSingleBedStudentRecord(k, {
-                    name,
-                    phone: phoneCheck.formatted,
-                    room: String(room),
-                    bed: String(bed),
-                    activeResident: true,
-                    loginCount: (parseInt(prevReg.loginCount, 10) || 0) + 1,
-                    lastLogin: Date.now()
-                });
-
+                bindUserScopedComplaintsAndOutpasses();
                 requestNotificationPermission();
                 getAudio();
                 setupUserUI();
@@ -3603,6 +3684,7 @@
 
             try {
                 await prepareDbOperation();
+                await refreshAdminStatus();
 
                 const k = "91" + phoneCheck.ten;
                 const lockCheck = await claimSingleNumberLogin(k, {
@@ -3624,10 +3706,17 @@
                     sessionId: lockCheck.sessionId
                 };
                 try { localStorage.setItem('myhostel_active_user', JSON.stringify(currentUser)); } catch (e) {}
+
+                bindUserScopedComplaintsAndOutpasses();
+                if (isVerifiedAdminUid && rtdbListenersStarted) {
+                    startRTDBListeners();
+                }
+
                 requestNotificationPermission();
                 getAudio();
                 setupUserUI();
                 showScreen('dashboard-screen');
+                announcePresenceNow();
             } catch (e) {
                 currentUser = null;
                 alert("Login error: " + e.message);
@@ -3663,8 +3752,8 @@
                 } catch (_) {}
             }
 
-            const activePhoneKey = savedUser && savedUser.phone ? keyOf(savedUser.phone) : presenceKey;
-            let prevPresenceKey = presenceKey;
+            const activePhoneKey = savedUser && savedUser.phone ? keyOf(savedUser.phone) : "";
+            const uid = getCurrentAuthUid() || presenceKey;
 
             try {
                 ['myhostel_active_user', 'myhostel_read_notices', 'myhostel_read_complaints', 'myhostel_read_outpasses'].forEach(k => localStorage.removeItem(k));
@@ -3697,17 +3786,16 @@
                 try {
                     await prepareDbOperation();
                     const ops = [];
-                    if (prevPresenceKey) {
-                        ops.push(window.rtdbRemove(window.rtdbRef(window.db, 'presence/' + prevPresenceKey)).catch(() => {}));
-                        delete presence[prevPresenceKey];
+                    if (uid) {
+                        ops.push(window.rtdbUpdate(window.rtdbRef(window.db, `presence/${uid}`), {
+                            online: false,
+                            lastSeen: Date.now()
+                        }).catch(() => {}));
+                        delete presence[uid];
                     }
-                    if (activePhoneKey) {
-                        ops.push(window.rtdbRemove(window.rtdbRef(window.db, 'presence/' + activePhoneKey)).catch(() => {}));
-                        delete presence[activePhoneKey];
-                        if (!isProtectedVipPhone(activePhoneKey)) {
-                            ops.push(window.rtdbRemove(window.rtdbRef(window.db, 'login_locks/' + activePhoneKey)).catch(() => {}));
-                            delete loginLocks[activePhoneKey];
-                        }
+                    if (activePhoneKey && !isProtectedVipPhone(activePhoneKey) && isVerifiedAdminUid) {
+                        ops.push(window.rtdbRemove(window.rtdbRef(window.db, `login_locks/${activePhoneKey}`)).catch(() => {}));
+                        delete loginLocks[activePhoneKey];
                     }
                     await Promise.all(ops);
                 } catch (e) {}
@@ -3742,6 +3830,7 @@
 
         async function removeStudentRecordCompletely(k) {
             if (!k) return;
+            if (!ensureAdminWriteAllowed("deleting a student record")) return;
             if (isProtectedVipPhone(k)) {
                 return alert(`Protected Number (${PROTECTED_VIP_PHONE_DISP}) cannot be deleted!`);
             }
@@ -3764,9 +3853,7 @@
                 }
 
                 await window.rtdbRemove(window.rtdbRef(window.db, `login_locks/${k}`)).catch(() => {});
-                await window.rtdbRemove(window.rtdbRef(window.db, `presence/${k}`)).catch(() => {});
                 delete loginLocks[k];
-                delete presence[k];
 
                 if (stRoom && ["1", "2", "3"].includes(stBed)) {
                     const exAlloc = roomAllocations.find(r => String(r.room) === stRoom);
@@ -3815,7 +3902,6 @@
                 const isVip = isProtectedVipPhone(k);
                 const bl = !isVip && !!(blockedUsers[k] && blockedUsers[k].blocked);
                 const locked = !isVip && !!(loginLocks[k] && loginLocks[k].locked);
-                const on = !!presence[k];
                 const lastLoginText = st.lastLogin ? new Date(st.lastLogin).toLocaleString() : "";
                 const bedInfo = st.bed ? `, Bed ${st.bed}` : '';
                 const docKey = `${st.room}_${st.bed}`;
@@ -3826,7 +3912,7 @@
                     <div class="item-card" style="border-left-color:${bl ? '#ef4444' : '#10b981'};text-align:left">
                         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
                             <div>
-                                <strong>${on ? '🟢' : '⚪'} ${escapeAttr(st.name)}</strong> (Room ${escapeAttr(st.room)}${escapeAttr(bedInfo)}) • <small style="color:${on ? '#059669' : '#6b7280'};font-weight:bold">${on ? 'Online' : 'Offline'}</small>${upgrades}<br>
+                                <strong>${escapeAttr(st.name)}</strong> (Room ${escapeAttr(st.room)}${escapeAttr(bedInfo)})${upgrades}<br>
                                 <small style="color:#6b7280">📞 ${escapeAttr(formatPhoneDisplay(st.phone || k))}${rollTxt ? ` • 🎓 Roll: ${escapeAttr(rollTxt)}` : ''}${lastLoginText ? ` • 🕒 Last Login: ${escapeAttr(lastLoginText)}` : ''}</small>
                             </div>
                             <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
@@ -3849,7 +3935,7 @@
             document.getElementById('modal-overlay').style.display = 'flex';
             const uniqueStudents = getUniqueStudentEntries();
             const joined = uniqueStudents.length;
-            const online = Object.keys(presence).length;
+            const online = Object.values(presence || {}).filter(p => p && p.online !== false).length;
             const isStaff = currentUser && currentUser.role === 'staff';
             const headphonesAvatar = getHeadphonesCartoonAvatarDataUrl();
 
@@ -3948,12 +4034,11 @@
         }
 
         async function releaseNumberLock(k) {
+            if (!ensureAdminWriteAllowed("unlocking a phone number")) return;
             try {
                 await prepareDbOperation();
                 await window.rtdbRemove(window.rtdbRef(window.db, `login_locks/${k}`));
-                await window.rtdbRemove(window.rtdbRef(window.db, `presence/${k}`)).catch(() => {});
                 delete loginLocks[k];
-                delete presence[k];
                 showToast("Number login lock released.");
                 openDeveloperProfile(true);
             } catch (e) {
@@ -3962,6 +4047,7 @@
         }
 
         async function toggleBlockStudent(k, block) {
+            if (!ensureAdminWriteAllowed("blocking or unblocking a student")) return;
             if (block && isProtectedVipPhone(k)) {
                 return alert(`Protected Number (${PROTECTED_VIP_PHONE_DISP}) cannot be blocked!`);
             }
@@ -4236,6 +4322,8 @@
         }
 
         function getStudentAttendanceDocId(user) {
+            const uid = getCurrentAuthUid();
+            if (uid) return uid;
             const rm = String((user && user.room) || "").trim();
             const bd = String((user && user.bed) || "").trim();
             const pk = keyOf((user && user.phone) || "");
@@ -4246,6 +4334,7 @@
         }
 
         function findExistingStudentAttendance(user) {
+            const uid = getCurrentAuthUid();
             const rm = String((user && user.room) || "").trim();
             const bd = String((user && user.bed) || "").trim();
             const pk = keyOf((user && user.phone) || "");
@@ -4255,10 +4344,11 @@
             Object.keys(messAttendance || {}).forEach(docId => {
                 const rec = messAttendance[docId] || {};
                 const recPhoneKey = keyOf(rec.phone || "");
+                const sameUid = uid && (docId === uid || rec.uid === uid);
                 const sameBed = rm && bd && String(rec.room || "").trim() === rm && String(rec.bed || "").trim() === bd;
                 const samePhone = pk && recPhoneKey === pk;
                 const sameRoomName = rm && nn && String(rec.room || "").trim() === rm && normalizeStudentName(rec.name) === nn;
-                if (sameBed || samePhone || sameRoomName) {
+                if (sameUid || sameBed || samePhone || sameRoomName) {
                     matches.push({ docId, ...rec });
                 }
             });
@@ -4273,9 +4363,9 @@
             const ctx = getMealContext();
             lastStaffSlotKey = ctx.slotKey;
 
-            let h = `<h2>🍽️ Mess Menu & Daily Attendance</h2><hr style="margin:10px 0"><div style="display:flex;gap:10px;margin-bottom:15px;flex-wrap:wrap;align-items:center"><button class="tab-btn ${activeMealTab === 'Lunch' ? 'active' : ''}" onclick="switchMealTab('Lunch')">☀️ Lunch (12:30 PM - 2:00 PM)</button><button class="tab-btn ${activeMealTab === 'Dinner' ? 'active' : ''}" onclick="switchMealTab('Dinner')">🌙 Dinner (8:00 PM - 9:30 PM)</button>${isStaff ? `<button class="cal-icon-btn" onclick="toggleAdminPrevCalendar()" title="Monthly & Previous Days Calendar">📅</button>` : ''}</div>`;
+            let h = `<h2>🍽️ Mess Menu & Daily Attendance</h2><hr style="margin:10px 0"><div style="display:flex;gap:10px;margin-bottom:15px;flex-wrap:wrap;align-items:center"><button class="tab-btn ${activeMealTab === 'Lunch' ? 'active' : ''}" onclick="switchMealTab('Lunch')">☀️ Lunch (12:30 PM - 2:00 PM)</button><button class="tab-btn ${activeMealTab === 'Dinner' ? 'active' : ''}" onclick="switchMealTab('Dinner')">🌙 Dinner (8:00 PM - 9:30 PM)</button>${isStaff && isVerifiedAdminUid ? `<button class="cal-icon-btn" onclick="toggleAdminPrevCalendar()" title="Monthly & Previous Days Calendar">📅</button>` : ''}</div>`;
 
-            if (isStaff) {
+            if (isStaff && isVerifiedAdminUid) {
                 h += buildAdminPreviousDayPanel(ctx);
             }
 
@@ -4299,7 +4389,7 @@
                 h += buildStudentMiniCalendar(rec, ctx);
             }
 
-            if (isStaff && ctx.isMealDisplayActive) {
+            if (isStaff && isVerifiedAdminUid && ctx.isMealDisplayActive) {
                 let tot = 0, veg = 0, nv = 0;
                 const todays = getUniqueAttendanceForDate(ctx.targetDateKey);
                 todays.forEach(a => {
@@ -4343,9 +4433,10 @@
 
             try {
                 await prepareDbOperation();
+                const uid = getCurrentAuthUid();
+                if (!uid) throw new Error("Authentication session not ready.");
 
                 const matches = findExistingStudentAttendance(currentUser);
-                const canonicalDocId = getStudentAttendanceDocId(currentUser);
                 const hist = {};
                 matches.slice().reverse().forEach(m => {
                     Object.assign(hist, m.history || {});
@@ -4353,9 +4444,11 @@
                 hist[ctx.targetDateKey] = eat;
 
                 const at = Date.now();
-                seenAttendanceSignatures[canonicalDocId] = `${at}_${eat}_${type}_${ctx.targetDateKey}`;
+                const targetPath = `mess_attendance/${ctx.targetDateKey}/${uid}`;
+                seenAttendanceSignatures[targetPath] = `${at}_${eat}_${type}_${ctx.targetDateKey}`;
 
-                await window.rtdbSet(window.rtdbRef(window.db, `mess_attendance/${canonicalDocId}`), {
+                await window.rtdbSet(window.rtdbRef(window.db, targetPath), {
+                    uid,
                     room: String(currentUser.room),
                     bed: String(currentUser.bed || ''),
                     phone: String(currentUser.phone || ''),
@@ -4368,14 +4461,19 @@
                     updatedAt: at
                 });
 
-                for (const m of matches) {
-                    if (m.docId && m.docId !== canonicalDocId) {
-                        await window.rtdbRemove(window.rtdbRef(window.db, `mess_attendance/${m.docId}`)).catch(() => {});
-                    }
-                }
-                if (docId && docId !== canonicalDocId) {
-                    await window.rtdbRemove(window.rtdbRef(window.db, `mess_attendance/${docId}`)).catch(() => {});
-                }
+                messAttendance[targetPath] = {
+                    uid,
+                    room: String(currentUser.room),
+                    bed: String(currentUser.bed || ''),
+                    phone: String(currentUser.phone || ''),
+                    name: currentUser.name,
+                    eat,
+                    type,
+                    dayName: ctx.targetDayName,
+                    dateKey: ctx.targetDateKey,
+                    history: hist,
+                    updatedAt: at
+                };
 
                 alert("Your meal preference has been saved!");
                 renderMessMenu();
@@ -4390,6 +4488,7 @@
         }
 
         async function editMessMenu(meal, day) {
+            if (!ensureAdminWriteAllowed("editing the mess menu")) return;
             const cur = (messSchedule[meal] && messSchedule[meal][day]) || "";
             const t = prompt(`Edit ${meal} Menu for ${day}:`, cur);
             if (t !== null && t.trim()) {
@@ -4424,7 +4523,7 @@
                 let rem = "";
                 if (res && c.resolvedAt) rem = `(Auto-deletes in ${Math.max(0, Math.floor((864e5 - (Date.now() - c.resolvedAt)) / 36e5))}h)`;
                 const bedTag = c.bed ? `, Bed ${c.bed}` : '';
-                h += `<div class="item-card"><div style="display:flex;justify-content:space-between;align-items:center"><strong>Room ${escapeAttr(c.room)}${escapeAttr(bedTag)} - ${escapeAttr(c.name)}</strong><span class="badge ${res ? 'badge-resolved' : 'badge-pending'}">${escapeAttr(c.status)} ${rem}</span></div><p style="margin:8px 0">${escapeAttr(c.text)}</p>${c.image ? `<img src="${escapeAttr(c.image)}" style="width:100%;max-height:150px;object-fit:cover;border-radius:8px;cursor:pointer" onclick="enlargeImage(this.src)">` : ''}<div style="margin-top:10px;display:flex;gap:10px">${currentUser.role === 'staff' && !res ? `<button class="btn" style="padding:6px;background:#10b981" onclick="resolveComplaint('${escapeAttr(c.firebaseId)}')">Mark Resolved</button>` : ''}${currentUser.role === 'student' && res ? `<button class="btn" style="padding:6px;background:#3b82f6" onclick="resendComplaint('${escapeAttr(c.firebaseId)}')">🔄 Resend Complaint</button>` : ''}</div></div>`;
+                h += `<div class="item-card"><div style="display:flex;justify-content:space-between;align-items:center"><strong>Room ${escapeAttr(c.room)}${escapeAttr(bedTag)} - ${escapeAttr(c.name)}</strong><span class="badge ${res ? 'badge-resolved' : 'badge-pending'}">${escapeAttr(c.status)} ${rem}</span></div><p style="margin:8px 0">${escapeAttr(c.text)}</p>${c.image ? `<img src="${escapeAttr(c.image)}" style="width:100%;max-height:150px;object-fit:cover;border-radius:8px;cursor:pointer" onclick="enlargeImage(this.src)">` : ''}<div style="margin-top:10px;display:flex;gap:10px">${currentUser.role === 'staff' && !res ? `<button class="btn" style="padding:6px;background:#10b981" onclick="resolveComplaint('${escapeAttr(c.firebaseId)}')">Mark Resolved</button>` : ''}</div></div>`;
             });
             content.innerHTML = h;
         }
@@ -4501,10 +4600,13 @@
 
             try {
                 await prepareDbOperation();
+                const uid = getCurrentAuthUid();
+                if (!uid) throw new Error("Authentication session not ready.");
                 const image = f.files && f.files[0] ? await compressImage(f.files[0]) : null;
                 const ref = window.rtdbPush(window.rtdbRef(window.db, "complaints"));
                 markSeen('cp_' + ref.key, 'Pending');
                 await window.rtdbSet(ref, {
+                    uid,
                     room: String(currentUser.room),
                     bed: String(currentUser.bed || ''),
                     name: currentUser.name,
@@ -4526,6 +4628,7 @@
         }
 
         async function resolveComplaint(id) {
+            if (!ensureAdminWriteAllowed("resolving a complaint")) return;
             try {
                 await prepareDbOperation();
                 await window.rtdbUpdate(window.rtdbRef(window.db, `complaints/${id}`), {
@@ -4534,17 +4637,6 @@
                     resolvedBy: currentUser.name
                 });
                 showToast("Complaint marked as Resolved.");
-            } catch (e) {
-                alert("Error: " + e.message);
-            }
-        }
-
-        async function resendComplaint(id) {
-            try {
-                await prepareDbOperation();
-                markSeen('cp_' + id, 'Pending');
-                await window.rtdbUpdate(window.rtdbRef(window.db, `complaints/${id}`), { status: "Pending", resolvedAt: null });
-                alert("Complaint has been resent to staff!");
             } catch (e) {
                 alert("Error: " + e.message);
             }
@@ -4569,6 +4661,7 @@
         }
 
         async function addHostelRule() {
+            if (!ensureAdminWriteAllowed("adding a hostel rule")) return;
             const t = document.getElementById('rule-title').value.trim();
             const c = document.getElementById('rule-content').value.trim();
             if (!t || !c) return alert("Please enter both rule title and content.");
@@ -4581,6 +4674,7 @@
         }
 
         async function editHostelRuleById(id) {
+            if (!ensureAdminWriteAllowed("editing a hostel rule")) return;
             const r = hostelRules.find(x => x.firebaseId === id);
             if (!r) return;
             const t = prompt("Edit Rule Title:", r.title);
@@ -4600,6 +4694,7 @@
         }
 
         async function deleteHostelRule(id) {
+            if (!ensureAdminWriteAllowed("deleting a hostel rule")) return;
             if (confirm("Are you sure you want to delete this rule?")) {
                 try {
                     await prepareDbOperation();
@@ -4745,7 +4840,7 @@
             }
 
             h += `<h4>Allocated Rooms List</h4><div style="margin-top:10px">`;
-            if (!roomAllocations.length) h += `<p style="color:#6b7280;font-size:13px">No room allocations added yet.</p>`;
+            if (!roomAllocations.length) h += `<p style="color:#6b7280;font-size:13px">${st && !isVerifiedAdminUid ? 'Verify your UID in admins/<uid> to load room allocations.' : 'No room allocations added yet.'}</p>`;
             [...roomAllocations].sort((a, b) => (parseInt(a.room) || 0) - (parseInt(b.room) || 0)).forEach(ra => {
                 const occMap = getBedOccupancyMap(ra.room);
 
@@ -4775,6 +4870,7 @@
 
         async function setSingleBedValue(rm, bedNum, newName, extraMeta = {}) {
             if (!rm || !["1", "2", "3"].includes(String(bedNum))) return;
+            if (!ensureAdminWriteAllowed("updating room allocation")) return;
             await prepareDbOperation();
 
             const ex = roomAllocations.find(r => String(r.room) === String(rm));
@@ -4852,6 +4948,7 @@
         }
 
         async function persistRoomAllotment(rm, bedNum, stuName, rawPhone) {
+            if (!ensureAdminWriteAllowed("allotting a bed")) return false;
             if (!rm || !bedNum || !["1", "2", "3"].includes(String(bedNum))) {
                 alert("Please select Floor, Room Number, and Bed (1, 2, or 3)!");
                 return false;
@@ -5087,8 +5184,8 @@
         }
 
         function openEditAdmissionRecord(room, bed) {
-            if (!currentUser || currentUser.role !== 'staff') {
-                return alert("Only authorized Hostel Staff & Admin can edit admission records.");
+            if (!currentUser || currentUser.role !== 'staff' || !ensureAdminWriteAllowed("editing admission records")) {
+                return;
             }
             const rm = String(room || "").trim();
             const bd = String(bed || "").trim();
@@ -5182,47 +5279,49 @@
                                 <input type="file" id="edit-adm-photo" accept="image/jpeg,image/png,image/webp" style="width:100%;margin:4px 0;font-size:12px">
                             </div>
                             <div>
-                                <label style="font-size:12px;font-weight:bold;display:block">Aadhaar Copy ${savedDoc.aadhaarFile ? '(Saved ✓)' : '(None)'}:</label>
+                                <label style="font-size:12px;font-weight:bold;display:block">Aadhaar Card ${savedDoc.aadhaarFile ? '(Saved ✓)' : '(None)'}:</label>
                                 <input type="file" id="edit-adm-aadhaar" accept="image/jpeg,image/png,image/webp,application/pdf" style="width:100%;margin:4px 0;font-size:12px">
                             </div>
                         </div>
-                        <div class="adm-two-col">
+                        <div class="adm-two-col" style="margin-top:6px">
                             <div>
-                                <label style="font-size:12px;font-weight:bold;display:block">10th Certificate ${savedDoc.matricFile ? '(Saved ✓)' : '(None)'}:</label>
+                                <label style="font-size:12px;font-weight:bold;display:block">10th Certificate / Marksheet ${savedDoc.matricFile ? '(Saved ✓)' : '(None)'}:</label>
                                 <input type="file" id="edit-adm-matric" accept="image/jpeg,image/png,image/webp,application/pdf" style="width:100%;margin:4px 0;font-size:12px">
                             </div>
                             <div>
-                                <label style="font-size:12px;font-weight:bold;display:block">+2 Certificate ${savedDoc.plusTwoFile ? '(Saved ✓)' : '(None)'}:</label>
+                                <label style="font-size:12px;font-weight:bold;display:block">+2 Certificate / Marksheet ${savedDoc.plusTwoFile ? '(Saved ✓)' : '(None)'}:</label>
                                 <input type="file" id="edit-adm-plustwo" accept="image/jpeg,image/png,image/webp,application/pdf" style="width:100%;margin:4px 0;font-size:12px">
                             </div>
                         </div>
-                        <div>
-                            <label style="font-size:12px;font-weight:bold;display:block">College Receipt ${savedDoc.collegeReceiptFile ? '(Saved ✓)' : '(None)'}:</label>
+                        <div style="margin-top:6px">
+                            <label style="font-size:12px;font-weight:bold;display:block">College Admission Receipt ${savedDoc.collegeReceiptFile ? '(Saved ✓)' : '(None)'}:</label>
                             <input type="file" id="edit-adm-receipt" accept="image/jpeg,image/png,image/webp,application/pdf" style="width:100%;margin:4px 0;font-size:12px">
                         </div>
                     </div>
 
-                    <button type="button" class="btn" id="edit-adm-save-btn" style="margin-top:12px" onclick="saveEditedAdmissionRecord('${escapeAttr(rm)}','${escapeAttr(bd)}')">💾 Save Changes & Documents</button>
+                    <button type="button" class="btn" id="edit-adm-save-btn" style="margin-top:14px" onclick="saveEditedAdmissionRecord('${escapeAttr(rm)}','${escapeAttr(bd)}')">💾 Save Edited Details & Documents</button>
                 </div>`;
         }
 
-        async function saveEditedAdmissionRecord(rm, bd) {
-            if (!currentUser || currentUser.role !== 'staff') {
-                return alert("Unauthorized: Only Hostel Staff can save changes.");
-            }
-            const name = document.getElementById('edit-adm-name').value.trim();
-            const collegeRoll = document.getElementById('edit-adm-roll').value.trim();
-            const sessionLabel = document.getElementById('edit-adm-session').value.trim() || getDefaultSessionLabel();
-            const course = document.getElementById('edit-adm-course').value.trim();
-            const rawPhone = document.getElementById('edit-adm-phone').value.trim();
-            const bloodGroup = document.getElementById('edit-adm-blood').value.trim();
-            const fatherName = document.getElementById('edit-adm-father').value.trim();
-            const rawGPhone = document.getElementById('edit-adm-gphone').value.trim();
-            const address = document.getElementById('edit-adm-address').value.trim();
-            const matricRoll = document.getElementById('edit-adm-matric-roll').value.trim();
-            const plusTwoRoll = document.getElementById('edit-adm-plustwo-roll').value.trim();
+        async function saveEditedAdmissionRecord(room, bed) {
+            if (!ensureAdminWriteAllowed("saving edited admission details")) return;
+            const rm = String(room || "").trim();
+            const bd = String(bed || "").trim();
+            const session = (document.getElementById('edit-adm-session').value || "").trim() || getDefaultSessionLabel();
+            const name = (document.getElementById('edit-adm-name').value || "").trim();
+            const collegeRoll = (document.getElementById('edit-adm-roll').value || "").trim();
+            const course = (document.getElementById('edit-adm-course').value || "").trim();
+            const rawPhone = (document.getElementById('edit-adm-phone').value || "").trim();
+            const bloodGroup = (document.getElementById('edit-adm-blood').value || "").trim();
+            const fatherName = (document.getElementById('edit-adm-father').value || "").trim();
+            const rawGPhone = (document.getElementById('edit-adm-gphone').value || "").trim();
+            const address = (document.getElementById('edit-adm-address').value || "").trim();
+            const matricRoll = (document.getElementById('edit-adm-matric-roll').value || "").trim();
+            const plusTwoRoll = (document.getElementById('edit-adm-plustwo-roll').value || "").trim();
 
-            if (!name || !collegeRoll) return alert("Student Name and College Roll Number are required.");
+            if (!name || !collegeRoll) {
+                return alert("Please enter Student Full Name and College Roll Number!");
+            }
 
             let formattedPhone = "";
             if (rawPhone) {
@@ -5233,41 +5332,43 @@
 
             let formattedGPhone = "";
             if (rawGPhone) {
-                const gCheck = parseAndValidateIndianPhone(rawGPhone);
-                if (!gCheck.ok) return alert("Guardian Phone: " + gCheck.message);
-                formattedGPhone = gCheck.formatted;
+                const gpCheck = parseAndValidateIndianPhone(rawGPhone);
+                if (!gpCheck.ok) return alert("Guardian Mobile: " + gpCheck.message);
+                formattedGPhone = gpCheck.formatted;
             }
 
             const btn = document.getElementById('edit-adm-save-btn');
-            if (btn) { btn.disabled = true; btn.innerText = "Saving..."; }
+            if (btn) {
+                btn.disabled = true;
+                btn.innerText = "Saving...";
+            }
 
             try {
                 await prepareDbOperation();
-                const docKey = `${rm}_${bd}`;
-                const prevDoc = admissionDocsMap[docKey] || {};
                 const occMap = getBedOccupancyMap(rm);
                 const prevAd = (occMap[bd] && occMap[bd].admissionDetails) || {};
-                const admissionNo = prevAd.admissionNo || prevDoc.admissionNo || `ADM-${rm}-B${bd}`;
+                const admNo = prevAd.admissionNo || `ADM-${rm}-B${bd}`;
 
                 const photoFile = document.getElementById('edit-adm-photo').files[0] || null;
-                const aadhaarFileObj = document.getElementById('edit-adm-aadhaar').files[0] || null;
-                const matricFileObj = document.getElementById('edit-adm-matric').files[0] || null;
-                const plusTwoFileObj = document.getElementById('edit-adm-plustwo').files[0] || null;
-                const receiptFileObj = document.getElementById('edit-adm-receipt').files[0] || null;
+                const aadhaarFile = document.getElementById('edit-adm-aadhaar').files[0] || null;
+                const matricFile = document.getElementById('edit-adm-matric').files[0] || null;
+                const plusTwoFile = document.getElementById('edit-adm-plustwo').files[0] || null;
+                const receiptFile = document.getElementById('edit-adm-receipt').files[0] || null;
 
-                const [studentPhoto, aadhaarFile, matricFile, plusTwoFile, collegeReceiptFile] = await Promise.all([
-                    photoFile ? readDocumentFileAsDataUrl(photoFile) : Promise.resolve(prevDoc.studentPhoto || null),
-                    aadhaarFileObj ? readDocumentFileAsDataUrl(aadhaarFileObj) : Promise.resolve(prevDoc.aadhaarFile || null),
-                    matricFileObj ? readDocumentFileAsDataUrl(matricFileObj) : Promise.resolve(prevDoc.matricFile || null),
-                    plusTwoFileObj ? readDocumentFileAsDataUrl(plusTwoFileObj) : Promise.resolve(prevDoc.plusTwoFile || null),
-                    receiptFileObj ? readDocumentFileAsDataUrl(receiptFileObj) : Promise.resolve(prevDoc.collegeReceiptFile || null)
+                const [newPhoto, newAadhaar, newMatric, newPlusTwo, newReceipt] = await Promise.all([
+                    readDocumentFileAsDataUrl(photoFile),
+                    readDocumentFileAsDataUrl(aadhaarFile),
+                    readDocumentFileAsDataUrl(matricFile),
+                    readDocumentFileAsDataUrl(plusTwoFile),
+                    readDocumentFileAsDataUrl(receiptFile)
                 ]);
 
-                const updatedDocPayload = Object.assign({}, prevDoc, {
-                    room: String(rm),
-                    bed: String(bd),
-                    admissionNo,
-                    session: sessionLabel,
+                const existingDoc = admissionDocsMap[`${rm}_${bd}`] || {};
+                const docPayload = {
+                    admissionNo: admNo,
+                    session,
+                    room: rm,
+                    bed: bd,
                     name,
                     collegeRoll,
                     course,
@@ -5278,19 +5379,23 @@
                     address,
                     matricRoll,
                     plusTwoRoll,
-                    studentPhoto,
-                    aadhaarFile,
-                    matricFile,
-                    plusTwoFile,
-                    collegeReceiptFile,
-                    editedBy: currentUser.name,
-                    editedAt: Date.now()
-                });
+                    studentPhoto: newPhoto || existingDoc.studentPhoto || null,
+                    aadhaarFile: newAadhaar || existingDoc.aadhaarFile || null,
+                    matricFile: newMatric || existingDoc.matricFile || null,
+                    plusTwoFile: newPlusTwo || existingDoc.plusTwoFile || null,
+                    collegeReceiptFile: newReceipt || existingDoc.collegeReceiptFile || null,
+                    accessLevel: "staff_only",
+                    storageZone: "restricted_admission_vault",
+                    updatedAt: Date.now(),
+                    updatedBy: currentUser.name
+                };
 
-                await window.rtdbSet(window.rtdbRef(window.db, `admission_documents/${docKey}`), updatedDocPayload);
-                admissionDocsMap[docKey] = updatedDocPayload;
+                await window.rtdbSet(window.rtdbRef(window.db, `admission_documents/${rm}_${bd}`), docPayload);
+                admissionDocsMap[`${rm}_${bd}`] = docPayload;
 
                 await setSingleBedValue(rm, bd, name, {
+                    admissionNo: admNo,
+                    session,
                     phone: formattedPhone,
                     collegeRoll,
                     course,
@@ -5298,10 +5403,11 @@
                     guardianPhone: formattedGPhone,
                     bloodGroup,
                     address,
+                    aadhaarMasked: prevAd.aadhaarMasked || "",
                     matricRoll,
                     plusTwoRoll,
-                    admissionNo,
-                    session: sessionLabel
+                    isReAdmission: !!prevAd.isReAdmission,
+                    admittedAt: prevAd.admittedAt || Date.now()
                 });
 
                 if (formattedPhone) {
@@ -5311,12 +5417,12 @@
                         await upsertSingleBedStudentRecord(pk, {
                             name,
                             phone: formattedPhone,
+                            room: rm,
+                            bed: bd,
+                            admissionNo: admNo,
+                            session,
                             collegeRoll,
                             course,
-                            room: String(rm),
-                            bed: String(bd),
-                            admissionNo,
-                            session: sessionLabel,
                             admitted: true,
                             activeResident: true,
                             lastLogin: prevReg.lastLogin || Date.now()
@@ -5325,22 +5431,43 @@
                 }
 
                 editingAdmissionTarget = null;
-                showToast(`✅ Admission details & documents updated for ${name} (Room ${rm}, Bed ${bd})!`);
-                renderAdmissionModule();
+                showToast(`✅ Updated Admission & Documents for Room ${rm}, Bed ${bd}!`);
+                openAdmissionDocViewer(rm, bd);
             } catch (e) {
-                alert("Error saving edited admission: " + e.message);
-                if (btn) { btn.disabled = false; btn.innerText = "💾 Save Changes & Documents"; }
+                alert("Error updating admission: " + e.message);
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerText = "💾 Save Edited Details & Documents";
+                }
             }
+        }
+
+        function renderDocAttachmentCard(label, fileObj) {
+            if (!fileObj || !fileObj.dataUrl) {
+                return `<div class="doc-preview-card"><strong>${escapeAttr(label)}</strong><p style="font-size:12px;color:#6b7280;margin-top:4px">Not uploaded.</p></div>`;
+            }
+            const isPdf = fileObj.mimeType === "application/pdf" || String(fileObj.dataUrl || "").startsWith("data:application/pdf");
+            const upDate = fileObj.uploadedAt ? ` • Uploaded: ${formatDisplayDate(new Date(fileObj.uploadedAt))}` : "";
+            return `
+                <div class="doc-preview-card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                        <strong>${escapeAttr(label)}</strong>
+                        <small style="color:#6b7280">${escapeAttr(fileObj.name || "Document")}${escapeAttr(upDate)}</small>
+                    </div>
+                    ${isPdf
+                        ? `<div style="margin-top:8px"><a href="${escapeAttr(fileObj.dataUrl)}" download="${escapeAttr(fileObj.name || label + '.pdf')}" style="display:inline-block;background:#4f46e5;color:#fff;padding:6px 12px;border-radius:6px;text-decoration:none;font-size:12px;font-weight:bold">📄 Download / View PDF</a></div>`
+                        : `<img src="${escapeAttr(fileObj.dataUrl)}" alt="${escapeAttr(label)}" onclick="enlargeImage(this.src)">`
+                    }
+                </div>`;
         }
 
         function openAdmissionDocViewer(room, bed) {
             if (!currentUser || currentUser.role !== 'staff') {
-                return alert("Access Denied: Uploaded documents are strictly restricted to authorized Hostel Staff & Admin only.");
+                return alert("Access restricted: Only authorized hostel staff can view admission documents.");
             }
             const rm = String(room || "").trim();
             const bd = String(bed || "").trim();
-            const docKey = `${rm}_${bd}`;
-            const docRec = admissionDocsMap[docKey];
+            const docRec = admissionDocsMap[`${rm}_${bd}`] || null;
             const occMap = getBedOccupancyMap(rm);
             const info = occMap[bd] || {};
             const ad = info.admissionDetails || {};
@@ -5348,52 +5475,30 @@
             const content = document.getElementById('modal-content');
             document.getElementById('modal-overlay').style.display = 'flex';
 
-            const renderOneDoc = (label, fileObj) => {
-                if (!fileObj || !fileObj.dataUrl) {
-                    return `<div class="doc-preview-card"><strong>${escapeAttr(label)}:</strong> <span style="color:#6b7280;font-size:12px">Not uploaded</span></div>`;
-                }
-                const isPdf = String(fileObj.mimeType || "").includes("pdf") || String(fileObj.dataUrl).startsWith("data:application/pdf");
-                return `
-                    <div class="doc-preview-card">
-                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-                            <strong>📎 ${escapeAttr(label)}</strong>
-                            <a href="${escapeAttr(fileObj.dataUrl)}" download="${escapeAttr(fileObj.name || label)}" style="background:#4f46e5;color:#fff;text-decoration:none;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:bold">⬇️ Download</a>
-                        </div>
-                        <small style="color:#6b7280;display:block;margin-top:4px">${escapeAttr(fileObj.name || 'Document')}</small>
-                        ${isPdf
-                            ? `<iframe src="${escapeAttr(fileObj.dataUrl)}" style="width:100%;height:260px;border:1px solid #d1d5db;border-radius:8px;margin-top:8px"></iframe>`
-                            : `<img src="${escapeAttr(fileObj.dataUrl)}" alt="${escapeAttr(label)}" onclick="enlargeImage(this.src)">`
-                        }
-                    </div>`;
-            };
-
             let html = `
-                <h2>📂 Restricted Admission Document Vault</h2>
+                <h2>📂 Admission Documents Vault</h2>
                 <hr style="margin:10px 0">
-                <div style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
                     <button type="button" onclick="openModule('admission')" style="background:#374151;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer">&larr; Back to Admission</button>
-                    <button type="button" onclick="openEditAdmissionRecord('${escapeAttr(rm)}','${escapeAttr(bd)}')" style="background:#3b82f6;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer">✏️ Edit Details & Replace Docs</button>
+                    ${isVerifiedAdminUid ? `<button type="button" onclick="openEditAdmissionRecord('${escapeAttr(rm)}','${escapeAttr(bd)}')" style="background:#3b82f6;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer">✏️ Edit Details & Docs</button>` : ''}
                 </div>
-                <div class="item-card" style="border-left-color:#10b981">
-                    <strong>🎓 ${escapeAttr((docRec && docRec.name) || ad.name || 'Student')} — Room ${escapeAttr(rm)}, Bed ${escapeAttr(bd)}</strong><br>
-                    <small style="color:#374151">
+                <div class="item-card" style="border-left-color:#4f46e5">
+                    <strong>🎓 ${escapeAttr((docRec && docRec.name) || ad.name || "Student")} — Room ${escapeAttr(rm)}, Bed ${escapeAttr(bd)}</strong><br>
+                    <small style="color:#4b5563">
                         Admission No.: <code>${escapeAttr((docRec && docRec.admissionNo) || ad.admissionNo || `ADM-${rm}-B${bd}`)}</code> •
-                        College Roll: <code>${escapeAttr((docRec && docRec.collegeRoll) || ad.collegeRoll || 'N/A')}</code> •
                         Session: ${escapeAttr((docRec && docRec.session) || ad.session || getDefaultSessionLabel())}
+                        ${(docRec && docRec.collegeRoll) || ad.collegeRoll ? ` • College Roll: <code>${escapeAttr((docRec && docRec.collegeRoll) || ad.collegeRoll)}</code>` : ''}
                     </small>
-                    ${(docRec && docRec.aadhaarMasked) || ad.aadhaarMasked ? `<div style="margin-top:4px;font-size:12px">🪪 Aadhaar: <code>${escapeAttr((docRec && docRec.aadhaarMasked) || ad.aadhaarMasked)}</code></div>` : ''}
-                    ${(docRec && docRec.matricRoll) || ad.matricRoll ? `<div style="font-size:12px">📜 10th Roll No.: <code>${escapeAttr((docRec && docRec.matricRoll) || ad.matricRoll)}</code></div>` : ''}
-                    ${(docRec && docRec.plusTwoRoll) || ad.plusTwoRoll ? `<div style="font-size:12px">📜 +2 Roll No.: <code>${escapeAttr((docRec && docRec.plusTwoRoll) || ad.plusTwoRoll)}</code></div>` : ''}
                 </div>`;
 
             if (!docRec) {
-                html += `<p style="color:#6b7280;font-size:13px">No scanned documents uploaded for Room ${escapeAttr(rm)}, Bed ${escapeAttr(bd)} yet. Click "Edit Details & Replace Docs" above to upload documents.</p>`;
+                html += `<p style="color:#6b7280;font-size:13px;padding:12px 0">No uploaded documents found for Room ${escapeAttr(rm)}, Bed ${escapeAttr(bd)}.</p>`;
             } else {
-                html += renderOneDoc("Student Passport Photo", docRec.studentPhoto);
-                html += renderOneDoc("Aadhaar Card Copy", docRec.aadhaarFile);
-                html += renderOneDoc("10th (Matric) Marksheet / Certificate", docRec.matricFile);
-                html += renderOneDoc("+2 (Higher Secondary) Marksheet / Certificate", docRec.plusTwoFile);
-                html += renderOneDoc("College Admission Receipt / ID Card", docRec.collegeReceiptFile);
+                html += renderDocAttachmentCard("📷 Student Passport Photo", docRec.studentPhoto);
+                html += renderDocAttachmentCard("🪪 Aadhaar Card Document", docRec.aadhaarFile);
+                html += renderDocAttachmentCard("📜 10th Certificate / Marksheet", docRec.matricFile);
+                html += renderDocAttachmentCard("📜 +2 Certificate / Marksheet", docRec.plusTwoFile);
+                html += renderDocAttachmentCard("🧾 College Admission Receipt", docRec.collegeReceiptFile);
             }
 
             content.innerHTML = html;
@@ -5401,194 +5506,161 @@
 
         function renderAdmissionModule() {
             const content = document.getElementById('modal-content');
-            if (!currentUser || currentUser.role !== 'staff') {
-                content.innerHTML = `<h2>🎓 Admission</h2><hr style="margin:10px 0"><p style="color:#dc2626">Only Hostel Staff & Admin can access the Admission & Re-Admission module.</p>`;
+            const isStaff = currentUser && currentUser.role === 'staff';
+            const canReAdmit = canCurrentStaffDoReAdmission();
+            const defaultSess = getDefaultSessionLabel();
+
+            if (!isStaff) {
+                content.innerHTML = `<h2>🎓 Admission & Re-Admission</h2><hr style="margin:10px 0"><p style="color:#6b7280;font-size:13px">Admission & Re-Admission portal is available for authorized hostel staff.</p>`;
                 return;
             }
 
-            const totalCapacity = 105 * 3;
-            let occupiedBeds = 0;
-            roomAllocations.forEach(ra => {
-                [ra.student1, ra.student2, ra.student3].forEach(s => {
-                    if (s && String(s).trim() && s !== "Vacant") occupiedBeds++;
-                });
-            });
-            const vacantBeds = Math.max(0, totalCapacity - occupiedBeds);
-            const canReAdmit = canCurrentStaffDoReAdmission();
+            if (!isVerifiedAdminUid) {
+                content.innerHTML = `<h2>🎓 Admission & Re-Admission</h2><hr style="margin:10px 0"><p style="color:#dc2626;font-size:13px">Admin UID not verified yet. Please set <code>"admins/${escapeAttr(getCurrentAuthUid() || 'YOUR_UID')}": true</code> in Firebase Realtime Database and reload.</p>`;
+                return;
+            }
 
-            let h = `<h2>🎓 Hostel Admission & Re-Admission</h2><hr style="margin:10px 0">`;
+            let totalBeds = 0, occupiedBeds = 0, vacantBeds = 0, admittedCount = 0, reAdmittedCount = 0;
+            const admittedRecords = [];
 
-            h += `
-                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
-                    <button type="button" onclick="toggleAdmissionPanel('overview')" style="background:${showOverviewPanel ? 'var(--primary)' : '#eef2ff'};color:${showOverviewPanel ? '#fff' : '#3730a3'};border:1px solid #c7d2fe;padding:7px 12px;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer">📊 Overview (${occupiedBeds}/${totalCapacity})</button>
-                    <button type="button" onclick="toggleAdmissionPanel('inspect')" style="background:${showInspectBedPanel ? 'var(--primary)' : '#eef2ff'};color:${showInspectBedPanel ? '#fff' : '#3730a3'};border:1px solid #c7d2fe;padding:7px 12px;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer">🔍 Check & Edit Room/Bed</button>
-                    <button type="button" onclick="toggleAdmissionPanel('list')" style="background:${showAdmittedListPanel ? 'var(--primary)' : '#eef2ff'};color:${showAdmittedListPanel ? '#fff' : '#3730a3'};border:1px solid #c7d2fe;padding:7px 12px;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer">📋 Admitted Students (${occupiedBeds})</button>
-                </div>`;
-
-            h += `
-                <div class="hidden-drawer-panel" style="display:${showOverviewPanel ? 'block' : 'none'}">
-                    <div class="stats-mini-grid" style="margin:0">
-                        <div class="stat-pill"><b>${totalCapacity}</b><span>Total Beds</span></div>
-                        <div class="stat-pill"><b style="color:#059669">${occupiedBeds}</b><span>Admitted</span></div>
-                        <div class="stat-pill"><b style="color:#d97706">${vacantBeds}</b><span>Available</span></div>
-                    </div>
-                </div>`;
-
-            h += `
-                <div class="hidden-drawer-panel" style="display:${showInspectBedPanel ? 'block' : 'none'}">
-                    <h4 style="color:var(--primary);margin-bottom:6px">🔍 Select Room & Bed to Inspect / Edit</h4>
-                    <div class="adm-two-col">
-                        <div>
-                            <label style="font-size:12px;font-weight:bold;display:block">Floor:</label>
-                            <select id="adm-inspect-floor" onchange="updateRooms('adm-inspect-floor','adm-inspect-room'); onInspectRoomBedChange()" style="width:100%;margin:4px 0;padding:8px">
-                                <option value="">-- Choose Floor --</option>
-                                <option value="ground">Ground Floor (101 - 135)</option>
-                                <option value="first">First Floor (201 - 235)</option>
-                                <option value="second">Second Floor (301 - 335)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label style="font-size:12px;font-weight:bold;display:block">Room No.:</label>
-                            <select id="adm-inspect-room" onchange="onInspectRoomBedChange()" style="width:100%;margin:4px 0;padding:8px">
-                                <option value="">-- Choose Room --</option>
-                            </select>
-                        </div>
-                    </div>
-                    <label style="font-size:12px;font-weight:bold;display:block;margin-top:4px">Bed No. (1 / 2 / 3):</label>
-                    <select id="adm-inspect-bed" onchange="onInspectRoomBedChange()" style="width:100%;margin:4px 0;padding:8px">
-                        <option value="">-- Choose Bed --</option>
-                        <option value="1">🛏️ Bed 1</option>
-                        <option value="2">🛏️ Bed 2</option>
-                        <option value="3">🛏️ Bed 3</option>
-                    </select>
-                    <div id="adm-inspect-bed-dots"></div>
-                    <div id="adm-inspect-result" style="margin-top:10px">
-                        <p style="font-size:12px;color:#6b7280">Choose a Floor, Room No., and Bed No. above to view <span class="dot-red"></span> Red (Occupied) or <span class="dot-green"></span> Green (Vacant) status, details, documents, or edit.</p>
-                    </div>
-                </div>`;
-
-            h += `
-                <div class="hidden-drawer-panel" style="display:${showAdmittedListPanel ? 'block' : 'none'}">
-                    <h4 style="color:var(--primary);margin-bottom:8px">📋 Admitted & Re-Admitted Students List</h4>`;
-
-            const admittedRows = [];
-            [...roomAllocations].sort((a, b) => (parseInt(a.room) || 0) - (parseInt(b.room) || 0)).forEach(ra => {
-                ["1", "2", "3"].forEach((b, idx) => {
-                    const nm = b === "1" ? ra.student1 : b === "2" ? ra.student2 : ra.student3;
-                    if (nm && String(nm).trim() && nm !== "Vacant") {
-                        const det = Array.isArray(ra.students) ? ra.students.find(x => String(x.bed) === b) : null;
-                        admittedRows.push({
-                            room: ra.room,
-                            floorLabel: ra.floorLabel || getRoomFloorLabel(ra.room),
-                            bed: b,
-                            name: nm,
-                            phone: (det && det.phone) || "",
-                            collegeRoll: (det && det.collegeRoll) || "",
-                            course: (det && det.course) || "",
-                            admissionNo: (det && det.admissionNo) || `ADM-${ra.room}-B${b}-${String(idx + 1).padStart(2, '0')}`,
-                            session: (det && det.session) || ra.session || getDefaultSessionLabel(),
-                            isReAdmission: !!(det && det.isReAdmission)
-                        });
+            getAllHostelRooms().forEach(rm => {
+                const occMap = getBedOccupancyMap(rm);
+                ["1", "2", "3"].forEach(b => {
+                    totalBeds++;
+                    const info = occMap[b];
+                    if (info.occupied) {
+                        occupiedBeds++;
+                        if (info.admissionDetails) {
+                            admittedCount++;
+                            if (info.reason === "Re-Admitted") reAdmittedCount++;
+                            admittedRecords.push({ room: String(rm), bed: b, ...info.admissionDetails, statusReason: info.reason });
+                        }
+                    } else {
+                        vacantBeds++;
                     }
                 });
             });
 
-            if (!admittedRows.length) {
-                h += `<p style="color:#6b7280;font-size:13px">No students admitted yet.</p>`;
-            } else {
-                admittedRows.forEach(item => {
-                    const docKey = `${item.room}_${item.bed}`;
-                    const hasSavedDocs = !!admissionDocsMap[docKey];
-                    h += `
-                        <div class="item-card" style="border-left-color:${item.isReAdmission ? '#8b5cf6' : '#10b981'}">
-                            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-                                <div>
-                                    <strong>🎓 ${escapeAttr(item.name)}</strong> • <span class="badge ${item.isReAdmission ? 'badge-pending' : 'badge-resolved'}">${item.isReAdmission ? 'Re-Admitted' : 'Admitted'} (${escapeAttr(item.session)})</span><br>
-                                    <small style="color:#374151">🚪 Room <strong>${escapeAttr(item.room)}</strong>, Bed <strong>${escapeAttr(item.bed)}</strong> (${escapeAttr(item.floorLabel)}) • 🆔 <code>${escapeAttr(item.admissionNo)}</code></small><br>
-                                    <small style="color:#6b7280">${item.collegeRoll ? `🎓 Roll: ${escapeAttr(item.collegeRoll)} • ` : ''}${item.course ? `${escapeAttr(item.course)} • ` : ''}${item.phone ? `📞 ${escapeAttr(formatPhoneDisplay(item.phone))}` : ''}</small>
-                                </div>
-                                <div style="display:flex;gap:6px;flex-wrap:wrap">
-                                    <button onclick="openAdmissionDocViewer('${escapeAttr(item.room)}','${escapeAttr(item.bed)}')" style="background:#4f46e5;color:#fff;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:11px">📂 Docs ${hasSavedDocs ? '✓' : ''}</button>
-                                    <button onclick="openEditAdmissionRecord('${escapeAttr(item.room)}','${escapeAttr(item.bed)}')" style="background:#3b82f6;color:#fff;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:11px">✏️ Edit</button>
-                                    <button onclick="vacateBed('${escapeAttr(item.room)}','${escapeAttr(item.bed)}','${escapeAttr(item.name)}','${escapeAttr(item.phone)}')" style="background:#f59e0b;color:#fff;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:11px">🚪 Vacate</button>
-                                </div>
-                            </div>
-                        </div>`;
-                });
+            let html = `
+                <h2>🎓 Admission & Re-Admission</h2>
+                <hr style="margin:10px 0">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+                    <button type="button" class="tab-btn ${showOverviewPanel ? 'active' : ''}" onclick="toggleAdmissionPanel('overview')">📊 Bed Overview</button>
+                    <button type="button" class="tab-btn ${showInspectBedPanel ? 'active' : ''}" onclick="toggleAdmissionPanel('inspect')">🔍 Inspect Bed & Docs</button>
+                    <button type="button" class="tab-btn ${showAdmittedListPanel ? 'active' : ''}" onclick="toggleAdmissionPanel('list')">📋 Admitted (${admittedRecords.length})</button>
+                </div>`;
+
+            if (showOverviewPanel) {
+                html += `
+                    <div class="hidden-drawer-panel" style="display:block">
+                        <div style="display:flex;justify-content:space-between;align-items:center">
+                            <strong style="font-size:13px;color:var(--primary)">📊 Hostel Bed & Admission Summary</strong>
+                            <button type="button" onclick="toggleAdmissionPanel('overview')" style="background:none;border:none;color:#6b7280;font-weight:bold;cursor:pointer">✕</button>
+                        </div>
+                        <div class="stats-mini-grid">
+                            <div class="stat-pill"><b>${totalBeds}</b><span>Total Beds</span></div>
+                            <div class="stat-pill"><b>${occupiedBeds}</b><span>Occupied (Red)</span></div>
+                            <div class="stat-pill"><b>${vacantBeds}</b><span>Vacant (Green)</span></div>
+                        </div>
+                        <p style="font-size:12px;color:#374151">🎓 <strong>Admitted:</strong> ${admittedCount} &nbsp;|&nbsp; 🔄 <strong>Re-Admitted:</strong> ${reAdmittedCount}</p>
+                    </div>`;
             }
-            h += `</div>`;
 
-            h += `
-                <div style="background:#e0e7ff;padding:15px;border-radius:10px;margin-bottom:10px">
-                    <h4>New Student Admission / Re-Admission Form</h4>
+            if (showInspectBedPanel) {
+                html += `
+                    <div class="hidden-drawer-panel" style="display:block">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                            <strong style="font-size:13px;color:var(--primary)">🔍 Inspect Bed, Details & Documents</strong>
+                            <button type="button" onclick="toggleAdmissionPanel('inspect')" style="background:none;border:none;color:#6b7280;font-weight:bold;cursor:pointer">✕</button>
+                        </div>
+                        <div class="adm-two-col">
+                            <div>
+                                <label style="font-size:12px;font-weight:bold;display:block">Floor:</label>
+                                <select id="adm-inspect-floor" onchange="updateRooms('adm-inspect-floor','adm-inspect-room'); onInspectRoomBedChange()" style="width:100%;margin:4px 0;padding:8px">
+                                    <option value="">-- Choose Floor --</option>
+                                    <option value="ground">Ground Floor (101 - 135)</option>
+                                    <option value="first">First Floor (201 - 235)</option>
+                                    <option value="second">Second Floor (301 - 335)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="font-size:12px;font-weight:bold;display:block">Room Number:</label>
+                                <select id="adm-inspect-room" onchange="onInspectRoomBedChange()" style="width:100%;margin:4px 0;padding:8px">
+                                    <option value="">-- Choose Room --</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div style="margin-top:6px">
+                            <label style="font-size:12px;font-weight:bold;display:block">Bed (1 / 2 / 3):</label>
+                            <select id="adm-inspect-bed" onchange="onInspectRoomBedChange()" style="width:100%;margin:4px 0;padding:8px">
+                                <option value="">-- Choose Bed --</option>
+                                <option value="1">Bed 1</option>
+                                <option value="2">Bed 2</option>
+                                <option value="3">Bed 3</option>
+                            </select>
+                            <div id="adm-inspect-bed-dots"></div>
+                        </div>
+                        <div id="adm-inspect-result" style="margin-top:10px"></div>
+                    </div>`;
+            }
 
-                    <div class="adm-two-col">
+            if (showAdmittedListPanel) {
+                html += `
+                    <div class="hidden-drawer-panel" style="display:block;max-height:280px;overflow-y:auto">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                            <strong style="font-size:13px;color:var(--primary)">📋 Admitted Students (${admittedRecords.length})</strong>
+                            <button type="button" onclick="toggleAdmissionPanel('list')" style="background:none;border:none;color:#6b7280;font-weight:bold;cursor:pointer">✕</button>
+                        </div>`;
+                if (!admittedRecords.length) {
+                    html += `<p style="font-size:12px;color:#6b7280">No admission records found yet.</p>`;
+                } else {
+                    admittedRecords.sort((a, b) => (parseInt(a.room) || 0) - (parseInt(b.room) || 0) || (parseInt(a.bed) || 0) - (parseInt(b.bed) || 0));
+                    admittedRecords.forEach(rec => {
+                        html += `
+                            <div class="item-card" style="border-left-color:#10b981;margin-bottom:8px;padding:10px 12px">
+                                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                                    <div>
+                                        <strong>${escapeAttr(rec.name)}</strong> — Room ${escapeAttr(rec.room)}, Bed ${escapeAttr(rec.bed)}<br>
+                                        <small style="color:#6b7280">Adm No.: <code>${escapeAttr(rec.admissionNo)}</code> • Session: ${escapeAttr(rec.session || defaultSess)}${rec.collegeRoll ? ` • Roll: ${escapeAttr(rec.collegeRoll)}` : ''}</small>
+                                    </div>
+                                    <div style="display:flex;gap:5px;flex-wrap:wrap">
+                                        <span class="badge badge-resolved">${escapeAttr(rec.statusReason)}</span>
+                                        <button type="button" onclick="openAdmissionDocViewer('${escapeAttr(rec.room)}','${escapeAttr(rec.bed)}')" style="background:#4f46e5;color:#fff;border:none;padding:4px 8px;border-radius:6px;cursor:pointer;font-size:11px">📂 Docs</button>
+                                        <button type="button" onclick="openEditAdmissionRecord('${escapeAttr(rec.room)}','${escapeAttr(rec.bed)}')" style="background:#3b82f6;color:#fff;border:none;padding:4px 8px;border-radius:6px;cursor:pointer;font-size:11px">✏️ Edit</button>
+                                    </div>
+                                </div>
+                            </div>`;
+                    });
+                }
+                html += `</div>`;
+            }
+
+            html += `
+                <div style="background:#eef2ff;padding:15px;border-radius:10px">
+                    <h4>New Admission / Re-Admission Form</h4>
+                    <p style="font-size:12px;color:#4b5563;margin-top:4px">
+                        ${canReAdmit
+                            ? `Authorized for <strong>${escapeAttr(currentUser.position)}</strong> (New Admission & Re-Admission enabled).`
+                            : `New Admission enabled for <strong>${escapeAttr(currentUser.position)}</strong>. Re-Admission is restricted to Hostel Incharge, Hostel Supervisor & Hostel Administrative.`}
+                    </p>
+
+                    <div class="adm-two-col" style="margin-top:10px">
                         <div>
-                            <label style="font-size:12px;font-weight:bold;display:block;margin-top:8px">Admission Type:</label>
+                            <label style="font-size:12px;font-weight:bold;display:block">Admission Type:</label>
                             <select id="adm-type" style="width:100%;margin:4px 0;padding:8px">
                                 <option value="new">🆕 New Admission</option>
-                                ${canReAdmit ? `<option value="readmission">🔄 Re-Admission (Authorized)</option>` : `<option value="readmission" disabled>🔒 Re-Admission (Incharge / Supervisor / Admin Only)</option>`}
+                                ${canReAdmit ? `<option value="readmission">🔄 Re-Admission (Next Session / Renewal)</option>` : ''}
                             </select>
                         </div>
                         <div>
-                            <label style="font-size:12px;font-weight:bold;display:block;margin-top:8px">Academic Session:</label>
-                            <input type="text" id="adm-session" value="${escapeAttr(getDefaultSessionLabel())}" placeholder="e.g. 2026-27" style="width:100%;margin:4px 0;padding:8px">
+                            <label style="font-size:12px;font-weight:bold;display:block">Academic Session:</label>
+                            <input type="text" id="adm-session" value="${escapeAttr(defaultSess)}" placeholder="e.g. 2026-27" style="width:100%;margin:4px 0;padding:8px">
                         </div>
                     </div>
 
                     <div class="adm-two-col">
                         <div>
-                            <label style="font-size:12px;font-weight:bold;display:block;margin-top:6px">Student Full Name *:</label>
-                            <input type="text" id="adm-stu-name" placeholder="Enter student full name" style="width:100%;margin:4px 0;padding:8px">
-                        </div>
-                        <div>
-                            <label style="font-size:12px;font-weight:bold;display:block;margin-top:6px">College Roll Number *:</label>
-                            <input type="text" id="adm-college-roll" placeholder="e.g. BA24-108 / BSC26-045" style="width:100%;margin:4px 0;padding:8px">
-                        </div>
-                    </div>
-
-                    <div class="adm-two-col">
-                        <div>
-                            <label style="font-size:12px;font-weight:bold;display:block;margin-top:6px">Department / Course & Year:</label>
-                            <input type="text" id="adm-course" placeholder="e.g. +3 1st Year Sociology" style="width:100%;margin:4px 0;padding:8px">
-                        </div>
-                        <div>
-                            <label style="font-size:12px;font-weight:bold;display:block;margin-top:6px">Blood Group:</label>
-                            <input type="text" id="adm-blood" placeholder="e.g. O+, B+, A+" style="width:100%;margin:4px 0;padding:8px">
-                        </div>
-                    </div>
-
-                    <div class="adm-two-col">
-                        <div>
-                            <label style="font-size:12px;font-weight:bold;display:block;margin-top:6px">Student Mobile (+91) *:</label>
-                            <div class="phone-input-wrap" style="margin:4px 0">
-                                <span class="phone-prefix">+91</span>
-                                <input type="tel" id="adm-stu-phone" maxlength="14" inputmode="numeric" placeholder="10-digit mobile number" oninput="sanitizeIndianPhoneInput(this)">
-                            </div>
-                        </div>
-                        <div>
-                            <label style="font-size:12px;font-weight:bold;display:block;margin-top:6px">Father / Guardian Name:</label>
-                            <input type="text" id="adm-father-name" placeholder="Father or Guardian full name" style="width:100%;margin:4px 0;padding:8px">
-                        </div>
-                    </div>
-
-                    <div class="adm-two-col">
-                        <div>
-                            <label style="font-size:12px;font-weight:bold;display:block;margin-top:6px">Guardian Mobile (+91):</label>
-                            <div class="phone-input-wrap" style="margin:4px 0">
-                                <span class="phone-prefix">+91</span>
-                                <input type="tel" id="adm-guardian-phone" maxlength="14" inputmode="numeric" placeholder="Guardian 10-digit mobile" oninput="sanitizeIndianPhoneInput(this)">
-                            </div>
-                        </div>
-                        <div>
-                            <label style="font-size:12px;font-weight:bold;display:block;margin-top:6px">Permanent Home Address:</label>
-                            <input type="text" id="adm-address" placeholder="Village / Town, District, Odisha" style="width:100%;margin:4px 0;padding:8px">
-                        </div>
-                    </div>
-
-                    <div class="adm-two-col">
-                        <div>
-                            <label style="font-size:12px;font-weight:bold;display:block;margin-top:6px">Select Floor *:</label>
+                            <label style="font-size:12px;font-weight:bold;display:block">Floor:</label>
                             <select id="adm-floor" onchange="updateRooms('adm-floor','adm-room'); onAdmissionBedSelect()" style="width:100%;margin:4px 0;padding:8px">
                                 <option value="">-- Choose Floor --</option>
                                 <option value="ground">Ground Floor (101 - 135)</option>
@@ -5597,288 +5669,328 @@
                             </select>
                         </div>
                         <div>
-                            <label style="font-size:12px;font-weight:bold;display:block;margin-top:6px">Select Room Number *:</label>
+                            <label style="font-size:12px;font-weight:bold;display:block">Room Number:</label>
                             <select id="adm-room" onchange="onAdmissionBedSelect()" style="width:100%;margin:4px 0;padding:8px">
                                 <option value="">-- Choose Room --</option>
                             </select>
                         </div>
                     </div>
 
-                    <label style="font-size:12px;font-weight:bold;display:block;margin-top:6px">Select Bed (3 Beds per Room) *:</label>
-                    <select id="adm-target-bed" onchange="onAdmissionBedSelect()" style="width:100%;margin:4px 0;padding:8px">
-                        <option value="">-- Choose Bed --</option>
-                        <option value="1">🛏️ Bed 1</option>
-                        <option value="2">🛏️ Bed 2</option>
-                        <option value="3">🛏️ Bed 3</option>
-                    </select>
-                    <div id="adm-target-bed-dots"></div>
+                    <div style="margin-top:6px">
+                        <label style="font-size:12px;font-weight:bold;display:block">Target Bed (1 / 2 / 3):</label>
+                        <select id="adm-target-bed" onchange="onAdmissionBedSelect()" style="width:100%;margin:4px 0;padding:8px">
+                            <option value="">-- Choose Bed --</option>
+                            <option value="1">Bed 1</option>
+                            <option value="2">Bed 2</option>
+                            <option value="3">Bed 3</option>
+                        </select>
+                        <div id="adm-target-bed-dots"></div>
+                    </div>
 
-                    <div class="adm-doc-section">
-                        <h5><span>🔒 Restricted Admission Documents (Saved in Protected Vault)</span><span>Staff Only</span></h5>
-                        <p style="font-size:11px;color:#4b5563;margin-bottom:8px">All uploaded certificates and ID proofs are stored in a restricted database folder accessible strictly to authorized Hostel Staff & Admin.</p>
+                    <div class="adm-two-col" style="margin-top:8px">
+                        <div>
+                            <label style="font-size:12px;font-weight:bold;display:block">Student Full Name *:</label>
+                            <input type="text" id="adm-stu-name" placeholder="Enter student full name" style="width:100%;margin:4px 0;padding:8px">
+                        </div>
+                        <div>
+                            <label style="font-size:12px;font-weight:bold;display:block">College Roll Number *:</label>
+                            <input type="text" id="adm-college-roll" placeholder="e.g. BA24-105" style="width:100%;margin:4px 0;padding:8px">
+                        </div>
+                    </div>
 
-                        <div class="adm-two-col">
-                            <div>
-                                <label style="font-size:12px;font-weight:bold;display:block">Aadhaar Card Number (12 Digits):</label>
-                                <input type="password" id="adm-aadhaar-num" maxlength="12" inputmode="numeric" placeholder="Enter 12-digit Aadhaar" oninput="sanitizeAadhaarDigitsInput(this)" style="width:100%;margin:4px 0;padding:8px">
-                            </div>
-                            <div>
-                                <label style="font-size:12px;font-weight:bold;display:block">Upload Aadhaar Card Copy *:</label>
-                                <input type="file" id="adm-doc-aadhaar" accept="image/jpeg,image/png,image/webp,application/pdf" style="width:100%;margin:4px 0;font-size:12px">
+                    <div class="adm-two-col">
+                        <div>
+                            <label style="font-size:12px;font-weight:bold;display:block">Student Mobile (+91) *:</label>
+                            <div class="phone-input-wrap" style="margin:4px 0">
+                                <span class="phone-prefix">+91</span>
+                                <input type="tel" id="adm-stu-phone" maxlength="14" inputmode="numeric" placeholder="10-digit mobile number" oninput="sanitizeIndianPhoneInput(this)">
                             </div>
                         </div>
-
-                        <div class="adm-two-col">
-                            <div>
-                                <label style="font-size:12px;font-weight:bold;display:block">10th (Matric) Board Roll No. *:</label>
-                                <input type="text" id="adm-matric-roll" placeholder="Enter 10th Roll Number" style="width:100%;margin:4px 0;padding:8px">
-                            </div>
-                            <div>
-                                <label style="font-size:12px;font-weight:bold;display:block">Upload 10th Certificate / Marksheet *:</label>
-                                <input type="file" id="adm-doc-matric" accept="image/jpeg,image/png,image/webp,application/pdf" style="width:100%;margin:4px 0;font-size:12px">
-                            </div>
+                        <div>
+                            <label style="font-size:12px;font-weight:bold;display:block">Course / Class & Year:</label>
+                            <input type="text" id="adm-course" placeholder="e.g. +3 Sociology 2nd Year" style="width:100%;margin:4px 0;padding:8px">
                         </div>
+                    </div>
 
-                        <div class="adm-two-col">
-                            <div>
-                                <label style="font-size:12px;font-weight:bold;display:block">+2 (Higher Secondary) Roll No. *:</label>
-                                <input type="text" id="adm-plustwo-roll" placeholder="Enter +2 Roll Number" style="width:100%;margin:4px 0;padding:8px">
-                            </div>
-                            <div>
-                                <label style="font-size:12px;font-weight:bold;display:block">Upload +2 Certificate / Marksheet *:</label>
-                                <input type="file" id="adm-doc-plustwo" accept="image/jpeg,image/png,image/webp,application/pdf" style="width:100%;margin:4px 0;font-size:12px">
-                            </div>
+                    <div class="adm-two-col">
+                        <div>
+                            <label style="font-size:12px;font-weight:bold;display:block">Father / Guardian Name:</label>
+                            <input type="text" id="adm-father-name" placeholder="Guardian full name" style="width:100%;margin:4px 0;padding:8px">
                         </div>
-
-                        <div class="adm-two-col">
-                            <div>
-                                <label style="font-size:12px;font-weight:bold;display:block">Student Passport Photo (Optional):</label>
-                                <input type="file" id="adm-doc-photo" accept="image/jpeg,image/png,image/webp" style="width:100%;margin:4px 0;font-size:12px">
-                            </div>
-                            <div>
-                                <label style="font-size:12px;font-weight:bold;display:block">College Admission Receipt / ID (Optional):</label>
-                                <input type="file" id="adm-doc-receipt" accept="image/jpeg,image/png,image/webp,application/pdf" style="width:100%;margin:4px 0;font-size:12px">
+                        <div>
+                            <label style="font-size:12px;font-weight:bold;display:block">Guardian Mobile (+91):</label>
+                            <div class="phone-input-wrap" style="margin:4px 0">
+                                <span class="phone-prefix">+91</span>
+                                <input type="tel" id="adm-guardian-phone" maxlength="14" inputmode="numeric" placeholder="10-digit guardian mobile" oninput="sanitizeIndianPhoneInput(this)">
                             </div>
                         </div>
                     </div>
 
-                    <button class="btn" id="adm-submit-btn" style="margin-top:12px" onclick="admitStudent()">✅ Complete Admission & Save Documents</button>
+                    <div class="adm-two-col">
+                        <div>
+                            <label style="font-size:12px;font-weight:bold;display:block">Blood Group:</label>
+                            <input type="text" id="adm-blood-group" placeholder="e.g. B+" style="width:100%;margin:4px 0;padding:8px">
+                        </div>
+                        <div>
+                            <label style="font-size:12px;font-weight:bold;display:block">Aadhaar Number (12 Digits):</label>
+                            <input type="text" id="adm-aadhaar-num" maxlength="12" inputmode="numeric" placeholder="12-digit Aadhaar number" oninput="sanitizeAadhaarDigitsInput(this)" style="width:100%;margin:4px 0;padding:8px">
+                        </div>
+                    </div>
+
+                    <label style="font-size:12px;font-weight:bold;display:block;margin-top:4px">Permanent Home Address:</label>
+                    <input type="text" id="adm-address" placeholder="Village / Town, District, State, PIN" style="width:100%;margin:4px 0;padding:8px">
+
+                    <div class="adm-two-col" style="margin-top:6px">
+                        <div>
+                            <label style="font-size:12px;font-weight:bold;display:block">10th Board Roll No.:</label>
+                            <input type="text" id="adm-matric-roll" placeholder="10th Roll Number" style="width:100%;margin:4px 0;padding:8px">
+                        </div>
+                        <div>
+                            <label style="font-size:12px;font-weight:bold;display:block">+2 Council / Board Roll No.:</label>
+                            <input type="text" id="adm-plustwo-roll" placeholder="+2 Roll Number" style="width:100%;margin:4px 0;padding:8px">
+                        </div>
+                    </div>
+
+                    <div class="adm-doc-section">
+                        <h5><span>Upload Student Documents (Max 1.2 MB each: JPG/PNG/WEBP/PDF)</span><span>Protected Vault</span></h5>
+                        <div class="adm-two-col">
+                            <div>
+                                <label style="font-size:12px;font-weight:bold;display:block">1. Student Photo:</label>
+                                <input type="file" id="adm-doc-photo" accept="image/jpeg,image/png,image/webp" style="width:100%;margin:4px 0;font-size:12px">
+                            </div>
+                            <div>
+                                <label style="font-size:12px;font-weight:bold;display:block">2. Aadhaar Card:</label>
+                                <input type="file" id="adm-doc-aadhaar" accept="image/jpeg,image/png,image/webp,application/pdf" style="width:100%;margin:4px 0;font-size:12px">
+                            </div>
+                        </div>
+                        <div class="adm-two-col" style="margin-top:6px">
+                            <div>
+                                <label style="font-size:12px;font-weight:bold;display:block">3. 10th Certificate / Marksheet:</label>
+                                <input type="file" id="adm-doc-matric" accept="image/jpeg,image/png,image/webp,application/pdf" style="width:100%;margin:4px 0;font-size:12px">
+                            </div>
+                            <div>
+                                <label style="font-size:12px;font-weight:bold;display:block">4. +2 Certificate / Marksheet:</label>
+                                <input type="file" id="adm-doc-plustwo" accept="image/jpeg,image/png,image/webp,application/pdf" style="width:100%;margin:4px 0;font-size:12px">
+                            </div>
+                        </div>
+                        <div style="margin-top:6px">
+                            <label style="font-size:12px;font-weight:bold;display:block">5. College Admission Receipt:</label>
+                            <input type="file" id="adm-doc-receipt" accept="image/jpeg,image/png,image/webp,application/pdf" style="width:100%;margin:4px 0;font-size:12px">
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn" id="adm-submit-btn" style="margin-top:14px" onclick="submitAdmissionOrReAdmission()">🎓 Submit Admission & Documents</button>
                 </div>`;
 
-            content.innerHTML = h;
+            content.innerHTML = html;
         }
 
-        async function admitStudent() {
-            if (!currentUser || currentUser.role !== 'staff') {
-                return alert("Unauthorized: Only Hostel Staff can admit students.");
-            }
-            const admType = document.getElementById('adm-type').value;
-            if (admType === 'readmission' && !canCurrentStaffDoReAdmission()) {
-                return alert("Re-Admission is restricted to Hostel Incharge, Hostel Supervisor, and Hostel Administrative only.");
-            }
-
-            const sessionLabel = document.getElementById('adm-session').value.trim() || getDefaultSessionLabel();
-            const stuName = document.getElementById('adm-stu-name').value.trim();
-            const collegeRoll = document.getElementById('adm-college-roll').value.trim();
-            const course = document.getElementById('adm-course').value.trim();
-            const bloodGroup = document.getElementById('adm-blood').value.trim();
-            const rawPhone = document.getElementById('adm-stu-phone').value.trim();
-            const fatherName = document.getElementById('adm-father-name').value.trim();
-            const rawGuardianPhone = document.getElementById('adm-guardian-phone').value.trim();
-            const address = document.getElementById('adm-address').value.trim();
-            const rm = document.getElementById('adm-room').value;
-            const targetBed = document.getElementById('adm-target-bed').value;
-
-            const aadhaarDigits = String(document.getElementById('adm-aadhaar-num').value || "").replace(/[^0-9]/g, '');
-            const matricRoll = document.getElementById('adm-matric-roll').value.trim();
-            const plusTwoRoll = document.getElementById('adm-plustwo-roll').value.trim();
-
-            const aadhaarFileObj = document.getElementById('adm-doc-aadhaar').files[0] || null;
-            const matricFileObj = document.getElementById('adm-doc-matric').files[0] || null;
-            const plusTwoFileObj = document.getElementById('adm-doc-plustwo').files[0] || null;
-            const photoFileObj = document.getElementById('adm-doc-photo').files[0] || null;
-            const receiptFileObj = document.getElementById('adm-doc-receipt').files[0] || null;
-
-            if (!stuName || !collegeRoll || !rawPhone || !rm || !targetBed) {
-                return alert("Please enter Student Name, College Roll Number, Student Mobile, Room Number, and Bed.");
+        async function submitAdmissionOrReAdmission() {
+            if (!ensureAdminWriteAllowed("submitting admission")) return;
+            const admType = (document.getElementById('adm-type').value || "new");
+            const isReAdm = admType === "readmission";
+            if (isReAdm && !canCurrentStaffDoReAdmission()) {
+                return alert("Only Hostel Incharge, Hostel Supervisor, or Hostel Administrative can process Re-Admission.");
             }
 
-            if (aadhaarDigits && aadhaarDigits.length !== 12) {
-                return alert("Please enter a valid 12-digit Aadhaar number (or leave the number field blank and upload the Aadhaar document).");
+            const session = (document.getElementById('adm-session').value || "").trim() || getDefaultSessionLabel();
+            const rm = (document.getElementById('adm-room').value || "").trim();
+            const bd = (document.getElementById('adm-target-bed').value || "").trim();
+            const name = (document.getElementById('adm-stu-name').value || "").trim();
+            const collegeRoll = (document.getElementById('adm-college-roll').value || "").trim();
+            const rawPhone = (document.getElementById('adm-stu-phone').value || "").trim();
+            const course = (document.getElementById('adm-course').value || "").trim();
+            const fatherName = (document.getElementById('adm-father-name').value || "").trim();
+            const rawGPhone = (document.getElementById('adm-guardian-phone').value || "").trim();
+            const bloodGroup = (document.getElementById('adm-blood-group').value || "").trim();
+            const rawAadhaar = (document.getElementById('adm-aadhaar-num').value || "").replace(/[^0-9]/g, '');
+            const address = (document.getElementById('adm-address').value || "").trim();
+            const matricRoll = (document.getElementById('adm-matric-roll').value || "").trim();
+            const plusTwoRoll = (document.getElementById('adm-plustwo-roll').value || "").trim();
+
+            if (!rm || !["1", "2", "3"].includes(bd) || !name || !collegeRoll || !rawPhone) {
+                return alert("Please select Room, Bed (1/2/3) and enter Student Name, College Roll No., and 10-digit Mobile Number!");
             }
 
-            if (!matricRoll || !plusTwoRoll) {
-                return alert("Please enter both 10th (Matric) Roll Number and +2 Roll Number.");
+            const pCheck = parseAndValidateIndianPhone(rawPhone);
+            if (!pCheck.ok) return alert(pCheck.message);
+            const formattedPhone = pCheck.formatted;
+
+            let formattedGPhone = "";
+            if (rawGPhone) {
+                const gpCheck = parseAndValidateIndianPhone(rawGPhone);
+                if (!gpCheck.ok) return alert("Guardian Mobile: " + gpCheck.message);
+                formattedGPhone = gpCheck.formatted;
             }
 
-            if (!aadhaarFileObj || !matricFileObj || !plusTwoFileObj) {
-                return alert("Please upload all 3 mandatory documents: Aadhaar Card Copy, 10th Certificate/Marksheet, and +2 Certificate/Marksheet.");
+            if (rawAadhaar && rawAadhaar.length !== 12) {
+                return alert("Aadhaar number must be 12 digits (or left blank).");
             }
 
-            const phoneCheck = parseAndValidateIndianPhone(rawPhone);
-            if (!phoneCheck.ok) return alert(phoneCheck.message);
-
-            let formattedGuardianPhone = "";
-            if (rawGuardianPhone) {
-                const gCheck = parseAndValidateIndianPhone(rawGuardianPhone);
-                if (!gCheck.ok) return alert("Guardian Phone: " + gCheck.message);
-                formattedGuardianPhone = gCheck.formatted;
+            const occMap = getBedOccupancyMap(rm);
+            const bedInfo = occMap[bd];
+            if (!isReAdm && bedInfo && bedInfo.occupied) {
+                return alert(`Bed ${bd} in Room ${rm} is already occupied (${bedInfo.holder || 'Occupied'}). Choose a Vacant (Green) bed or select Re-Admission.`);
             }
 
             const btn = document.getElementById('adm-submit-btn');
             if (btn) {
                 btn.disabled = true;
-                btn.innerText = "Uploading Documents & Admitting...";
+                btn.innerText = "Saving Admission & Documents...";
             }
 
             try {
                 await prepareDbOperation();
-                const occMap = getBedOccupancyMap(rm);
-                const bedInfo = occMap[targetBed];
-                if (bedInfo && bedInfo.occupied && admType !== 'readmission') {
-                    if (btn) { btn.disabled = false; btn.innerText = "✅ Complete Admission & Save Documents"; }
-                    return alert(`Bed ${targetBed} in Room ${rm} is already occupied (${bedInfo.holder}). Select an empty bed or choose Re-Admission.`);
-                }
+                const existingAdNo = bedInfo && bedInfo.admissionDetails && bedInfo.admissionDetails.admissionNo;
+                const admNo = (isReAdm && existingAdNo) ? existingAdNo : `ADM-${rm}-B${bd}-${String(Date.now()).slice(-4)}`;
+                const aadhaarMasked = rawAadhaar ? maskAadhaarDisplay(rawAadhaar) : ((bedInfo && bedInfo.admissionDetails && bedInfo.admissionDetails.aadhaarMasked) || "");
 
-                const [aadhaarFile, matricFile, plusTwoFile, studentPhoto, collegeReceiptFile] = await Promise.all([
-                    readDocumentFileAsDataUrl(aadhaarFileObj),
-                    readDocumentFileAsDataUrl(matricFileObj),
-                    readDocumentFileAsDataUrl(plusTwoFileObj),
-                    readDocumentFileAsDataUrl(photoFileObj),
-                    readDocumentFileAsDataUrl(receiptFileObj)
+                const photoFile = document.getElementById('adm-doc-photo').files[0] || null;
+                const aadhaarFile = document.getElementById('adm-doc-aadhaar').files[0] || null;
+                const matricFile = document.getElementById('adm-doc-matric').files[0] || null;
+                const plusTwoFile = document.getElementById('adm-doc-plustwo').files[0] || null;
+                const receiptFile = document.getElementById('adm-doc-receipt').files[0] || null;
+
+                const [newPhoto, newAadhaar, newMatric, newPlusTwo, newReceipt] = await Promise.all([
+                    readDocumentFileAsDataUrl(photoFile),
+                    readDocumentFileAsDataUrl(aadhaarFile),
+                    readDocumentFileAsDataUrl(matricFile),
+                    readDocumentFileAsDataUrl(plusTwoFile),
+                    readDocumentFileAsDataUrl(receiptFile)
                 ]);
 
-                const admissionNo = `ADM-${rm}-B${targetBed}-${String(Date.now()).slice(-4)}`;
-                const aadhaarMasked = maskAadhaarDisplay(aadhaarDigits);
-                const docKey = `${rm}_${targetBed}`;
-
-                await window.rtdbSet(window.rtdbRef(window.db, `admission_documents/${docKey}`), {
-                    room: String(rm),
-                    bed: String(targetBed),
-                    admissionNo,
-                    session: sessionLabel,
-                    name: stuName,
+                const existingDoc = admissionDocsMap[`${rm}_${bd}`] || {};
+                const docPayload = {
+                    admissionNo: admNo,
+                    session,
+                    room: rm,
+                    bed: bd,
+                    name,
                     collegeRoll,
                     course,
-                    bloodGroup,
-                    phone: phoneCheck.formatted,
+                    phone: formattedPhone,
                     fatherName,
-                    guardianPhone: formattedGuardianPhone,
-                    address,
-                    aadhaarMasked,
-                    matricRoll,
-                    plusTwoRoll,
-                    aadhaarFile,
-                    matricFile,
-                    plusTwoFile,
-                    studentPhoto,
-                    collegeReceiptFile,
-                    restrictedAccess: "staff_only",
-                    uploadedBy: currentUser.name,
-                    uploadedByRole: currentUser.position,
-                    uploadedAt: Date.now()
-                });
-
-                await setSingleBedValue(rm, targetBed, stuName, {
-                    phone: phoneCheck.formatted,
-                    collegeRoll,
-                    course,
-                    fatherName,
-                    guardianPhone: formattedGuardianPhone,
+                    guardianPhone: formattedGPhone,
                     bloodGroup,
                     address,
                     aadhaarMasked,
                     matricRoll,
                     plusTwoRoll,
-                    admissionNo,
-                    session: sessionLabel,
-                    isReAdmission: admType === 'readmission',
+                    studentPhoto: newPhoto || existingDoc.studentPhoto || null,
+                    aadhaarFile: newAadhaar || existingDoc.aadhaarFile || null,
+                    matricFile: newMatric || existingDoc.matricFile || null,
+                    plusTwoFile: newPlusTwo || existingDoc.plusTwoFile || null,
+                    collegeReceiptFile: newReceipt || existingDoc.collegeReceiptFile || null,
+                    accessLevel: "staff_only",
+                    storageZone: "restricted_admission_vault",
+                    updatedAt: Date.now(),
+                    updatedBy: currentUser.name
+                };
+
+                await window.rtdbSet(window.rtdbRef(window.db, `admission_documents/${rm}_${bd}`), docPayload);
+                admissionDocsMap[`${rm}_${bd}`] = docPayload;
+
+                await setSingleBedValue(rm, bd, name, {
+                    admissionNo: admNo,
+                    session,
+                    phone: formattedPhone,
+                    collegeRoll,
+                    course,
+                    fatherName,
+                    guardianPhone: formattedGPhone,
+                    bloodGroup,
+                    address,
+                    aadhaarMasked,
+                    matricRoll,
+                    plusTwoRoll,
+                    isReAdmission: isReAdm,
                     admittedAt: Date.now()
                 });
 
-                const pk = "91" + phoneCheck.ten;
-                const prevReg = registeredStudents[pk] || {};
-                await upsertSingleBedStudentRecord(pk, {
-                    name: stuName,
-                    phone: phoneCheck.formatted,
-                    collegeRoll,
-                    course,
-                    room: String(rm),
-                    bed: String(targetBed),
-                    admissionNo,
-                    session: sessionLabel,
-                    admitted: true,
-                    activeResident: true,
-                    lastLogin: prevReg.lastLogin || Date.now()
-                });
+                const pk = keyOf(formattedPhone);
+                if (pk) {
+                    const prevReg = registeredStudents[pk] || {};
+                    await upsertSingleBedStudentRecord(pk, {
+                        name,
+                        phone: formattedPhone,
+                        room: rm,
+                        bed: bd,
+                        admissionNo: admNo,
+                        session,
+                        collegeRoll,
+                        course,
+                        admitted: true,
+                        activeResident: true,
+                        lastLogin: prevReg.lastLogin || Date.now()
+                    });
+                }
 
-                const newBedCode = await rotateSingleBedKey(rm, targetBed, admType === 'readmission' ? 'readmission' : 'admission');
+                await rotateSingleBedKey(rm, bd, isReAdm ? "re-admission" : "new-admission");
 
-                showToast(`🎓 ${stuName} (${admType === 'readmission' ? 'Re-Admitted' : 'Admitted'}) to Room ${rm}, Bed ${targetBed}!`);
-                alert(
-                    `${admType === 'readmission' ? 'Re-Admission' : 'Admission'} Completed & Documents Saved in Restricted Vault!\n\n` +
-                    `Student: ${stuName}\n` +
-                    `College Roll No.: ${collegeRoll}\n` +
-                    `Admission No.: ${admissionNo}\n` +
-                    `Room & Bed: Room ${rm}, Bed ${targetBed} (${getRoomFloorLabel(rm)})\n` +
-                    `New Bed Key: ${newBedCode}`
-                );
+                showToast(`🎓 ${isReAdm ? 'Re-Admission' : 'Admission'} saved for ${name} (Room ${rm}, Bed ${bd})!`);
+                alert(`${isReAdm ? 'Re-Admission' : 'Admission'} Completed!\n\nStudent: ${name}\nAdmission No.: ${admNo}\nSession: ${session}\nRoom: ${rm}, Bed: ${bd}\nNew Bed Code: ${getRandomBedCode(rm, bd)}`);
                 renderAdmissionModule();
             } catch (e) {
-                alert("Error during admission: " + e.message);
+                alert("Error saving admission: " + e.message);
                 if (btn) {
                     btn.disabled = false;
-                    btn.innerText = "✅ Complete Admission & Save Documents";
+                    btn.innerText = "🎓 Submit Admission & Documents";
                 }
             }
         }
 
-        async function vacateBed(room, bedNum, studentName, studentPhone = "") {
-            if (!confirm(`Vacate Bed ${bedNum} in Room ${room} (${studentName})?\n\nThis will mark Bed ${bedNum} as Vacant (Green), log out the student's phone, and generate a new Bed ${bedNum} key.`)) return;
+        async function vacateBed(room, bed, holderName, phoneHint = "") {
+            if (!ensureAdminWriteAllowed("vacating a bed")) return;
+            const rm = String(room || "").trim();
+            const bd = String(bed || "").trim();
+            if (!rm || !["1", "2", "3"].includes(bd)) return;
+
+            if (!confirm(`Vacate Room ${rm}, Bed ${bd}${holderName && holderName !== "Vacant" ? ` (${holderName})` : ''}?`)) return;
+
             try {
                 await prepareDbOperation();
-                await setSingleBedValue(room, bedNum, "Vacant", {});
-                await cleanupBedLocksAndResidents(room, [bedNum], studentPhone);
-                const newBedCode = await rotateSingleBedKey(room, bedNum, "bed-vacated");
-                syncBedDotsAndDetailsAfterChange();
-                showToast(`🚪 Room ${room}, Bed ${bedNum} vacated & set to Green. New Bed Key: ${newBedCode}`);
-                renderAdmissionModule();
+                await setSingleBedValue(rm, bd, "Vacant", {});
+                await cleanupBedLocksAndResidents(rm, [bd], phoneHint);
+                await rotateSingleBedKey(rm, bd, "bed-vacated");
+                showToast(`🛏️ Room ${rm}, Bed ${bd} is now Vacant.`);
+                if (showInspectBedPanel) onInspectRoomBedChange();
+                else renderRoomAllocation();
             } catch (e) {
                 alert("Error vacating bed: " + e.message);
             }
         }
 
         function editAllocationById(id) {
+            if (!currentUser || currentUser.role !== 'staff') return;
             const ra = roomAllocations.find(x => x.firebaseId === id);
             if (!ra) return;
-            const n = parseInt(ra.room, 10);
-            const fl = n >= 301 ? 'second' : n >= 201 ? 'first' : 'ground';
-            document.getElementById('alloc-floor').value = fl;
-            updateRooms('alloc-floor', 'alloc-room', ra.room);
-            selectedAllotBed = "1";
-            const bedSel = document.getElementById('alloc-bed-select');
-            if (bedSel) bedSel.value = "1";
-            const nameInput = document.getElementById('alloc-stu-name');
-            const phoneInput = document.getElementById('alloc-stu-phone');
-            if (nameInput) delete nameInput.dataset.manualEdit;
-            if (phoneInput) delete phoneInput.dataset.manualEdit;
+            const floorCode = parseInt(ra.room, 10) >= 300 ? 'second' : (parseInt(ra.room, 10) >= 200 ? 'first' : 'ground');
+            const fl = document.getElementById('alloc-floor');
+            const rmSel = document.getElementById('alloc-room');
+            if (fl) {
+                fl.value = floorCode;
+                updateRooms('alloc-floor', 'alloc-room', ra.room);
+            }
+            if (rmSel) rmSel.value = String(ra.room);
+            selectedAllotBed = selectedAllotBed || "1";
             onAllotBedSelect();
         }
 
         async function deleteAllocation(id) {
-            if (confirm("Are you sure you want to delete this room allocation?")) {
+            if (!ensureAdminWriteAllowed("deleting a room allocation")) return;
+            const ra = roomAllocations.find(x => x.firebaseId === id);
+            if (confirm("Delete this room allocation record?")) {
                 try {
                     await prepareDbOperation();
-                    const ra = roomAllocations.find(x => x.firebaseId === id);
                     await window.rtdbRemove(window.rtdbRef(window.db, `allocations/${id}`));
                     if (ra && ra.room) {
-                        await cleanupBedLocksAndResidents(ra.room, ["1", "2", "3"]);
+                        await cleanupBedLocksAndResidents(String(ra.room), ["1", "2", "3"]);
                         for (const b of ["1", "2", "3"]) {
-                            await rotateSingleBedKey(ra.room, b, "room-allocation-deleted");
+                            await rotateSingleBedKey(String(ra.room), b, "allocation-deleted");
                         }
                     }
+                    roomAllocations = roomAllocations.filter(x => x.firebaseId !== id);
                     syncBedDotsAndDetailsAfterChange();
-                    showToast("Room allocation deleted, student logins cleared & new bed keys generated.");
                 } catch (e) {
                     alert("Error deleting allocation: " + e.message);
                 }
@@ -5890,61 +6002,60 @@
             const st = currentUser.role === 'staff';
             let h = `<h2>👥 Hostel Staff Directory</h2><hr style="margin:10px 0">`;
             if (st) {
-                h += `<div style="background:#e0e7ff;padding:15px;border-radius:8px;margin-bottom:15px"><h4>Add Staff Member</h4><input type="text" id="st-role" placeholder="Role (e.g., Warden)" style="width:100%;margin:5px 0;padding:8px"><input type="text" id="st-name" placeholder="Full Name" style="width:100%;margin:5px 0;padding:8px"><div class="phone-input-wrap" style="margin:5px 0"><span class="phone-prefix">+91</span><input type="tel" id="st-phone" maxlength="14" inputmode="numeric" placeholder="10-digit Indian mobile number" oninput="sanitizeIndianPhoneInput(this)"></div><button class="btn" onclick="addStaffMember()">Save Contact</button></div>`;
+                h += `<div style="background:#e0e7ff;padding:15px;border-radius:8px;margin-bottom:15px"><h4>Add Staff Member</h4><input type="text" id="stf-name" placeholder="Staff Name" style="width:100%;margin:6px 0;padding:8px"><select id="stf-role" style="width:100%;margin:6px 0;padding:8px"><option value="">-- Select Role --</option><option>Chief Warden</option><option>Hostel Incharge</option><option>Hostel Supervisor</option><option>Hostel Administrative</option><option>Kitchen Mess Cook</option></select><div class="phone-input-wrap" style="margin:6px 0"><span class="phone-prefix">+91</span><input type="tel" id="stf-phone" maxlength="14" inputmode="numeric" placeholder="10-digit mobile number" oninput="sanitizeIndianPhoneInput(this)"></div><button class="btn" onclick="addStaffMember()">Add Staff Member</button></div>`;
             }
+            if (!staffMembers.length) h += `<p style="color:#6b7280;font-size:13px">No staff members found.</p>`;
             staffMembers.forEach(s => {
-                h += `<div class="item-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div><strong>${escapeAttr(s.role)}</strong><p style="font-size:14px">${escapeAttr(s.name)}</p><small style="color:#6b7280">📞 ${escapeAttr(formatPhoneDisplay(s.phone))}</small></div><div style="display:flex;gap:6px;align-items:center">${st ? `<button onclick="editStaffById('${escapeAttr(s.firebaseId)}')" style="background:#3b82f6;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:12px">✏️ Edit</button><button onclick="deleteStaff('${escapeAttr(s.firebaseId)}')" style="background:#ef4444;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:12px">🗑️</button>` : ''}<a href="tel:${escapeAttr(s.phone)}" class="call-btn">📞 Call Now</a></div></div>`;
+                h += `<div class="item-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div><strong>${escapeAttr(s.name)}</strong><br><small style="color:var(--primary);font-weight:bold">${escapeAttr(s.role)}</small><br><small style="color:#6b7280">📞 ${escapeAttr(formatPhoneDisplay(s.phone))}</small></div><div style="display:flex;align-items:center;gap:6px"><a class="call-btn" href="tel:${escapeAttr(s.phone)}">📞 Call</a>${st ? `<button onclick="editStaffById('${escapeAttr(s.firebaseId)}')" style="background:#3b82f6;color:#fff;border:none;padding:6px 8px;border-radius:6px;cursor:pointer;font-size:12px">✏️ Edit</button><button onclick="deleteStaffMember('${escapeAttr(s.firebaseId)}')" style="background:#ef4444;color:#fff;border:none;padding:6px 8px;border-radius:6px;cursor:pointer;font-size:12px">🗑️ Delete</button>` : ''}</div></div></div>`;
             });
             content.innerHTML = h;
         }
 
         async function addStaffMember() {
-            const r = document.getElementById('st-role').value.trim();
-            const n = document.getElementById('st-name').value.trim();
-            const rawP = document.getElementById('st-phone').value.trim();
-            if (!r || !n || !rawP) return alert("Please fill role, name, and phone number.");
-            const pCheck = parseAndValidateIndianPhone(rawP);
+            if (!ensureAdminWriteAllowed("adding a staff member")) return;
+            const n = document.getElementById('stf-name').value.trim();
+            const r = document.getElementById('stf-role').value;
+            const rawPh = document.getElementById('stf-phone').value.trim();
+            if (!n || !r || !rawPh) return alert("Please enter staff name, role, and 10-digit mobile number.");
+            const pCheck = parseAndValidateIndianPhone(rawPh);
             if (!pCheck.ok) return alert(pCheck.message);
-
             try {
                 await prepareDbOperation();
-                await window.rtdbSet(window.rtdbPush(window.rtdbRef(window.db, "staff")), { role: r, name: n, phone: pCheck.formatted, id: Date.now() });
+                await window.rtdbSet(window.rtdbPush(window.rtdbRef(window.db, "staff")), { name: n, role: r, phone: pCheck.formatted });
             } catch (e) {
                 alert("Error adding staff member: " + e.message);
             }
         }
 
         async function editStaffById(id) {
+            if (!ensureAdminWriteAllowed("editing a staff member")) return;
             const s = staffMembers.find(x => x.firebaseId === id);
             if (!s) return;
-            const r = prompt("Edit Role:", s.role);
-            if (r === null) return;
             const n = prompt("Edit Staff Name:", s.name);
             if (n === null) return;
-            const p = prompt("Edit Contact Phone (10-digit Indian number):", extractIndian10Digit(s.phone) || s.phone);
-            if (p !== null) {
-                const pCheck = parseAndValidateIndianPhone(p);
-                if (!pCheck.ok) return alert(pCheck.message);
-                try {
-                    await prepareDbOperation();
-                    await window.rtdbUpdate(window.rtdbRef(window.db, `staff/${id}`), {
-                        role: r.trim() || s.role,
-                        name: n.trim() || s.name,
-                        phone: pCheck.formatted
-                    });
-                } catch (e) {
-                    alert("Error updating staff: " + e.message);
-                }
+            const rawPh = prompt("Edit 10-digit Mobile Number (without +91):", extractIndian10Digit(s.phone));
+            if (rawPh === null) return;
+            const pCheck = parseAndValidateIndianPhone(rawPh);
+            if (!pCheck.ok) return alert(pCheck.message);
+            try {
+                await prepareDbOperation();
+                await window.rtdbUpdate(window.rtdbRef(window.db, `staff/${id}`), {
+                    name: n.trim() || s.name,
+                    phone: pCheck.formatted
+                });
+            } catch (e) {
+                alert("Error updating staff: " + e.message);
             }
         }
 
-        async function deleteStaff(id) {
-            if (confirm("Are you sure you want to remove this staff contact?")) {
+        async function deleteStaffMember(id) {
+            if (!ensureAdminWriteAllowed("deleting a staff member")) return;
+            if (confirm("Remove this staff member?")) {
                 try {
                     await prepareDbOperation();
                     await window.rtdbRemove(window.rtdbRef(window.db, `staff/${id}`));
                 } catch (e) {
-                    alert("Error removing staff: " + e.message);
+                    alert("Error deleting staff member: " + e.message);
                 }
             }
         }
@@ -5955,53 +6066,59 @@
             return bd ? `${rm}_B${bd}` : rm;
         }
 
+        function buildFeeItemCard(key, f, st) {
+            const bedDisplay = f.bed ? `, Bed ${f.bed}` : '';
+            return `<div class="item-card"><div style="display:flex;justify-content:space-between;align-items:center"><strong>Room ${escapeAttr(f.room)}${escapeAttr(bedDisplay)} - ${escapeAttr(f.name)}</strong><span class="badge ${f.status === 'Paid' ? 'badge-paid' : 'badge-pending'}">${escapeAttr(f.status)}</span></div><p style="margin-top:6px;font-size:13px">Annual Hostel Fee: <strong>${escapeAttr(f.annualFee)}</strong> | Mess Dues: <strong>${escapeAttr(f.messDues)}</strong></p>${st ? `<div style="margin-top:8px;display:flex;gap:8px"><button onclick="startEditFee('${escapeAttr(key)}')" style="background:#3b82f6;color:#fff;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:12px">✏️ Edit Fee</button><button onclick="deleteFeeRecord('${escapeAttr(key)}')" style="background:#ef4444;color:#fff;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:12px">🗑️ Delete</button></div>` : ''}</div>`;
+        }
+
         function renderFeePayments() {
             const content = document.getElementById('modal-content');
             const st = currentUser.role === 'staff';
-            let h = `<h2>💰 Fee & Payment Status</h2><hr style="margin:10px 0">`;
+            let h = `<h2>💰 Fee & Payments</h2><hr style="margin:10px 0">`;
 
             if (st) {
-                const cur = editingFeeKey ? feeRecords[editingFeeKey] : null;
-                h += `<div style="background:#e0e7ff;padding:15px;border-radius:8px;margin-bottom:15px"><h4>${cur ? `Edit Fee for Room ${escapeAttr(cur.room || editingFeeKey)}${cur.bed ? `, Bed ${escapeAttr(cur.bed)}` : ''}` : 'Update Room & Bed Fee Record'}</h4>
-                <div class="adm-two-col">
-                    <div>
-                        <label style="font-size:12px;font-weight:bold">Room Number:</label>
-                        <input type="number" id="fee-room" value="${cur ? escapeAttr(cur.room || editingFeeKey) : ''}" ${cur ? 'readonly' : ''} placeholder="e.g., 101" style="width:100%;margin:4px 0;padding:8px">
-                    </div>
-                    <div>
-                        <label style="font-size:12px;font-weight:bold">Bed Number (1 / 2 / 3):</label>
-                        <select id="fee-bed" ${cur ? 'disabled' : ''} style="width:100%;margin:4px 0;padding:8px">
-                            <option value="1" ${cur && String(cur.bed) === '1' ? 'selected' : ''}>Bed 1</option>
-                            <option value="2" ${cur && String(cur.bed) === '2' ? 'selected' : ''}>Bed 2</option>
-                            <option value="3" ${cur && String(cur.bed) === '3' ? 'selected' : ''}>Bed 3</option>
-                        </select>
-                    </div>
-                </div>
-                <label style="font-size:12px;font-weight:bold">Annual Seat Rent (Rs):</label><input type="text" id="fee-annual" value="${cur ? escapeAttr(cur.annualFee) : 'Rs. 15,000'}" style="width:100%;margin:4px 0;padding:8px">
-                <label style="font-size:12px;font-weight:bold">Mess Dues (Rs):</label><input type="text" id="fee-mess" value="${cur ? escapeAttr(cur.messDues) : 'Rs. 3,200'}" style="width:100%;margin:4px 0;padding:8px">
-                <label style="font-size:12px;font-weight:bold">Payment Status:</label><select id="fee-status" style="width:100%;margin:4px 0;padding:8px"><option value="Paid" ${cur && cur.status === 'Paid' ? 'selected' : ''}>Paid (Full Cleared)</option><option value="Pending" ${cur && cur.status === 'Pending' ? 'selected' : ''}>Pending</option></select>
-                <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" onclick="saveFeeRecord()">Save Fee Details</button>${cur ? `<button class="btn" style="background:#6b7280" onclick="cancelEditFee()">Cancel</button>` : ''}</div></div><h4>All Saved Fee Records</h4><div style="margin-top:10px">`;
-
-                const keys = Object.keys(feeRecords);
-                if (!keys.length) h += `<p style="color:#6b7280;font-size:13px">No fee records saved yet.</p>`;
-                keys.forEach(fk => {
-                    const r = feeRecords[fk];
-                    const dispRoom = r.room || fk;
-                    const dispBed = r.bed ? `, Bed ${r.bed}` : '';
-                    h += `<div class="item-card"><div style="display:flex;justify-content:space-between;align-items:center"><strong>Room ${escapeAttr(dispRoom)}${escapeAttr(dispBed)}</strong><div style="display:flex;align-items:center;gap:6px"><span class="badge ${r.status === 'Paid' ? 'badge-paid' : 'badge-pending'}">${escapeAttr(r.status)}</span><button onclick="editFeeRecord('${escapeAttr(fk)}')" style="background:#3b82f6;color:#fff;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:12px">✏️ Edit</button><button onclick="deleteFeeRecord('${escapeAttr(fk)}')" style="background:#ef4444;color:#fff;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:12px">🗑️</button></div></div><p style="margin-top:6px;font-size:13px">Annual Fee: <strong>${escapeAttr(r.annualFee)}</strong> | Mess Dues: <strong>${escapeAttr(r.messDues)}</strong></p></div>`;
-                });
-                content.innerHTML = h + `</div>`;
-            } else {
-                const exactKey = getFeeRecordKey(currentUser.room, currentUser.bed);
-                const r = feeRecords[exactKey] || feeRecords[currentUser.room] || { annualFee: "Rs. 15,000", messDues: "Rs. 3,200", status: "Pending" };
-                const bedText = currentUser.bed ? `, Bed ${currentUser.bed}` : '';
-                content.innerHTML = h + `<div class="item-card" style="border-left-color:${r.status === 'Paid' ? '#10b981' : '#f59e0b'}"><h4>Student: ${escapeAttr(currentUser.name)} (Room ${escapeAttr(currentUser.room)}${escapeAttr(bedText)})</h4><p style="margin:8px 0"><strong>Annual Seat Rent:</strong> ${escapeAttr(r.annualFee)}</p><p style="margin:8px 0"><strong>Monthly Mess Dues:</strong> ${escapeAttr(r.messDues)}</p><p><strong>Status:</strong> <span class="badge ${r.status === 'Paid' ? 'badge-paid' : 'badge-pending'}">${escapeAttr(r.status)}</span></p></div>`;
+                h += `<div style="background:#e0e7ff;padding:15px;border-radius:8px;margin-bottom:15px"><h4>${editingFeeKey ? 'Edit Student Fee Record' : 'Add / Update Student Fee Record'}</h4><input type="text" id="fee-stu-name" placeholder="Student Name" style="width:100%;margin:6px 0;padding:8px"><select id="fee-floor" onchange="updateRooms('fee-floor','fee-room')" style="width:100%;margin:6px 0;padding:8px"><option value="">-- Choose Floor --</option><option value="ground">Ground Floor (101 - 135)</option><option value="first">First Floor (201 - 235)</option><option value="second">Second Floor (301 - 335)</option></select><select id="fee-room" style="width:100%;margin:6px 0;padding:8px"><option value="">-- Choose Room --</option></select><select id="fee-bed" style="width:100%;margin:6px 0;padding:8px"><option value="">-- Choose Bed (Optional) --</option><option value="1">Bed 1</option><option value="2">Bed 2</option><option value="3">Bed 3</option></select><input type="text" id="fee-annual" placeholder="Annual Hostel Fee (e.g. ₹12,000)" style="width:100%;margin:6px 0;padding:8px"><input type="text" id="fee-mess" placeholder="Mess Dues (e.g. ₹1,500)" style="width:100%;margin:6px 0;padding:8px"><select id="fee-status" style="width:100%;margin:6px 0;padding:8px"><option value="Pending">Pending</option><option value="Paid">Paid</option></select><div style="display:flex;gap:8px;margin-top:6px"><button class="btn" onclick="saveFeeRecord()">${editingFeeKey ? 'Update Fee Record' : 'Save Fee Record'}</button>${editingFeeKey ? `<button type="button" onclick="cancelEditFee()" style="background:#6b7280;color:#fff;border:none;padding:12px 16px;border-radius:8px;cursor:pointer;font-weight:bold">Cancel</button>` : ''}</div></div>`;
             }
+
+            if (currentUser.role === 'student') {
+                const exactKey = getFeeRecordKey(currentUser.room, currentUser.bed);
+                const myFee = feeRecords[exactKey] || feeRecords[currentUser.room];
+                if (!myFee) {
+                    h += `<p style="color:#6b7280;font-size:13px">No fee record updated for Room ${escapeAttr(currentUser.room)}${currentUser.bed ? `, Bed ${escapeAttr(currentUser.bed)}` : ''} yet.</p>`;
+                } else {
+                    h += buildFeeItemCard(exactKey, myFee, false);
+                }
+            } else if (!isVerifiedAdminUid) {
+                h += `<p style="color:#6b7280;font-size:13px">Verify your UID in admins/<uid> to view fee records.</p>`;
+            } else {
+                const keys = Object.keys(feeRecords);
+                if (!keys.length) h += `<p style="color:#6b7280;font-size:13px">No fee records found.</p>`;
+                keys.forEach(k => {
+                    h += buildFeeItemCard(k, feeRecords[k], st);
+                });
+            }
+
+            content.innerHTML = h;
         }
 
-        function editFeeRecord(fk) {
-            editingFeeKey = fk;
+        function startEditFee(k) {
+            if (!currentUser || currentUser.role !== 'staff') return;
+            const f = feeRecords[k];
+            if (!f) return;
+            editingFeeKey = k;
             renderFeePayments();
+            const floorCode = parseInt(f.room, 10) >= 300 ? 'second' : (parseInt(f.room, 10) >= 200 ? 'first' : 'ground');
+            const fl = document.getElementById('fee-floor');
+            if (fl) {
+                fl.value = floorCode;
+                updateRooms('fee-floor', 'fee-room', f.room);
+            }
+            document.getElementById('fee-stu-name').value = f.name || '';
+            document.getElementById('fee-room').value = f.room || '';
+            document.getElementById('fee-bed').value = f.bed || '';
+            document.getElementById('fee-annual').value = f.annualFee || '';
+            document.getElementById('fee-mess').value = f.messDues || '';
+            document.getElementById('fee-status').value = f.status || 'Pending';
         }
 
         function cancelEditFee() {
@@ -6010,38 +6127,45 @@
         }
 
         async function saveFeeRecord() {
-            const rm = document.getElementById('fee-room').value.trim();
-            const bd = document.getElementById('fee-bed').value;
-            const a = document.getElementById('fee-annual').value.trim();
-            const m = document.getElementById('fee-mess').value.trim();
-            const s = document.getElementById('fee-status').value;
-            if (!rm) return alert("Please enter room number.");
-            const recordKey = editingFeeKey || getFeeRecordKey(rm, bd);
+            if (!ensureAdminWriteAllowed("saving a fee record")) return;
+            const name = document.getElementById('fee-stu-name').value.trim();
+            const room = document.getElementById('fee-room').value;
+            const bed = document.getElementById('fee-bed').value;
+            const annualFee = document.getElementById('fee-annual').value.trim();
+            const messDues = document.getElementById('fee-mess').value.trim();
+            const status = document.getElementById('fee-status').value;
+            if (!name || !room || !annualFee || !messDues) return alert("Please fill all fee details.");
+
+            const targetKey = getFeeRecordKey(room, bed);
             try {
                 await prepareDbOperation();
-                await window.rtdbSet(window.rtdbRef(window.db, `fees/${recordKey}`), {
-                    room: String(rm),
-                    bed: String(bd),
-                    annualFee: a,
-                    messDues: m,
-                    status: s,
+                if (editingFeeKey && editingFeeKey !== targetKey) {
+                    await window.rtdbRemove(window.rtdbRef(window.db, `fees/${editingFeeKey}`));
+                }
+                await window.rtdbSet(window.rtdbRef(window.db, `fees/${targetKey}`), {
+                    name,
+                    room: String(room),
+                    bed: String(bed || ''),
+                    annualFee,
+                    messDues,
+                    status,
                     updatedAt: Date.now()
                 });
                 editingFeeKey = null;
-                alert(`Fee updated for Room ${rm}, Bed ${bd}!`);
-                renderFeePayments();
+                showToast("Fee record saved.");
             } catch (e) {
                 alert("Error saving fee record: " + e.message);
             }
         }
 
-        async function deleteFeeRecord(fk) {
-            if (confirm(`Delete fee record?`)) {
+        async function deleteFeeRecord(k) {
+            if (!ensureAdminWriteAllowed("deleting a fee record")) return;
+            if (confirm("Delete this fee record?")) {
                 try {
                     await prepareDbOperation();
-                    await window.rtdbRemove(window.rtdbRef(window.db, `fees/${fk}`));
-                    if (editingFeeKey === fk) editingFeeKey = null;
-                    renderFeePayments();
+                    await window.rtdbRemove(window.rtdbRef(window.db, `fees/${k}`));
+                    if (editingFeeKey === k) editingFeeKey = null;
+                    showToast("Fee record deleted.");
                 } catch (e) {
                     alert("Error deleting fee record: " + e.message);
                 }
@@ -6050,80 +6174,91 @@
 
         function renderOutPass() {
             const content = document.getElementById('modal-content');
-            let h = `<h2>📝 Out-Pass & Leave Application</h2><hr style="margin:10px 0">`;
+            let h = `<h2>📝 Out-Pass / Leave Applications</h2><hr style="margin:10px 0">`;
             if (currentUser.role === 'student') {
-                h += `<div style="background:#e0e7ff;padding:15px;border-radius:8px;margin-bottom:15px"><h4>Apply for Out-Pass / Home Leave</h4><label style="font-size:12px;font-weight:bold">Leave Date:</label><input type="date" id="op-date" style="width:100%;margin:4px 0;padding:8px"><label style="font-size:12px;font-weight:bold">Return Date:</label><input type="date" id="op-return" style="width:100%;margin:4px 0;padding:8px"><label style="font-size:12px;font-weight:bold">Reason / Destination:</label><textarea id="op-reason" placeholder="Reason for going out..." style="width:100%;margin:4px 0;padding:8px"></textarea><button class="btn" onclick="submitOutPass()">Submit Application</button></div>`;
+                const bedLabel = currentUser.bed ? `, Bed ${currentUser.bed}` : '';
+                h += `<div style="background:#e0e7ff;padding:15px;border-radius:8px;margin-bottom:15px"><h4>Apply for Leave / Out-Pass (Room ${escapeAttr(currentUser.room)}${escapeAttr(bedLabel)})</h4><input type="text" id="op-reason" placeholder="Reason for leave / out-pass" style="width:100%;margin:8px 0;padding:8px"><label style="font-size:12px;font-weight:bold;display:block">From Date:</label><input type="date" id="op-from" style="width:100%;margin-bottom:8px;padding:8px"><label style="font-size:12px;font-weight:bold;display:block">To Date:</label><input type="date" id="op-to" style="width:100%;margin-bottom:8px;padding:8px"><button class="btn" onclick="submitOutPass()">Submit Application</button></div>`;
             }
+
             const list = currentUser.role === 'student' ? outPasses.filter(isMine) : outPasses;
-            if (!list.length) h += `<p style="color:#6b7280;font-size:13px">No applications found.</p>`;
+            if (!list.length) h += `<p style="color:#6b7280;font-size:13px">No leave / out-pass applications found.</p>`;
             list.forEach(o => {
-                const c = o.status === 'Approved' ? 'badge-resolved' : o.status === 'Rejected' ? 'badge-rejected' : 'badge-pending';
+                const bc = o.status === 'Approved' ? 'badge-resolved' : (o.status === 'Rejected' ? 'badge-rejected' : 'badge-pending');
                 const bedTag = o.bed ? `, Bed ${o.bed}` : '';
-                h += `<div class="item-card"><div style="display:flex;justify-content:space-between;align-items:center"><strong>${escapeAttr(o.name)} (Room ${escapeAttr(o.room)}${escapeAttr(bedTag)})</strong><span class="badge ${c}">${escapeAttr(o.status)}</span></div><p style="font-size:13px;margin:6px 0"><strong>From:</strong> ${escapeAttr(o.leaveDate)} <strong>To:</strong> ${escapeAttr(o.returnDate)}</p><p style="font-size:13px;color:#374151"><strong>Reason:</strong> ${escapeAttr(o.reason)}</p>${currentUser.role === 'staff' && o.status === 'Pending' ? `<div style="display:flex;gap:10px;margin-top:10px"><button class="btn" style="padding:6px;background:#10b981" onclick="updateOutPass('${escapeAttr(o.firebaseId)}','Approved')">✅ Approve</button><button class="btn" style="padding:6px;background:#ef4444" onclick="updateOutPass('${escapeAttr(o.firebaseId)}','Rejected')">❌ Reject</button></div>` : ''}</div>`;
+                h += `<div class="item-card"><div style="display:flex;justify-content:space-between;align-items:center"><strong>Room ${escapeAttr(o.room)}${escapeAttr(bedTag)} - ${escapeAttr(o.name)}</strong><span class="badge ${bc}">${escapeAttr(o.status)}</span></div><p style="margin-top:6px"><strong>Reason:</strong> ${escapeAttr(o.reason)}</p><small style="color:#6b7280">From: ${escapeAttr(o.fromDate)} To: ${escapeAttr(o.toDate)}</small>${currentUser.role === 'staff' && o.status === 'Pending' ? `<div style="margin-top:10px;display:flex;gap:10px"><button class="btn" style="padding:6px;background:#10b981" onclick="updateOutPassStatus('${escapeAttr(o.firebaseId)}','Approved')">Approve</button><button class="btn" style="padding:6px;background:#ef4444" onclick="updateOutPassStatus('${escapeAttr(o.firebaseId)}','Rejected')">Reject</button></div>` : ''}</div>`;
             });
             content.innerHTML = h;
         }
 
         async function submitOutPass() {
-            const ld = document.getElementById('op-date').value;
-            const rd = document.getElementById('op-return').value;
-            const r = document.getElementById('op-reason').value.trim();
-            if (!ld || !rd || !r) return alert("Please fill dates and reason.");
+            const reason = document.getElementById('op-reason').value.trim();
+            const fromDate = document.getElementById('op-from').value;
+            const toDate = document.getElementById('op-to').value;
+            if (!reason || !fromDate || !toDate) return alert("Please fill reason, from date, and to date.");
             try {
                 await prepareDbOperation();
+                const uid = getCurrentAuthUid();
+                if (!uid) throw new Error("Authentication session not ready.");
                 const ref = window.rtdbPush(window.rtdbRef(window.db, "outpasses"));
                 markSeen('op_' + ref.key, 'Pending');
                 await window.rtdbSet(ref, {
-                    name: currentUser.name,
+                    uid,
                     room: String(currentUser.room),
                     bed: String(currentUser.bed || ''),
+                    name: currentUser.name,
                     studentKey: keyOf(currentUser.phone),
-                    leaveDate: ld,
-                    returnDate: rd,
-                    reason: r,
+                    reason,
+                    fromDate,
+                    toDate,
                     status: "Pending",
                     createdAt: Date.now()
                 });
                 playNotificationSound();
-                alert("Leave application submitted!");
+                alert("Leave / Out-pass application submitted!");
+                renderOutPass();
             } catch (e) {
-                alert("Error submitting leave application: " + e.message);
+                alert("Error submitting application: " + e.message);
             }
         }
 
-        async function updateOutPass(id, status) {
+        async function updateOutPassStatus(id, st) {
+            if (!ensureAdminWriteAllowed("updating leave status")) return;
             try {
                 await prepareDbOperation();
                 await window.rtdbUpdate(window.rtdbRef(window.db, `outpasses/${id}`), {
-                    status,
-                    reviewedBy: currentUser.name
+                    status: st,
+                    reviewedBy: currentUser.name,
+                    reviewedAt: Date.now()
                 });
-                showToast(`Leave request ${status}.`);
+                showToast(`Leave ${st}.`);
             } catch (e) {
                 alert("Error updating leave status: " + e.message);
             }
         }
 
         async function addNotice() {
+            if (!ensureAdminWriteAllowed("posting a notice")) return;
             const t = document.getElementById('nt-title').value.trim();
-            const c = document.getElementById('nt-body').value.trim();
-            if (!t || !c) return alert("Enter title and description.");
+            const b = document.getElementById('nt-body').value.trim();
+            if (!t || !b) return alert("Please enter both notice title and description.");
             try {
                 await prepareDbOperation();
-                await window.rtdbSet(window.rtdbPush(window.db, "notices"), {
+                await window.rtdbSet(window.rtdbPush(window.rtdbRef(window.db, "notices")), {
                     id: Date.now(),
                     title: t,
                     date: new Date().toISOString().split('T')[0],
-                    content: c,
+                    content: b,
                     postedBy: currentUser.name
                 });
+                showToast("Notice posted.");
             } catch (e) {
                 alert("Error posting notice: " + e.message);
             }
         }
 
         async function deleteNotice(id) {
-            if (confirm("Delete this notice?")) {
+            if (!ensureAdminWriteAllowed("deleting a notice")) return;
+            if (confirm("Are you sure you want to delete this notice?")) {
                 try {
                     await prepareDbOperation();
                     await window.rtdbRemove(window.rtdbRef(window.db, `notices/${id}`));
